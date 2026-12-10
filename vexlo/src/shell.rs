@@ -12,11 +12,12 @@ use winit::{
     event::{DeviceEvent, DeviceId, ElementState, MouseButton, TouchPhase, WindowEvent},
     event_loop::{ActiveEventLoop, EventLoop},
     keyboard::{Key, ModifiersState, NamedKey},
-    window::{CursorGrabMode, Window, WindowAttributes, WindowId},
+    dpi::{PhysicalPosition, PhysicalSize},
+    window::{CursorGrabMode, Window, WindowAttributes, WindowId, WindowLevel},
 };
 
 use crate::{
-    app::{App, Config, render_frame},
+    app::{App, Config, WindowCommand, WindowInfo, render_frame},
     input::{Pointer, UiEvent},
     overlay::{OverlayProcessor, Shared},
 };
@@ -40,6 +41,11 @@ struct Shell<A: App> {
     title: String,
     /// Is the mouse currently captured (grabbed and hidden)?
     captured: bool,
+    tray: Option<crate::tray::Tray>,
+    watcher: Option<crate::desktop::Watcher>,
+    activity: crate::desktop::Activity,
+    last_watch: Instant,
+    visible: bool,
 }
 
 impl<A: App> Shell<A> {
@@ -76,6 +82,29 @@ impl<A: App> Shell<A> {
         if let Some(text) = self.app.take_copy() {
             set_clipboard_text(&text);
         }
+        for c in self.app.window_commands() {
+            let Some(w) = &self.window else { break };
+            match c {
+                WindowCommand::Drag => {
+                    let _ = w.drag_window();
+                }
+                WindowCommand::MoveTo(x, y) => w.set_outer_position(PhysicalPosition::new(x, y)),
+                WindowCommand::Resize(x, y) => {
+                    let _ = w.request_inner_size(PhysicalSize::new(x.max(1), y.max(1)));
+                }
+                WindowCommand::ClickThrough(on) => {
+                    let _ = w.set_cursor_hittest(!on);
+                }
+                WindowCommand::AlwaysOnTop(on) => w.set_window_level(if on { WindowLevel::AlwaysOnTop } else { WindowLevel::Normal }),
+                WindowCommand::Visible(on) => {
+                    w.set_visible(on);
+                    self.visible = on;
+                    if on {
+                        w.request_redraw();
+                    }
+                }
+            }
+        }
         if let (Some(t), Some(w)) = (self.app.title(), &self.window) {
             if t != self.title {
                 w.set_title(&t);
@@ -85,13 +114,83 @@ impl<A: App> Shell<A> {
     }
 }
 
+impl<A: App> Shell<A> {
+    /// Ask the system what the user is doing (a few times a second) and let the app know; handle tray choices.
+    fn watch(&mut self, dt: f32) {
+        if let Some(t) = self.tray.as_mut() {
+            for id in t.poll() {
+                self.app.tray_selected(id);
+            }
+            self.flush_app_requests();
+        }
+        if let Some(w) = self.watcher.as_mut() {
+            if self.last_watch.elapsed() >= crate::desktop::POLL_EVERY {
+                let waited = self.last_watch.elapsed().as_secs_f32().max(dt);
+                self.last_watch = Instant::now();
+                self.activity.update(waited, w.poll());
+                self.app.desktop(&self.activity);
+                self.flush_app_requests();
+            }
+        }
+    }
+}
+
+/// Ask the system to keep this window out of the taskbar, where there is a way.
+fn skip_taskbar(attrs: WindowAttributes, skip: bool) -> WindowAttributes {
+    if !skip {
+        return attrs;
+    }
+    #[cfg(windows)]
+    {
+        use winit::platform::windows::WindowAttributesExtWindows;
+        return attrs.with_skip_taskbar(true);
+    }
+    #[cfg(target_os = "linux")]
+    {
+        use winit::platform::x11::{WindowAttributesExtX11, WindowType};
+        return attrs.with_x11_window_type(vec![WindowType::Utility]);
+    }
+    #[allow(unreachable_code)]
+    attrs
+}
+
 impl<A: App> ApplicationHandler for Shell<A> {
+    /// A hidden window gets no redraws, so keep the loop awake enough to hear the tray menu.
+    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        if !self.visible {
+            self.watch(0.1);
+            event_loop.set_control_flow(winit::event_loop::ControlFlow::WaitUntil(Instant::now() + std::time::Duration::from_millis(100)));
+        }
+    }
+
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        let window = Arc::new(
-            event_loop
-                .create_window(WindowAttributes::default().with_title(self.cfg.title))
-                .expect("create window"),
-        );
+        let style = self.app.window_style();
+        let mut attrs = WindowAttributes::default()
+            .with_title(self.cfg.title)
+            .with_transparent(style.transparent)
+            .with_decorations(style.decorations)
+            .with_resizable(style.resizable)
+            .with_window_level(if style.always_on_top { WindowLevel::AlwaysOnTop } else { WindowLevel::Normal });
+        if let Some((w, h)) = style.size {
+            attrs = attrs.with_inner_size(PhysicalSize::new(w, h));
+        }
+        if let Some((x, y)) = style.position {
+            attrs = attrs.with_position(PhysicalPosition::new(x, y));
+        }
+        attrs = skip_taskbar(attrs, style.skip_taskbar);
+        let window = Arc::new(event_loop.create_window(attrs).expect("create window"));
+        if self.app.wants_desktop() {
+            self.watcher = Some(crate::desktop::Watcher::new());
+        }
+        if let Some(mut spec) = self.app.tray() {
+            if spec.icon.is_none() {
+                spec.icon = Some((crate::tray::dot_icon(32, [230, 140, 100]), 32, 32));
+            }
+            match crate::tray::start(&spec) {
+                Ok(t) => self.tray = Some(t),
+                Err(e) => eprintln!("vexlo: no tray icon: {e}"),
+            }
+        }
         let size = window.inner_size();
 
         let mut builder = Builder::<OverlayProcessor>::from_font_and_user_data(
@@ -102,18 +201,19 @@ impl<A: App> ApplicationHandler for Shell<A> {
             // Bold text is drawn with a different font family.
             builder = builder.with_bold_fonts([Font::new(bold).expect("bold font")]);
         }
-        let backend = pollster::block_on(
-            builder
-                .with_font_size_px(self.cfg.font_px)
-                .with_bg_color(self.cfg.bg)
-                .with_fg_color(self.cfg.fg)
-                .with_width_and_height(Dimensions {
-                    width: NonZeroU32::new(size.width.max(1)).unwrap(),
-                    height: NonZeroU32::new(size.height.max(1)).unwrap(),
-                })
-                .build_with_target(window.clone()),
-        )
-        .expect("build wgpu backend");
+        builder = builder
+            .with_font_size_px(self.cfg.font_px)
+            .with_bg_color(self.cfg.bg)
+            .with_fg_color(self.cfg.fg)
+            .with_width_and_height(Dimensions {
+                width: NonZeroU32::new(size.width.max(1)).unwrap(),
+                height: NonZeroU32::new(size.height.max(1)).unwrap(),
+            });
+        let backend = if style.transparent {
+            pollster::block_on(build_transparent(builder, window.clone()))
+        } else {
+            pollster::block_on(builder.build_with_target(window.clone())).expect("build wgpu backend")
+        };
 
         self.terminal = Some(Terminal::new(backend).expect("create terminal"));
         window.request_redraw();
@@ -210,6 +310,15 @@ impl<A: App> Shell<A> {
                 let now = Instant::now();
                 let dt = now.duration_since(self.last).as_secs_f32();
                 self.last = now;
+                self.watch(dt);
+                if let Some(w) = &self.window {
+                    let (screen_pos, screen_size) = match w.current_monitor() {
+                        Some(m) => ((m.position().x, m.position().y), Some((m.size().width, m.size().height))),
+                        None => ((0, 0), None),
+                    };
+                    let s = w.inner_size();
+                    self.app.window_info(WindowInfo { pos: w.outer_position().ok().map(|p| (p.x, p.y)), size: (s.width, s.height), screen_pos, screen_size });
+                }
                 self.app.tick(dt);
                 if let Some(term) = self.terminal.as_mut() {
                     let t = self.start.elapsed().as_secs_f32();
@@ -237,6 +346,26 @@ impl<A: App> Shell<A> {
             _ => {}
         }
     }
+}
+
+/// Build the backend for a see-through window: ask the GPU which alpha modes the surface can do and use one that
+/// blends with the desktop. Falls back to the ordinary (opaque) backend, with a note on stderr, if none does.
+async fn build_transparent(builder: Builder<'static, OverlayProcessor>, window: Arc<Window>) -> WgpuBackend<'static, 'static, OverlayProcessor> {
+    use ratatui_wgpu::wgpu::{self, CompositeAlphaMode};
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor { backends: wgpu::Backends::default(), flags: wgpu::InstanceFlags::default(), ..wgpu::InstanceDescriptor::new_without_display_handle() });
+    let surface = instance.create_surface(window).expect("create surface");
+    let adapter = instance
+        .request_adapter(&wgpu::RequestAdapterOptions { compatible_surface: Some(&surface), ..Default::default() })
+        .await
+        .expect("find a graphics adapter");
+    let modes = surface.get_capabilities(&adapter).alpha_modes;
+    let pick = [CompositeAlphaMode::PreMultiplied, CompositeAlphaMode::PostMultiplied].into_iter().find(|m| modes.contains(m));
+    let mut builder = builder.with_instance(instance);
+    match pick {
+        Some(mode) => builder = builder.with_alpha_mode(mode).with_transparent_background(true),
+        None => eprintln!("vexlo: this graphics setup cannot make a see-through window (alpha modes: {modes:?}); the window will be opaque"),
+    }
+    builder.build_with_surface(surface).await.expect("build wgpu backend")
 }
 
 /// Ctrl+V, Cmd+V (and Ctrl+Shift+V) or Shift+Insert.
@@ -315,7 +444,14 @@ fn map_key(key: &Key, mods: ModifiersState) -> Option<KeyEvent> {
 
 /// Open a window and run `app` until it asks to quit or the window closes.
 pub fn run<A: App>(cfg: Config, app: A) {
-    let event_loop = EventLoop::new().expect("event loop");
+    let mut builder = EventLoop::builder();
+    #[cfg(target_os = "macos")]
+    if app.window_style().skip_taskbar {
+        // no Dock icon and no menu bar of its own
+        use winit::platform::macos::{ActivationPolicy, EventLoopBuilderExtMacOS};
+        builder.with_activation_policy(ActivationPolicy::Accessory);
+    }
+    let event_loop = builder.build().expect("event loop");
     let cell = cfg.cell_size();
     let mut shell = Shell {
         cfg,
@@ -331,6 +467,11 @@ pub fn run<A: App>(cfg: Config, app: A) {
         mods: ModifiersState::default(),
         title: String::new(),
         captured: false,
+        tray: None,
+        watcher: None,
+        activity: Default::default(),
+        last_watch: Instant::now(),
+        visible: true,
     };
     event_loop.run_app(&mut shell).expect("run app");
 }

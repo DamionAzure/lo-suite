@@ -84,13 +84,22 @@ pub struct Tri {
 /// A spatial index over solid triangles: a hash grid of cells, each listing the triangles that touch it, so a
 /// query for a small box looks at a handful of triangles instead of all of them. Very large triangles (a big
 /// floor) go in a short list that is always checked.
+///
+/// The index can be changed in place: `replace_node` swaps the triangles of one node for new ones, touching only
+/// the cells those triangles occupy, so editing a small part of a big world does not rebuild the world's index.
 #[derive(Clone, Debug, Default)]
 pub struct TriGrid {
     pub tris: Vec<Tri>,
     cell: f32,
     cells: std::collections::HashMap<[i32; 3], Vec<u32>>,
     big: Vec<u32>,
+    /// Slots of `tris` that were vacated by `replace_node` and wait to be reused.
+    free: Vec<u32>,
+    by_node: std::collections::HashMap<usize, Vec<u32>>,
 }
+
+/// A vacated slot: a point-sized triangle far away, owned by no node. Nothing reaches it, since it is in no cell.
+const DEAD: Tri = Tri { p: [Vec3 { x: 1e9, y: 1e9, z: 1e9 }; 3], node: usize::MAX };
 
 impl TriGrid {
     pub fn new(tris: Vec<Tri>) -> TriGrid {
@@ -101,37 +110,106 @@ impl TriGrid {
         let small: Vec<f32> = tris.iter().map(ext).filter(|e| *e < 64.0).collect();
         let avg = if small.is_empty() { 4.0 } else { small.iter().sum::<f32>() / small.len() as f32 };
         let cell = (avg * 1.5).clamp(1.0, 16.0);
-        let mut g = TriGrid { tris: vec![], cell, cells: Default::default(), big: vec![] };
-        for (n, t) in tris.iter().enumerate() {
-            let (lo, hi) = tri_box(t);
-            let (a, b) = (g.index(lo), g.index(hi));
-            let count: i64 = (0..3).map(|k| (b[k] - a[k] + 1) as i64).product();
-            if count > 4096 {
-                g.big.push(n as u32);
-                continue;
+        let mut g = TriGrid { tris, cell, ..Default::default() };
+        for n in 0..g.tris.len() {
+            let t = g.tris[n];
+            g.link(n as u32, &t);
+            g.by_node.entry(t.node).or_default().push(n as u32);
+        }
+        g
+    }
+
+    /// The cell range a triangle covers, or `None` if it is so large it lives in the `big` list.
+    fn span(&self, t: &Tri) -> Option<([i32; 3], [i32; 3])> {
+        let (lo, hi) = tri_box(t);
+        let (a, b) = (self.index(lo), self.index(hi));
+        let count: i64 = (0..3).map(|k| (b[k] - a[k] + 1) as i64).product();
+        (count <= 4096).then_some((a, b))
+    }
+
+    fn link(&mut self, n: u32, t: &Tri) {
+        let Some((a, b)) = self.span(t) else {
+            self.big.push(n);
+            return;
+        };
+        for x in a[0]..=b[0] {
+            for y in a[1]..=b[1] {
+                for z in a[2]..=b[2] {
+                    self.cells.entry([x, y, z]).or_default().push(n);
+                }
             }
-            for x in a[0]..=b[0] {
-                for y in a[1]..=b[1] {
-                    for z in a[2]..=b[2] {
-                        g.cells.entry([x, y, z]).or_default().push(n as u32);
+        }
+    }
+
+    fn unlink(&mut self, n: u32, t: &Tri) {
+        let Some((a, b)) = self.span(t) else {
+            self.big.retain(|&i| i != n);
+            return;
+        };
+        for x in a[0]..=b[0] {
+            for y in a[1]..=b[1] {
+                for z in a[2]..=b[2] {
+                    if let Some(v) = self.cells.get_mut(&[x, y, z]) {
+                        v.retain(|&i| i != n);
+                        if v.is_empty() {
+                            self.cells.remove(&[x, y, z]);
+                        }
                     }
                 }
             }
         }
-        g.tris = tris;
-        g
+    }
+
+    /// Replace everything the index holds for `node` with `new` (which may be empty, to remove the node). Cost is
+    /// proportional to the old and new triangles of that node, not to the size of the index.
+    pub fn replace_node(&mut self, node: usize, new: Vec<Tri>) {
+        for n in self.by_node.remove(&node).unwrap_or_default() {
+            let old = self.tris[n as usize];
+            self.unlink(n, &old);
+            self.tris[n as usize] = DEAD;
+            self.free.push(n);
+        }
+        let mut mine = Vec::with_capacity(new.len());
+        for t in new {
+            let n = match self.free.pop() {
+                Some(n) => {
+                    self.tris[n as usize] = t;
+                    n
+                }
+                None => {
+                    self.tris.push(t);
+                    self.tris.len() as u32 - 1
+                }
+            };
+            self.link(n, &t);
+            mine.push(n);
+        }
+        if !mine.is_empty() {
+            self.by_node.insert(node, mine);
+        }
+    }
+
+    /// Bring the index up to date with one node of `scene` (after its mesh, position or visibility changed).
+    pub fn refresh_node(&mut self, scene: &Scene, node: usize) {
+        self.replace_node(node, scene.node_triangles(node));
     }
 
     fn index(&self, p: Vec3) -> [i32; 3] {
         [(p.x / self.cell).floor() as i32, (p.y / self.cell).floor() as i32, (p.z / self.cell).floor() as i32]
     }
 
+    /// Triangle slots, including vacated ones (see `live`).
     pub fn len(&self) -> usize {
         self.tris.len()
     }
 
+    /// Triangles actually in the index.
+    pub fn live(&self) -> usize {
+        self.tris.len() - self.free.len()
+    }
+
     pub fn is_empty(&self) -> bool {
-        self.tris.is_empty()
+        self.live() == 0
     }
 
     /// Append (without duplicates) the numbers of the triangles that might touch the box `lo..hi` to `out`.
@@ -141,7 +219,7 @@ impl TriGrid {
         let count: i64 = (0..3).map(|k| (b[k] - a[k] + 1).max(0) as i64).product();
         if count > 20_000 {
             // a huge box: it is cheaper to test everything
-            out.extend(0..self.tris.len() as u32);
+            out.extend((0..self.tris.len() as u32).filter(|&i| self.tris[i as usize].node != usize::MAX));
             return;
         }
         for x in a[0]..=b[0] {
@@ -182,19 +260,23 @@ impl Scene {
 
     /// World-space triangles of every solid, visible node.
     pub fn solid_triangles(&self) -> Vec<Tri> {
-        let mut out = vec![];
-        for (i, n) in self.nodes.iter().enumerate() {
-            if !n.solid || !self.is_visible(i) || n.mesh >= self.meshes.len() {
-                continue;
-            }
-            let m = self.world_matrix(i);
-            let mesh = &self.meshes[n.mesh];
-            for t in 0..mesh.triangle_count() {
-                let [a, b, c] = mesh.tri(t);
-                out.push(Tri { p: [m.point(a), m.point(b), m.point(c)], node: i });
-            }
+        (0..self.nodes.len()).flat_map(|i| self.node_triangles(i)).collect()
+    }
+
+    /// World-space triangles of one node if it is solid and visible (none otherwise).
+    pub fn node_triangles(&self, i: usize) -> Vec<Tri> {
+        let Some(n) = self.nodes.get(i) else { return vec![] };
+        if !n.solid || !self.is_visible(i) || n.mesh >= self.meshes.len() {
+            return vec![];
         }
-        out
+        let m = self.world_matrix(i);
+        let mesh = &self.meshes[n.mesh];
+        (0..mesh.triangle_count())
+            .map(|t| {
+                let [a, b, c] = mesh.tri(t);
+                Tri { p: [m.point(a), m.point(b), m.point(c)], node: i }
+            })
+            .collect()
     }
 
     /// The nearest solid surface along a ray, up to `max` away.
@@ -694,5 +776,65 @@ mod tests {
         let mut w = Walker::new(v3(5.0, 30.0, 5.0));
         run(&mut w, &tris, 4.0, Vec3::ZERO, false);
         assert!(w.pos.y > -0.05 && w.on_ground, "{:?}", w.pos);
+    }
+
+    fn live_set(g: &TriGrid, lo: Vec3, hi: Vec3) -> Vec<[i32; 9]> {
+        let mut got = vec![];
+        g.query(lo, hi, &mut got);
+        let mut v: Vec<[i32; 9]> = got
+            .iter()
+            .map(|&i| g.tris[i as usize])
+            .filter(|t| t.node != usize::MAX)
+            .map(|t| {
+                let r = |x: f32| (x * 100.0).round() as i32;
+                [r(t.p[0].x), r(t.p[0].y), r(t.p[0].z), r(t.p[1].x), r(t.p[1].y), r(t.p[1].z), r(t.p[2].x), r(t.p[2].y), r(t.p[2].z)]
+            })
+            .collect();
+        v.sort();
+        v
+    }
+
+    #[test]
+    fn replacing_a_node_in_place_matches_building_the_index_again() {
+        let mut s = world();
+        let mut g = s.collision_grid();
+        // move the wall and swap the ramp for a bigger mesh, then compare with a fresh index over every region
+        s.nodes[1].pos = v3(3.0, 2.0, -9.0);
+        let bigger = s.add_mesh(Mesh::ramp(6.0, 3.0, 8.0));
+        s.nodes[2].mesh = bigger;
+        g.refresh_node(&s, 1);
+        g.refresh_node(&s, 2);
+        let fresh = s.collision_grid();
+        for (lo, hi) in [(v3(-20.0, -1.0, -20.0), v3(20.0, 6.0, 20.0)), (v3(0.0, 0.0, -12.0), v3(6.0, 5.0, -6.0)), (v3(8.0, 0.0, -4.0), v3(16.0, 4.0, 4.0)), (v3(-5.0, -1.0, 3.0), v3(5.0, 1.0, 8.0))] {
+            assert_eq!(live_set(&g, lo, hi), live_set(&fresh, lo, hi), "region {lo:?}..{hi:?}");
+        }
+        assert_eq!(g.live(), fresh.len());
+    }
+
+    #[test]
+    fn vacated_slots_are_reused_and_an_empty_replacement_removes_the_node() {
+        let mut s = world();
+        let mut g = s.collision_grid();
+        let slots = g.len();
+        g.replace_node(1, vec![]);
+        assert_eq!(g.live(), slots - 12, "a cuboid is 12 triangles");
+        assert!(live_set(&g, v3(-6.0, 0.0, -6.0), v3(6.0, 5.0, -4.0)).iter().all(|t| t[1] < 1), "only floor left near the old wall");
+        s.nodes[1].pos = v3(0.0, 2.0, -5.0);
+        g.refresh_node(&s, 1);
+        assert_eq!(g.len(), slots, "the vacated slots took the new triangles");
+        assert_eq!(g.live(), slots);
+        // walking still works after all that
+        let mut w = Walker::new(v3(0.0, 0.5, 0.0));
+        for _ in 0..120 {
+            w.step(&g, 1.0 / 60.0, Vec3::ZERO, false);
+        }
+        assert!(w.on_ground && w.pos.y.abs() < 0.05);
+        // and a wall that was just removed no longer stops a walker
+        g.replace_node(1, vec![]);
+        let mut w = Walker::new(v3(0.0, 0.2, -2.0));
+        for _ in 0..180 {
+            w.step(&g, 1.0 / 60.0, -Vec3::Z, false);
+        }
+        assert!(w.pos.z < -6.0, "walked through where the wall was: {:?}", w.pos);
     }
 }

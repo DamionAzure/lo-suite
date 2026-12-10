@@ -15,6 +15,12 @@ project's `Cargo.lock` for the exact versions.
 The OFL lets you use, bundle and redistribute these fonts, but not sell them on their own, and requires that the
 licence text travel with them. Keep the `*OFL.txt` / `*-LICENSE.txt` files next to the fonts.
 
+## Vendored code
+
+- `vexlo/vendor/ratatui-wgpu/`: a copy of [`ratatui-wgpu`](https://github.com/Jesterhearts/ratatui-wgpu) 0.6.0, by
+  Jesterhearts, MIT or Apache-2.0 (`LICENSE-MIT`, `LICENSE-Apache` in that folder), with two small additions for
+  see-through windows described in `VEXLO-PATCH.md`.
+
 ## Test data
 
 - `cstlo/cstlo/tests/data/aseprite/`: sample `.aseprite` files and PNG references from the

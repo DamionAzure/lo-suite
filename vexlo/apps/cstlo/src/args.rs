@@ -7,7 +7,11 @@
 //! ```
 
 use crate::{CstloApp, config};
-use cstlo::{game::Game, quality::{Aa, AaEdges}, world::World};
+use cstlo::{
+    game::Game,
+    quality::{Aa, AaEdges},
+    world::World,
+};
 
 pub const HELP: &str = "Quality options:
   --aa off|x4|x16|x64|x256  anti-aliasing (supersampling): x4 = 2x2, x16 = 4x4, x64 = 8x8, x256 = 16x16 samples
@@ -41,7 +45,9 @@ pub struct Options {
 
 fn number<T: std::str::FromStr>(flag: &str, v: Option<&String>) -> Result<T, String> {
     let v = v.ok_or_else(|| format!("{flag} needs a value"))?;
-    v.trim().parse().map_err(|_| format!("{flag}: couldn't read '{v}' as a number"))
+    v.trim()
+        .parse()
+        .map_err(|_| format!("{flag}: couldn't read '{v}' as a number"))
 }
 
 pub fn parse(args: &[String]) -> Result<Options, String> {
@@ -51,12 +57,21 @@ pub fn parse(args: &[String]) -> Result<Options, String> {
         match arg.as_str() {
             "-h" | "--help" => o.help = true,
             "--aa" => {
-                let v = it.next().ok_or("--aa needs a value (off, x4, x16, x64 or x256)")?;
-                o.aa = Some(Aa::parse(v).ok_or_else(|| format!("--aa expects off, x4, x16, x64 or x256, not '{v}'"))?);
+                let v = it
+                    .next()
+                    .ok_or("--aa needs a value (off, x4, x16, x64 or x256)")?;
+                o.aa =
+                    Some(Aa::parse(v).ok_or_else(|| {
+                        format!("--aa expects off, x4, x16, x64 or x256, not '{v}'")
+                    })?);
             }
             "--aa-edges" => {
-                let v = it.next().ok_or("--aa-edges needs a value (geometry or contrast)")?;
-                o.aa_edges = Some(AaEdges::parse(v).ok_or_else(|| format!("--aa-edges expects geometry or contrast, not '{v}'"))?);
+                let v = it
+                    .next()
+                    .ok_or("--aa-edges needs a value (geometry or contrast)")?;
+                o.aa_edges = Some(AaEdges::parse(v).ok_or_else(|| {
+                    format!("--aa-edges expects geometry or contrast, not '{v}'")
+                })?);
             }
             "--uniform-aa" => o.uniform_aa = true,
             "--fps" => {
@@ -131,7 +146,8 @@ pub fn launch(world: World) {
         println!("{}\n\n{HELP}", world.title);
         return;
     }
-    let mut app = CstloApp::new(world).unwrap_or_else(|e| fail(&format!("could not start the game: {e}"), 1));
+    let mut app =
+        CstloApp::new(world).unwrap_or_else(|e| fail(&format!("could not start the game: {e}"), 1));
     opts.apply(&mut app.game);
     vexlo::shell::run(config(), app);
 }
@@ -146,8 +162,20 @@ mod tests {
 
     #[test]
     fn every_aa_level_parses() {
-        for (flag, aa) in [("off", Aa::Off), ("x4", Aa::X4), ("x16", Aa::X16), ("x64", Aa::X64), ("x256", Aa::X256), ("X64", Aa::X64), ("8x8", Aa::X64)] {
-            assert_eq!(parse(&a(&format!("--aa {flag}"))).unwrap().aa, Some(aa), "{flag}");
+        for (flag, aa) in [
+            ("off", Aa::Off),
+            ("x4", Aa::X4),
+            ("x16", Aa::X16),
+            ("x64", Aa::X64),
+            ("x256", Aa::X256),
+            ("X64", Aa::X64),
+            ("8x8", Aa::X64),
+        ] {
+            assert_eq!(
+                parse(&a(&format!("--aa {flag}"))).unwrap().aa,
+                Some(aa),
+                "{flag}"
+            );
         }
         assert_eq!(parse(&a("")).unwrap(), Options::default());
     }
@@ -155,7 +183,21 @@ mod tests {
     #[test]
     fn several_flags_together() {
         let o = parse(&a("--aa x16 --aa-edges geometry --uniform-aa --fps 60 --adaptive --no-lod --no-cull --draw-distance 40.5 --threads 4")).unwrap();
-        assert_eq!(o, Options { help: false, aa: Some(Aa::X16), aa_edges: Some(AaEdges::Geometry), uniform_aa: true, fps: Some(60), adaptive: true, no_lod: true, no_cull: true, draw_distance: Some(40.5), threads: Some(4) });
+        assert_eq!(
+            o,
+            Options {
+                help: false,
+                aa: Some(Aa::X16),
+                aa_edges: Some(AaEdges::Geometry),
+                uniform_aa: true,
+                fps: Some(60),
+                adaptive: true,
+                no_lod: true,
+                no_cull: true,
+                draw_distance: Some(40.5),
+                threads: Some(4)
+            }
+        );
         assert!(parse(&a("-h")).unwrap().help && parse(&a("--help")).unwrap().help);
     }
 
@@ -182,12 +224,19 @@ mod tests {
 
     #[test]
     fn the_flags_reach_the_game_in_all_three_worlds() {
-        for world in [cstlo_ring::world::world(), cstlo_fps::world::world(), cstlo_tps::world::world()] {
+        for world in [
+            cstlo_ring::world::world(),
+            cstlo_fps::world::world(),
+            cstlo_tps::world::world(),
+        ] {
             let mut app = CstloApp::new(world).unwrap();
             let before = app.game.quality();
             parse(&a("--aa x64 --aa-edges geometry --uniform-aa --no-lod --no-cull --threads 2 --draw-distance 33")).unwrap().apply(&mut app.game);
             let q = app.game.quality();
-            assert_eq!((q.aa, q.lod, q.cull, q.threads, q.aa_edges, q.adaptive_aa), (Aa::X64, false, false, 2, AaEdges::Geometry, false));
+            assert_eq!(
+                (q.aa, q.lod, q.cull, q.threads, q.aa_edges, q.adaptive_aa),
+                (Aa::X64, false, false, 2, AaEdges::Geometry, false)
+            );
             assert_ne!(q.aa, before.aa);
         }
     }
@@ -201,13 +250,20 @@ mod tests {
             app.game.set_quality(q);
             let mut fb = cstlo::render::Framebuffer::new(w, h);
             app.game.render(&mut fb);
-            (0..h).flat_map(|y| (0..w).map(move |x| (x, y))).map(|(x, y)| fb.get(x, y)).map(|c| (c.0, c.1, c.2)).collect::<Vec<_>>()
+            (0..h)
+                .flat_map(|y| (0..w).map(move |x| (x, y)))
+                .map(|(x, y)| fb.get(x, y))
+                .map(|c| (c.0, c.1, c.2))
+                .collect::<Vec<_>>()
         };
         let off = shot(&mut app, Aa::Off, 96, 54);
         for aa in [Aa::X4, Aa::X16, Aa::X64] {
             let img = shot(&mut app, aa, 96, 54);
             assert_eq!(img.len(), off.len());
-            assert!(img.iter().zip(&off).filter(|(a, b)| a != b).count() > 50, "{aa:?} should smooth edges");
+            assert!(
+                img.iter().zip(&off).filter(|(a, b)| a != b).count() > 50,
+                "{aa:?} should smooth edges"
+            );
         }
         shot(&mut app, Aa::X256, 32, 18); // the heaviest level runs (tiny frame so the test stays quick)
     }

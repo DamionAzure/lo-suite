@@ -21,7 +21,14 @@ use vexlo::{
 };
 
 pub fn config() -> Config {
-    Config { title: "DOGFIGHT", regular: REGULAR, bold: Some(BOLD), font_px: 22, bg: Color::Black, fg: Color::White }
+    Config {
+        title: "DOGFIGHT",
+        regular: REGULAR,
+        bold: Some(BOLD),
+        font_px: 22,
+        bg: Color::Black,
+        fg: Color::White,
+    }
 }
 
 const PAD: u32 = 1;
@@ -245,7 +252,11 @@ impl App for AirApp {
         self.controls_shown = controls;
         self.regions.clear();
         let portrait = h > w * 1.05;
-        let (vw, vh) = if portrait { (w, (w * 0.9).min(h * 0.55)) } else { (w, h) };
+        let (vw, vh) = if portrait {
+            (w, (w * 0.9).min(h * 0.55))
+        } else {
+            (w, h)
+        };
 
         if self.gpu {
             // The graphics card draws the world at the window's own resolution (anti-aliased in video memory);
@@ -255,35 +266,56 @@ impl App for AirApp {
             let hw = ((vw.min(960.0) as usize) / 8 * 8).max(128);
             let hh = (((hw as f32 * vh / vw) as usize) / 4 * 4).max(54);
             let quality = vexlo::scene3d::SceneQuality::for_factor(self.aa.factor().max(2));
-            let frame = crate::gpu::scene_frame(&mut self.game, sw, sh, quality, self.vram_mb << 20);
+            let frame =
+                crate::gpu::scene_frame(&mut self.game, sw, sh, quality, self.vram_mb << 20);
             ov.scene("air-scene", frame, (0.0, 0.0), (vw, vh));
             let rgba = self.game.hud_rgba(hw, hh);
-            ov.stream("air-hud", Image { width: hw as u32, height: hh as u32, rgba }, (0.0, 0.0), (vw, vh), [1.0; 4]);
+            ov.stream(
+                "air-hud",
+                Image {
+                    width: hw as u32,
+                    height: hh as u32,
+                    rgba,
+                },
+                (0.0, 0.0),
+                (vw, vh),
+                [1.0; 4],
+            );
             self.fb_size = (hw, hh);
             self.frames += 1;
             ov.hit(LOOK, (0.0, 0.0), (vw, vh));
         } else {
-        let scale = [1.0, 0.75, 0.5][self.tier];
-        let gw = (((vw / 2.0) * scale).round() as usize).clamp(128, 480);
-        let gh = ((gw as f32 * vh / vw).round() as usize).clamp(54, 300);
-        let (gw, gh) = (gw / 8 * 8, gh / 4 * 4);
-        if self.fb.width() != gw || self.fb.height() != gh {
-            self.fb.resize(gw, gh);
-        }
-        self.fb_size = (gw, gh);
-        let t0 = std::time::Instant::now();
-        self.game.render_aa(&mut self.fb, self.aa.factor());
-        self.adapt(t0.elapsed().as_secs_f64());
-        let mut rgba = Vec::with_capacity(gw * gh * 4);
-        for y in 0..gh {
-            for x in 0..gw {
-                let c = self.fb.get(x, y);
-                rgba.extend_from_slice(&[c.0, c.1, c.2, 255]);
+            let scale = [1.0, 0.75, 0.5][self.tier];
+            let gw = (((vw / 2.0) * scale).round() as usize).clamp(128, 480);
+            let gh = ((gw as f32 * vh / vw).round() as usize).clamp(54, 300);
+            let (gw, gh) = (gw / 8 * 8, gh / 4 * 4);
+            if self.fb.width() != gw || self.fb.height() != gh {
+                self.fb.resize(gw, gh);
             }
-        }
-        ov.stream("air-view", Image { width: gw as u32, height: gh as u32, rgba }, (0.0, 0.0), (vw, vh), [1.0; 4]);
-        self.frames += 1;
-        ov.hit(LOOK, (0.0, 0.0), (vw, vh));
+            self.fb_size = (gw, gh);
+            let t0 = std::time::Instant::now();
+            self.game.render_aa(&mut self.fb, self.aa.factor());
+            self.adapt(t0.elapsed().as_secs_f64());
+            let mut rgba = Vec::with_capacity(gw * gh * 4);
+            for y in 0..gh {
+                for x in 0..gw {
+                    let c = self.fb.get(x, y);
+                    rgba.extend_from_slice(&[c.0, c.1, c.2, 255]);
+                }
+            }
+            ov.stream(
+                "air-view",
+                Image {
+                    width: gw as u32,
+                    height: gh as u32,
+                    rgba,
+                },
+                (0.0, 0.0),
+                (vw, vh),
+                [1.0; 4],
+            );
+            self.frames += 1;
+            ov.hit(LOOK, (0.0, 0.0), (vw, vh));
         }
         if !controls {
             return;
@@ -294,19 +326,39 @@ impl App for AirApp {
         let base_y = h;
         let mut regions = vec![];
         let held = self.held;
-        let mut btn = |ov: &mut Overlay, id: u32, o: (f32, f32), s: (f32, f32), label: &str, lit: bool| {
-            ov.fill_rounded(o, s, s.1 * 0.28, [0.05, 0.06, 0.09, if lit { 0.7 } else { 0.43 }]);
-            ov.stroke_rounded(o, s, s.1 * 0.28, 2.0, [1.0, 1.0, 1.0, if lit { 0.95 } else { 0.55 }]);
-            let px = (s.1 * 0.34).clamp(12.0, 34.0);
-            let (tw, th) = ov.text_size(label, px);
-            ov.label((o.0 + (s.0 - tw) / 2.0, o.1 + (s.1 - th) / 2.0), label, px, [1.0; 4]);
-            ov.hit(id, o, s);
-            regions.push((id, [o.0, o.1, s.0, s.1]));
-        };
+        let mut btn =
+            |ov: &mut Overlay, id: u32, o: (f32, f32), s: (f32, f32), label: &str, lit: bool| {
+                ov.fill_rounded(
+                    o,
+                    s,
+                    s.1 * 0.28,
+                    [0.05, 0.06, 0.09, if lit { 0.7 } else { 0.43 }],
+                );
+                ov.stroke_rounded(
+                    o,
+                    s,
+                    s.1 * 0.28,
+                    2.0,
+                    [1.0, 1.0, 1.0, if lit { 0.95 } else { 0.55 }],
+                );
+                let px = (s.1 * 0.34).clamp(12.0, 34.0);
+                let (tw, th) = ov.text_size(label, px);
+                ov.label(
+                    (o.0 + (s.0 - tw) / 2.0, o.1 + (s.1 - th) / 2.0),
+                    label,
+                    px,
+                    [1.0; 4],
+                );
+                ov.hit(id, o, s);
+                regions.push((id, [o.0, o.1, s.0, s.1]));
+            };
 
         // Flight stick (left)
         let pad = unit * 2.2;
-        let pad_o = (gap * 2.0, (base_y - pad - gap * 2.0).max(if portrait { vh + gap } else { 0.0 }));
+        let pad_o = (
+            gap * 2.0,
+            (base_y - pad - gap * 2.0).max(if portrait { vh + gap } else { 0.0 }),
+        );
         self.pad_rect = [pad_o.0, pad_o.1, pad, pad];
         ov.fill_rounded(pad_o, (pad, pad), pad / 2.0, [0.05, 0.06, 0.09, 0.30]);
         ov.stroke_rounded(pad_o, (pad, pad), pad / 2.0, 2.0, [1.0, 1.0, 1.0, 0.35]);
@@ -322,7 +374,12 @@ impl App for AirApp {
                 (cx + dx * k, cy + dy * k)
             })
             .unwrap_or((cx, cy));
-        ov.fill_rounded((kx - knob / 2.0, ky - knob / 2.0), (knob, knob), knob / 2.0, [1.0, 1.0, 1.0, if self.pad.is_some() { 0.55 } else { 0.3 }]);
+        ov.fill_rounded(
+            (kx - knob / 2.0, ky - knob / 2.0),
+            (knob, knob),
+            knob / 2.0,
+            [1.0, 1.0, 1.0, if self.pad.is_some() { 0.55 } else { 0.3 }],
+        );
         ov.hit(PAD, pad_o, (pad, pad));
 
         // Buttons (right)
@@ -333,14 +390,63 @@ impl App for AirApp {
         let col = fo.0 - small.0 - gap;
         let bottom = fo.1 + fire - small.1;
         btn(ov, MSL, (col, bottom), small, "MSL", self.missile);
-        btn(ov, AUTO, (col, bottom - small.1 - gap), small, "AUTO", self.auto_fire);
-        btn(ov, VIEW, (col, bottom - (small.1 + gap) * 2.0), small, "VIEW", false);
-        btn(ov, MUTE, (col, bottom - (small.1 + gap) * 3.0), small, "MUTE", self.sound.muted);
+        btn(
+            ov,
+            AUTO,
+            (col, bottom - small.1 - gap),
+            small,
+            "AUTO",
+            self.auto_fire,
+        );
+        btn(
+            ov,
+            VIEW,
+            (col, bottom - (small.1 + gap) * 2.0),
+            small,
+            "VIEW",
+            false,
+        );
+        btn(
+            ov,
+            MUTE,
+            (col, bottom - (small.1 + gap) * 3.0),
+            small,
+            "MUTE",
+            self.sound.muted,
+        );
         let col2 = col - small.0 - gap;
-        btn(ov, THR_UP, (col2, bottom), small, "THR+", held == Some(THR_UP));
-        btn(ov, THR_DN, (col2, bottom - small.1 - gap), small, "THR-", held == Some(THR_DN));
-        btn(ov, BOMB, (col2, bottom - (small.1 + gap) * 2.0), small, "BOMB", self.bomb);
-        btn(ov, SUPPORT, (col2, bottom - (small.1 + gap) * 3.0), small, "RAIL", self.support);
+        btn(
+            ov,
+            THR_UP,
+            (col2, bottom),
+            small,
+            "THR+",
+            held == Some(THR_UP),
+        );
+        btn(
+            ov,
+            THR_DN,
+            (col2, bottom - small.1 - gap),
+            small,
+            "THR-",
+            held == Some(THR_DN),
+        );
+        btn(
+            ov,
+            BOMB,
+            (col2, bottom - (small.1 + gap) * 2.0),
+            small,
+            "BOMB",
+            self.bomb,
+        );
+        btn(
+            ov,
+            SUPPORT,
+            (col2, bottom - (small.1 + gap) * 3.0),
+            small,
+            "RAIL",
+            self.support,
+        );
         regions.push((PAD, self.pad_rect));
         self.regions = regions;
     }
@@ -360,7 +466,10 @@ impl App for AirApp {
                     self.pad = Some((c, pos));
                 }
             }
-            UiEvent::Press { id: id @ (FIRE | THR_UP | THR_DN), .. } => self.held = Some(id),
+            UiEvent::Press {
+                id: id @ (FIRE | THR_UP | THR_DN),
+                ..
+            } => self.held = Some(id),
             UiEvent::Press { id: MSL, .. } => self.missile = true,
             UiEvent::Press { id: BOMB, .. } => self.bomb = true,
             UiEvent::Press { id: SUPPORT, .. } => self.support = true,
@@ -433,7 +542,10 @@ impl App for AirApp {
     }
 
     fn title(&self) -> Option<String> {
-        Some(format!("DOGFIGHT - wave {} - score {}", self.game.wave, self.game.score))
+        Some(format!(
+            "DOGFIGHT - wave {} - score {}",
+            self.game.wave, self.game.score
+        ))
     }
 
     fn should_quit(&self) -> bool {
@@ -444,8 +556,8 @@ impl App for AirApp {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ratatui::{Terminal, backend::TestBackend};
     use ratatui::crossterm::event::KeyModifiers;
+    use ratatui::{Terminal, backend::TestBackend};
     use std::sync::Arc;
     use vexlo::{app::render_frame, input::Pointer, overlay::Shared};
 
@@ -473,10 +585,25 @@ mod tests {
             r
         }
         fn frame(&mut self) {
-            render_frame(&mut self.app, &mut self.term, &self.shared, self.cell, REGULAR, 0.0).unwrap();
+            render_frame(
+                &mut self.app,
+                &mut self.term,
+                &self.shared,
+                self.cell,
+                REGULAR,
+                0.0,
+            )
+            .unwrap();
         }
         fn center(&self, id: u32) -> (f32, f32) {
-            let r = self.app.regions.iter().rev().find(|r| r.0 == id).unwrap_or_else(|| panic!("no region {id}")).1;
+            let r = self
+                .app
+                .regions
+                .iter()
+                .rev()
+                .find(|r| r.0 == id)
+                .unwrap_or_else(|| panic!("no region {id}"))
+                .1;
             (r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)
         }
         fn send(&mut self, evs: Vec<Option<UiEvent>>) {
@@ -486,7 +613,10 @@ mod tests {
         }
         fn hold(&mut self, id: u32, secs: f32) {
             let p = self.center(id);
-            let evs = vec![self.pointer.moved(&self.shared, p), self.pointer.down(&self.shared, p)];
+            let evs = vec![
+                self.pointer.moved(&self.shared, p),
+                self.pointer.down(&self.shared, p),
+            ];
             self.send(evs);
             let mut t = 0.0;
             while t < secs {
@@ -497,18 +627,27 @@ mod tests {
             self.send(evs);
         }
         fn dump(&self, name: &str) {
-            let Ok(dir) = std::env::var("VEXLO_DUMP") else { return };
-            let (w, h) = (self.term.backend().buffer().area.width as f32 * self.cell.0, self.term.backend().buffer().area.height as f32 * self.cell.1);
+            let Ok(dir) = std::env::var("VEXLO_DUMP") else {
+                return;
+            };
+            let (w, h) = (
+                self.term.backend().buffer().area.width as f32 * self.cell.0,
+                self.term.backend().buffer().area.height as f32 * self.cell.1,
+            );
             let (w, h) = (w as usize, h as usize);
             let mut px = vec![[0f32; 3]; w * h];
             for s in self.shared.sprites() {
-                let Some(img) = self.shared.image(s.image) else { continue };
+                let Some(img) = self.shared.image(s.image) else {
+                    continue;
+                };
                 let [x, y, sw, sh] = s.rect;
                 for yy in (y.max(0.0) as usize)..((y + sh).min(h as f32) as usize) {
                     for xx in (x.max(0.0) as usize)..((x + sw).min(w as f32) as usize) {
                         let u = ((xx as f32 - x) / sw * img.width as f32) as usize;
                         let v = ((yy as f32 - y) / sh * img.height as f32) as usize;
-                        let i = (v.min(img.height as usize - 1) * img.width as usize + u.min(img.width as usize - 1)) * 4;
+                        let i = (v.min(img.height as usize - 1) * img.width as usize
+                            + u.min(img.width as usize - 1))
+                            * 4;
                         let a = img.rgba[i + 3] as f32 / 255.0 * s.tint[3];
                         for c in 0..3 {
                             let col = img.rgba[i + c] as f32 / 255.0 * s.tint[c];
@@ -527,7 +666,8 @@ mod tests {
     }
 
     fn press(r: &mut Rig, c: char) {
-        r.app.key(KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE));
+        r.app
+            .key(KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE));
     }
 
     #[test]
@@ -554,7 +694,11 @@ mod tests {
                 a.tick(1.0 / fps as f32);
             }
             // one second of wall time is one second of game time at either rate
-            assert!((a.game.time - t0 - 1.0).abs() < 0.05, "{fps}: {}", a.game.time - t0);
+            assert!(
+                (a.game.time - t0 - 1.0).abs() < 0.05,
+                "{fps}: {}",
+                a.game.time - t0
+            );
         }
         // a 6 ms frame is fine for 60 fps but over budget for 144 fps
         let mut slow = AirApp::new(cstlo_air::world::world());
@@ -564,7 +708,12 @@ mod tests {
             slow.adapt(0.006);
             ok.adapt(0.006);
         }
-        assert!(slow.tier > 0 && ok.tier == 0, "144: {} 60: {}", slow.tier, ok.tier);
+        assert!(
+            slow.tier > 0 && ok.tier == 0,
+            "144: {} 60: {}",
+            slow.tier,
+            ok.tier
+        );
     }
 
     #[test]
@@ -591,12 +740,18 @@ mod tests {
         for _ in 0..6 {
             r.app.tick(0.05);
         }
-        assert!(r.app.game.player.att.bank() > 0.4, "bank {}", r.app.game.player.att.bank());
-        r.app.key_up(KeyEvent::new(KeyCode::Char('d'), KeyModifiers::NONE));
+        assert!(
+            r.app.game.player.att.bank() > 0.4,
+            "bank {}",
+            r.app.game.player.att.bank()
+        );
+        r.app
+            .key_up(KeyEvent::new(KeyCode::Char('d'), KeyModifiers::NONE));
         press(&mut r, ' ');
         r.app.tick(0.2);
         assert!(!r.app.game.bullets.is_empty(), "space fires");
-        r.app.key_up(KeyEvent::new(KeyCode::Char(' '), KeyModifiers::NONE));
+        r.app
+            .key_up(KeyEvent::new(KeyCode::Char(' '), KeyModifiers::NONE));
         let thr = r.app.game.player.throttle;
         press(&mut r, 'r');
         r.app.tick(0.5);
@@ -610,12 +765,19 @@ mod tests {
     fn mouse_captures_flies_and_esc_releases() {
         let mut r = Rig::new((1280, 720));
         let mid = (640.0, 300.0);
-        let evs = vec![r.pointer.moved(&r.shared, mid), r.pointer.down(&r.shared, mid), r.pointer.up(&r.shared, mid)];
+        let evs = vec![
+            r.pointer.moved(&r.shared, mid),
+            r.pointer.down(&r.shared, mid),
+            r.pointer.up(&r.shared, mid),
+        ];
         r.send(evs);
         assert!(r.app.mouse_captured());
         r.app.mouse_delta(400.0, 0.0);
         r.app.tick(0.1);
-        assert!(r.app.game.player.att.bank() > 0.05 && r.app.game.stick.0 > 0.2, "mouse right banks right");
+        assert!(
+            r.app.game.player.att.bank() > 0.05 && r.app.game.stick.0 > 0.2,
+            "mouse right banks right"
+        );
         r.app.key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
         assert!(!r.app.mouse_captured() && !r.app.should_quit());
         r.app.key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
@@ -628,13 +790,22 @@ mod tests {
             let mut r = Rig::new(px);
             assert!(r.app.controls_shown);
             for (id, [x, y, w, h]) in r.app.regions.clone() {
-                assert!(x >= -0.5 && y >= -0.5 && x + w <= px.0 as f32 + 0.5 && y + h <= px.1 as f32 + 0.5, "{px:?} region {id} off screen");
+                assert!(
+                    x >= -0.5
+                        && y >= -0.5
+                        && x + w <= px.0 as f32 + 0.5
+                        && y + h <= px.1 as f32 + 0.5,
+                    "{px:?} region {id} off screen"
+                );
             }
             let rs = r.app.regions.clone();
             for (i, a) in rs.iter().enumerate() {
                 for b in &rs[i + 1..] {
                     let (a, b) = (a.1, b.1);
-                    let overlap = a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+                    let overlap = a[0] < b[0] + b[2]
+                        && b[0] < a[0] + a[2]
+                        && a[1] < b[1] + b[3]
+                        && b[1] < a[1] + a[3];
                     assert!(!overlap, "{px:?} overlap {a:?} {b:?}");
                 }
             }
@@ -663,13 +834,34 @@ mod tests {
         r.app.aa = cstlo::quality::Aa::X4;
         r.hold(FIRE, 0.1);
         r.frame();
-        let frame = r.shared.take_scene().expect("the scene is queued for the GPU");
-        assert!(frame.size.0 >= 640 && frame.opaque.len() > 100, "{:?} {}", frame.size, frame.opaque.len());
-        assert_eq!(frame.quality, vexlo::scene3d::SceneQuality { msaa: 4, supersample: 1 });
+        let frame = r
+            .shared
+            .take_scene()
+            .expect("the scene is queued for the GPU");
+        assert!(
+            frame.size.0 >= 640 && frame.opaque.len() > 100,
+            "{:?} {}",
+            frame.size,
+            frame.opaque.len()
+        );
+        assert_eq!(
+            frame.quality,
+            vexlo::scene3d::SceneQuality {
+                msaa: 4,
+                supersample: 1
+            }
+        );
         assert_eq!(frame.vram_budget, 512 << 20);
-        let hud = r.shared.picture("air-hud", || None).and_then(|i| r.shared.image(i)).expect("the HUD layer");
+        let hud = r
+            .shared
+            .picture("air-hud", || None)
+            .and_then(|i| r.shared.image(i))
+            .expect("the HUD layer");
         let alphas: Vec<u8> = hud.rgba.chunks(4).map(|p| p[3]).collect();
-        assert!(alphas.iter().any(|&a| a == 0) && alphas.iter().any(|&a| a > 200), "the HUD is mostly clear with solid marks");
+        assert!(
+            alphas.iter().any(|&a| a == 0) && alphas.iter().any(|&a| a > 200),
+            "the HUD is mostly clear with solid marks"
+        );
         assert!(alphas.iter().filter(|&&a| a == 0).count() * 10 > alphas.len() * 8);
         // CPU mode (the default) does not use the GPU path
         let mut c = Rig::new((844, 390));
@@ -724,13 +916,22 @@ mod tests {
         let mut r = Rig::new((844, 390));
         let c = r.center(PAD);
         let to = (c.0 + 60.0, c.1 - 60.0);
-        let evs = vec![r.pointer.moved(&r.shared, c), r.pointer.down(&r.shared, c), r.pointer.moved(&r.shared, to)];
+        let evs = vec![
+            r.pointer.moved(&r.shared, c),
+            r.pointer.down(&r.shared, c),
+            r.pointer.moved(&r.shared, to),
+        ];
         r.send(evs);
         for _ in 0..20 {
             r.app.tick(0.05);
         }
         let a = &r.app.game.player.att;
-        assert!(a.bank() > 0.3 && a.elevation() > 0.05, "bank {} elev {}", a.bank(), a.elevation());
+        assert!(
+            a.bank() > 0.3 && a.elevation() > 0.05,
+            "bank {} elev {}",
+            a.bank(),
+            a.elevation()
+        );
     }
 
     #[test]

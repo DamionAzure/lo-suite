@@ -17,6 +17,8 @@ pub struct Renderer {
     pub threads: usize,
     /// Render at this many times the size in each direction and average down (1 = off).
     pub supersample: usize,
+    /// Screen-space effects (ambient occlusion, bloom); all off by default. See `post`.
+    pub post: crate::post::PostSettings,
     /// What the last frame did, for tuning and tests.
     pub stats: Stats,
 }
@@ -33,7 +35,7 @@ pub struct Stats {
 
 impl Default for Renderer {
     fn default() -> Self {
-        Renderer { threads: 0, supersample: 1, stats: Stats::default() }
+        Renderer { threads: 0, supersample: 1, post: Default::default(), stats: Stats::default() }
     }
 }
 
@@ -159,6 +161,12 @@ impl Renderer {
                 s.spawn(move || fill_band(scene, &cam, tris, light, c, d, w, h, y0, y1, aspect));
             }
         });
+        if let Some(s) = &self.post.ssao {
+            crate::post::apply_ssao(&mut colour, &depth, w, h, cam.fov, cam.near, cam.far, s, threads);
+        }
+        if let Some(b) = &self.post.bloom {
+            crate::post::apply_bloom(&mut colour, w, h, b);
+        }
         if let Some(g) = gizmos {
             let vp = scene.camera.projection(aspect) * scene.camera.view();
             draw_gizmos(&mut colour, &depth, w, h, k, &vp, g);

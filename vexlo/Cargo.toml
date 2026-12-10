@@ -14,14 +14,30 @@ ratatui-wgpu = "0.6.0"
 rustybuzz = "0.20.1"
 winit = { version = "0.30.13", optional = true }
 
+# See-through-window companions: ask the desktop what the user is doing (X11, no system libraries needed) and show a
+# tray icon (Linux: StatusNotifierItem over D-Bus, pure Rust; Windows and macOS: tray-icon).
+[target.'cfg(target_os = "linux")'.dependencies]
+ksni = { version = "0.3.8", default-features = false, features = ["blocking", "async-io"], optional = true }
+x11rb = { version = "0.13", default-features = false, features = ["screensaver"] }
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+tray-icon = { version = "0.28", default-features = false, optional = true }
+
 [workspace]
 members = ["apps/weblo-view", "apps/gridlab", "apps/inputlab", "apps/textlab", "apps/spritelab", "apps/cstlo"]
 resolver = "3"
+
+# ratatui-wgpu with two additions for see-through windows: `with_alpha_mode` and `with_transparent_background`
+# (see vendor/ratatui-wgpu/VEXLO-PATCH.md). Everything else is unchanged from 0.6.0.
+[patch.crates-io]
+ratatui-wgpu = { path = "vendor/ratatui-wgpu" }
 
 [features]
 default = ["desktop"]
 # winit window shell (desktop). Android/web shells would be separate features.
 desktop = ["dep:winit", "dep:pollster", "dep:arboard"]
+# A tray icon with a menu (see src/tray.rs). On Linux it needs a desktop that shows StatusNotifier icons.
+tray = ["dep:ksni", "dep:tray-icon"]
 
 [[bin]]
 name = "vexlo-demo"

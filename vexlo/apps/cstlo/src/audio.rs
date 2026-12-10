@@ -5,8 +5,11 @@
 //! Playback goes through the [`Output`] trait: rodio when built with the `sound` feature (the default),
 //! nothing otherwise, and a recorder in the tests.
 
-use cstlo::air::{Sfx, SAMPLE_RATE, find_sound_file, synth};
-use std::{collections::HashMap, path::{Path, PathBuf}};
+use cstlo::air::{SAMPLE_RATE, Sfx, find_sound_file, synth};
+use std::{
+    collections::HashMap,
+    path::{Path, PathBuf},
+};
 
 /// Decoded audio: interleaved f32 samples.
 #[derive(Clone)]
@@ -34,7 +37,14 @@ pub struct Sound {
 impl Sound {
     /// No audio device: events are dropped.
     pub fn silent() -> Sound {
-        Sound { out: None, bank: HashMap::new(), last: HashMap::new(), clock: 0.0, muted: false, from_files: vec![] }
+        Sound {
+            out: None,
+            bank: HashMap::new(),
+            last: HashMap::new(),
+            clock: 0.0,
+            muted: false,
+            from_files: vec![],
+        }
     }
 
     /// Play through `out`, with the synthesized effects and any files found in `dir`.
@@ -42,14 +52,21 @@ impl Sound {
         let mut s = Sound::silent();
         s.out = Some(out);
         for sfx in Sfx::ALL {
-            let mut clip = Clip { channels: 1, rate: SAMPLE_RATE, samples: std::sync::Arc::new(synth(sfx)) };
+            let mut clip = Clip {
+                channels: 1,
+                rate: SAMPLE_RATE,
+                samples: std::sync::Arc::new(synth(sfx)),
+            };
             if let Some(path) = dir.and_then(|d| find_sound_file(d, sfx)) {
                 match decode(&path) {
                     Ok(c) => {
                         clip = c;
                         s.from_files.push(sfx);
                     }
-                    Err(e) => eprintln!("sound: cannot read {}: {e} (using the built-in effect)", path.display()),
+                    Err(e) => eprintln!(
+                        "sound: cannot read {}: {e} (using the built-in effect)",
+                        path.display()
+                    ),
                 }
             }
             s.bank.insert(sfx, clip);
@@ -83,7 +100,11 @@ impl Sound {
             if self.muted || self.out.is_none() {
                 continue;
             }
-            if self.last.get(&sfx).is_some_and(|t| self.clock - t < sfx.min_gap()) {
+            if self
+                .last
+                .get(&sfx)
+                .is_some_and(|t| self.clock - t < sfx.min_gap())
+            {
                 continue;
             }
             self.last.insert(sfx, self.clock);
@@ -96,7 +117,10 @@ impl Sound {
 
 /// The folder to look for sounds in: `--sounds DIR`, else `CSTLO_SOUNDS`, else `./sounds` when it exists.
 pub fn sounds_dir(arg: Option<String>) -> Option<PathBuf> {
-    let d = arg.or_else(|| std::env::var("CSTLO_SOUNDS").ok()).map(PathBuf::from).unwrap_or_else(|| PathBuf::from("sounds"));
+    let d = arg
+        .or_else(|| std::env::var("CSTLO_SOUNDS").ok())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("sounds"));
     d.is_dir().then_some(d)
 }
 
@@ -110,7 +134,11 @@ fn decode(path: &Path) -> Result<Clip, String> {
     if samples.is_empty() {
         return Err("no audio in the file".into());
     }
-    Ok(Clip { channels, rate, samples: std::sync::Arc::new(samples) })
+    Ok(Clip {
+        channels,
+        rate,
+        samples: std::sync::Arc::new(samples),
+    })
 }
 
 #[cfg(not(feature = "sound"))]
@@ -135,7 +163,13 @@ impl RodioOut {
 #[cfg(feature = "sound")]
 impl Output for RodioOut {
     fn play(&mut self, clip: &Clip, volume: f32) {
-        let _ = self.handle.play_raw(ClipSource { samples: clip.samples.clone(), pos: 0, channels: clip.channels, rate: clip.rate, gain: volume });
+        let _ = self.handle.play_raw(ClipSource {
+            samples: clip.samples.clone(),
+            pos: 0,
+            channels: clip.channels,
+            rate: clip.rate,
+            gain: volume,
+        });
     }
 }
 
@@ -171,7 +205,9 @@ impl rodio::Source for ClipSource {
         self.rate
     }
     fn total_duration(&self) -> Option<std::time::Duration> {
-        Some(std::time::Duration::from_secs_f64(self.samples.len() as f64 / (self.rate as f64 * self.channels as f64)))
+        Some(std::time::Duration::from_secs_f64(
+            self.samples.len() as f64 / (self.rate as f64 * self.channels as f64),
+        ))
     }
 }
 
@@ -234,11 +270,20 @@ pub mod tests {
     fn your_wav_files_replace_the_built_in_effects() {
         let d = std::env::temp_dir().join(format!("cstlo-air-snd-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
-        write_wav(&d.join("gun.wav"), &(0..800).map(|i| ((i * 40) % 20000) as i16).collect::<Vec<_>>());
+        write_wav(
+            &d.join("gun.wav"),
+            &(0..800)
+                .map(|i| ((i * 40) % 20000) as i16)
+                .collect::<Vec<_>>(),
+        );
         std::fs::write(d.join("boom.mp3"), b"not really an mp3").unwrap();
         let log = Rc::new(RefCell::new(vec![]));
         let mut s = Sound::with_output(Box::new(Recorder(log.clone())), Some(&d));
-        assert_eq!(s.from_files, vec![Sfx::Gun], "the broken mp3 falls back to the built-in boom");
+        assert_eq!(
+            s.from_files,
+            vec![Sfx::Gun],
+            "the broken mp3 falls back to the built-in boom"
+        );
         s.play(vec![Sfx::Gun], 0.1);
         assert_eq!(log.borrow()[0].0, 800, "the wav's own samples are played");
         s.play(vec![Sfx::Boom], 0.1);
@@ -251,10 +296,14 @@ pub mod tests {
     fn wav_flac_and_mp3_files_all_decode() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("test-sounds");
         for ext in ["wav", "flac", "mp3"] {
-            let c = decode(&dir.join(format!("tone.{ext}"))).unwrap_or_else(|e| panic!("{ext}: {e}"));
+            let c =
+                decode(&dir.join(format!("tone.{ext}"))).unwrap_or_else(|e| panic!("{ext}: {e}"));
             let secs = c.samples.len() as f64 / (c.rate as f64 * c.channels as f64);
             assert!((0.25..0.45).contains(&secs), "{ext}: {secs} s");
-            assert!(c.samples.iter().any(|x| x.abs() > 0.05), "{ext} is not silent");
+            assert!(
+                c.samples.iter().any(|x| x.abs() > 0.05),
+                "{ext} is not silent"
+            );
         }
     }
 }

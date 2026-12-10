@@ -11,6 +11,7 @@
 //!   `flush` (run by the `Schedule` after every system) applies them.
 //! * Resources are single global values (a clock, the current overworld instance).
 //! * Events (`send`, `events`, `drain_events`) pass messages between systems without them knowing each other.
+//! * `SpatialHash` answers "what is within 10 m of here" from a few cells, and only re-files what moved.
 //! * A `Schedule` orders systems with `before`/`after` and skips them with `run_if`.
 use crate::math::*;
 use crate::scene::Scene;
@@ -384,6 +385,118 @@ impl Schedule {
     }
 }
 
+// ---- asking "what is near here?" without looking at everything
+
+/// A hash grid of entities by `Position`, so "everything within 10 m of this point" looks at a few cells instead of
+/// every entity. `update` re-files only entities that crossed into another cell (and drops despawned ones), so
+/// a world where most things stand still costs one cheap check each per frame and no hash work.
+#[derive(Debug, Default)]
+pub struct SpatialHash {
+    cell: f32,
+    cells: HashMap<[i32; 3], Vec<Entity>>,
+    at: HashMap<Entity, [i32; 3]>,
+    /// How many entities were re-filed by the last `update` (for tuning and tests).
+    pub moved: usize,
+}
+
+impl SpatialHash {
+    pub fn new(cell: f32) -> SpatialHash {
+        SpatialHash { cell: cell.max(0.1), ..Default::default() }
+    }
+
+    fn key(&self, p: Vec3) -> [i32; 3] {
+        [(p.x / self.cell).floor() as i32, (p.y / self.cell).floor() as i32, (p.z / self.cell).floor() as i32]
+    }
+
+    fn unfile(&mut self, e: Entity, k: [i32; 3]) {
+        if let Some(v) = self.cells.get_mut(&k) {
+            v.retain(|&x| x != e);
+            if v.is_empty() {
+                self.cells.remove(&k);
+            }
+        }
+    }
+
+    /// Bring the grid up to date with the entities' positions.
+    pub fn update(&mut self, w: &World) {
+        self.moved = 0;
+        for (e, p) in w.iter::<Position>() {
+            let k = self.key(p.0);
+            match self.at.get(&e).copied() {
+                Some(old) if old == k => {}
+                Some(old) => {
+                    self.unfile(e, old);
+                    self.cells.entry(k).or_default().push(e);
+                    self.at.insert(e, k);
+                    self.moved += 1;
+                }
+                None => {
+                    self.cells.entry(k).or_default().push(e);
+                    self.at.insert(e, k);
+                    self.moved += 1;
+                }
+            }
+        }
+        let gone: Vec<Entity> = self.at.keys().copied().filter(|&e| !w.is_alive(e) || !w.has::<Position>(e)).collect();
+        for e in gone {
+            if let Some(k) = self.at.remove(&e) {
+                self.unfile(e, k);
+                self.moved += 1;
+            }
+        }
+    }
+
+    /// Entities whose position is within `radius` of `centre`, nearest first.
+    pub fn near(&self, w: &World, centre: Vec3, radius: f32) -> Vec<Entity> {
+        let r = v3(radius, radius, radius);
+        let (a, b) = (self.key(centre - r), self.key(centre + r));
+        let mut out: Vec<(f32, Entity)> = vec![];
+        for x in a[0]..=b[0] {
+            for y in a[1]..=b[1] {
+                for z in a[2]..=b[2] {
+                    for &e in self.cells.get(&[x, y, z]).into_iter().flatten() {
+                        if let Some(p) = w.get::<Position>(e) {
+                            let d2 = (p.0 - centre).len2();
+                            if d2 <= radius * radius {
+                                out.push((d2, e));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        out.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+        out.into_iter().map(|(_, e)| e).collect()
+    }
+
+    /// Run `f` on component `T` of every entity within `radius` of `centre`, nearest first. This is the shape of
+    /// "something happened here": an explosion hurting what is near it, a footstep waking what can hear it.
+    pub fn each_near<T: 'static>(&self, w: &mut World, centre: Vec3, radius: f32, mut f: impl FnMut(Entity, &mut T)) {
+        for e in self.near(w, centre, radius) {
+            if let Some(c) = w.get_mut::<T>(e) {
+                f(e, c);
+            }
+        }
+    }
+
+    pub fn len(&self) -> usize {
+        self.at.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.at.is_empty()
+    }
+}
+
+/// A system that keeps the `SpatialHash` resource current. Insert `SpatialHash::new(8.0)` as a resource and add
+/// this after anything that moves entities.
+pub fn spatial_system(w: &mut World, _dt: f32) {
+    if let Some(mut h) = w.remove_resource::<SpatialHash>() {
+        h.update(w);
+        w.insert_resource(h);
+    }
+}
+
 // ---- a few components and systems most games want ----
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -491,6 +604,60 @@ mod tests {
         s.run(&mut w, 0.2);
         assert!(!w.is_alive(spark) && w.is_alive(mover));
         assert_eq!(w.len(), 2);
+    }
+
+    #[test]
+    fn near_finds_exactly_the_entities_in_range_and_only_refiles_movers() {
+        let mut w = World::new();
+        let mut h = SpatialHash::new(8.0);
+        let mut ids = vec![];
+        for i in 0..200 {
+            let p = v3((i % 20) as f32 * 3.0, 0.0, (i / 20) as f32 * 3.0);
+            ids.push(w.build().with(Position(p)).id());
+        }
+        h.update(&w);
+        assert_eq!(h.len(), 200);
+        assert_eq!(h.moved, 200, "everything was new");
+        let c = v3(10.0, 0.0, 10.0);
+        let got = h.near(&w, c, 10.0);
+        let mut want: Vec<Entity> = w.iter::<Position>().filter(|(_, p)| (p.0 - c).len() <= 10.0).map(|(e, _)| e).collect();
+        want.sort_by_key(|e| e.index);
+        let mut sorted = got.clone();
+        sorted.sort_by_key(|e| e.index);
+        assert_eq!(sorted, want);
+        let d: Vec<f32> = got.iter().map(|&e| (w.get::<Position>(e).unwrap().0 - c).len()).collect();
+        assert!(d.windows(2).all(|p| p[0] <= p[1]), "nearest first");
+        // nobody moved: nothing is re-filed
+        h.update(&w);
+        assert_eq!(h.moved, 0);
+        // one entity steps within its cell (no work), then across (one re-file)
+        w.get_mut::<Position>(ids[0]).unwrap().0 = v3(1.0, 0.0, 1.0);
+        h.update(&w);
+        assert_eq!(h.moved, 0);
+        w.get_mut::<Position>(ids[0]).unwrap().0 = v3(100.0, 0.0, 100.0);
+        h.update(&w);
+        assert_eq!(h.moved, 1);
+        assert!(h.near(&w, v3(100.0, 0.0, 100.0), 1.0).contains(&ids[0]));
+        assert!(!h.near(&w, c, 10.0).contains(&ids[0]));
+        // despawned entities disappear
+        w.despawn(ids[1]);
+        h.update(&w);
+        assert_eq!(h.len(), 199);
+    }
+
+    #[test]
+    fn each_near_touches_only_what_is_in_range() {
+        let mut w = World::new();
+        w.insert_resource(SpatialHash::new(4.0));
+        let near = w.build().with(Position(v3(2.0, 0.0, 0.0))).with(Lifetime(10.0)).id();
+        let far = w.build().with(Position(v3(50.0, 0.0, 0.0))).with(Lifetime(10.0)).id();
+        let mut s = Schedule::new();
+        s.add("index", spatial_system);
+        s.run(&mut w, 0.0);
+        let h = w.remove_resource::<SpatialHash>().unwrap();
+        h.each_near::<Lifetime>(&mut w, Vec3::ZERO, 5.0, |_, l| l.0 -= 4.0);
+        assert_eq!(w.get::<Lifetime>(near), Some(&Lifetime(6.0)));
+        assert_eq!(w.get::<Lifetime>(far), Some(&Lifetime(10.0)));
     }
 
     #[test]

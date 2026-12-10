@@ -32,11 +32,20 @@ pub mod args;
 pub mod audio;
 pub mod gpu;
 pub mod prism;
+pub mod companion;
 pub mod rpg;
+pub mod tactics;
 pub use args::launch;
 
 pub fn config() -> Config {
-    Config { title: "cstlo", regular: REGULAR, bold: Some(BOLD), font_px: 22, bg: Color::Black, fg: Color::White }
+    Config {
+        title: "cstlo",
+        regular: REGULAR,
+        bold: Some(BOLD),
+        font_px: 22,
+        bg: Color::Black,
+        fg: Color::White,
+    }
 }
 
 // Hit-region ids.
@@ -151,11 +160,21 @@ impl CstloApp {
             let r = (self.pad_rect[2].min(self.pad_rect[3]) * 0.5).max(1.0);
             let (dx, dy) = ((p.0 - c.0) / r, (p.1 - c.1) / r);
             const DEAD: f32 = 0.25;
-            if dy < -DEAD { inp.forward = true; }
-            if dy > DEAD { inp.back = true; }
-            if dx < -DEAD { inp.turn_left = true; }
-            if dx > DEAD { inp.turn_right = true; }
-            if dy < -1.1 { inp.sprint = true; }
+            if dy < -DEAD {
+                inp.forward = true;
+            }
+            if dy > DEAD {
+                inp.back = true;
+            }
+            if dx < -DEAD {
+                inp.turn_left = true;
+            }
+            if dx > DEAD {
+                inp.turn_right = true;
+            }
+            if dy < -1.1 {
+                inp.sprint = true;
+            }
         }
         inp
     }
@@ -205,7 +224,11 @@ impl App for CstloApp {
         let portrait = h > w * 1.05;
 
         // The game view: the whole window, or (portrait) a 4:3 picture on top with the pad below.
-        let (vw, vh) = if portrait { (w, (w * 0.9).min(h * 0.55)) } else { (w, h) };
+        let (vw, vh) = if portrait {
+            (w, (w * 0.9).min(h * 0.55))
+        } else {
+            (w, h)
+        };
         self.view_px = (vw, vh);
 
         // Internal resolution: about 2 window px per game px, kept in a range that renders quickly.
@@ -229,7 +252,17 @@ impl App for CstloApp {
                 rgba.extend_from_slice(&[c.0, c.1, c.2, 255]);
             }
         }
-        ov.stream("cstlo-view", Image { width: gw as u32, height: gh as u32, rgba }, (0.0, 0.0), (vw, vh), [1.0; 4]);
+        ov.stream(
+            "cstlo-view",
+            Image {
+                width: gw as u32,
+                height: gh as u32,
+                rgba,
+            },
+            (0.0, 0.0),
+            (vw, vh),
+            [1.0; 4],
+        );
         self.frames += 1;
         if self.game.view_controller().mouse {
             ov.hit(LOOK, (0.0, 0.0), (vw, vh)); // underneath the buttons: they are declared later
@@ -246,30 +279,56 @@ impl App for CstloApp {
         let base_y = if on_view { h } else { vh + (h - vh) };
         let ctrl_top = if on_view { 0.0 } else { vh };
         let mut regions: Vec<(u32, [f32; 4])> = Vec::new();
-        let mut btn = |ov: &mut Overlay, id: u32, o: (f32, f32), s: (f32, f32), label: &str, lit: bool| {
-            let a = if lit { 0.55 } else { 0.28 };
-            ov.fill_rounded(o, s, s.1 * 0.28, [0.05, 0.06, 0.09, a + 0.15]);
-            ov.stroke_rounded(o, s, s.1 * 0.28, 2.0, [1.0, 1.0, 1.0, if lit { 0.95 } else { 0.55 }]);
-            let px = (s.1 * 0.34).clamp(12.0, 34.0);
-            let (tw, th) = ov.text_size(label, px);
-            ov.label((o.0 + (s.0 - tw) / 2.0, o.1 + (s.1 - th) / 2.0), label, px, [1.0; 4]);
-            ov.hit(id, o, s);
-            regions.push((id, [o.0, o.1, s.0, s.1]));
-        };
+        let mut btn =
+            |ov: &mut Overlay, id: u32, o: (f32, f32), s: (f32, f32), label: &str, lit: bool| {
+                let a = if lit { 0.55 } else { 0.28 };
+                ov.fill_rounded(o, s, s.1 * 0.28, [0.05, 0.06, 0.09, a + 0.15]);
+                ov.stroke_rounded(
+                    o,
+                    s,
+                    s.1 * 0.28,
+                    2.0,
+                    [1.0, 1.0, 1.0, if lit { 0.95 } else { 0.55 }],
+                );
+                let px = (s.1 * 0.34).clamp(12.0, 34.0);
+                let (tw, th) = ov.text_size(label, px);
+                ov.label(
+                    (o.0 + (s.0 - tw) / 2.0, o.1 + (s.1 - th) / 2.0),
+                    label,
+                    px,
+                    [1.0; 4],
+                );
+                ov.hit(id, o, s);
+                regions.push((id, [o.0, o.1, s.0, s.1]));
+            };
 
         let pad_region;
         // Pad (left): a big circle-ish region; drag from where you touch.
         let pad = unit * 2.4;
         let pad_o = (gap * 2.0, base_y - pad - gap * 2.0);
-        let pad_o = if on_view { pad_o } else { (pad_o.0, pad_o.1.max(ctrl_top + gap)) };
+        let pad_o = if on_view {
+            pad_o
+        } else {
+            (pad_o.0, pad_o.1.max(ctrl_top + gap))
+        };
         self.pad_rect = [pad_o.0, pad_o.1, pad, pad];
         ov.fill_rounded(pad_o, (pad, pad), pad / 2.0, [0.05, 0.06, 0.09, 0.30]);
         ov.stroke_rounded(pad_o, (pad, pad), pad / 2.0, 2.0, [1.0, 1.0, 1.0, 0.35]);
         let (cx, cy) = (pad_o.0 + pad / 2.0, pad_o.1 + pad / 2.0);
-        for (label, dx, dy) in [("^", 0.0, -0.36), ("v", 0.0, 0.36), ("<", -0.36, 0.0), (">", 0.36, 0.0)] {
+        for (label, dx, dy) in [
+            ("^", 0.0, -0.36),
+            ("v", 0.0, 0.36),
+            ("<", -0.36, 0.0),
+            (">", 0.36, 0.0),
+        ] {
             let px = unit * 0.5;
             let (tw, th) = ov.text_size(label, px);
-            ov.label((cx + dx * pad - tw / 2.0, cy + dy * pad - th / 2.0), label, px, [1.0, 1.0, 1.0, 0.45]);
+            ov.label(
+                (cx + dx * pad - tw / 2.0, cy + dy * pad - th / 2.0),
+                label,
+                px,
+                [1.0, 1.0, 1.0, 0.45],
+            );
         }
         let knob = unit * 0.9;
         let kp = self.pad.map(|(c, p)| {
@@ -280,7 +339,12 @@ impl App for CstloApp {
             (cx + dx * k, cy + dy * k)
         });
         let (kx, ky) = kp.unwrap_or((cx, cy));
-        ov.fill_rounded((kx - knob / 2.0, ky - knob / 2.0), (knob, knob), knob / 2.0, [1.0, 1.0, 1.0, if kp.is_some() { 0.55 } else { 0.30 }]);
+        ov.fill_rounded(
+            (kx - knob / 2.0, ky - knob / 2.0),
+            (knob, knob),
+            knob / 2.0,
+            [1.0, 1.0, 1.0, if kp.is_some() { 0.55 } else { 0.30 }],
+        );
         ov.hit(PAD, pad_o, (pad, pad));
         pad_region = [pad_o.0, pad_o.1, pad, pad];
 
@@ -289,10 +353,44 @@ impl App for CstloApp {
         let fo = (w - fire - gap * 2.0, base_y - fire - gap * 2.0);
         btn(ov, FIRE, fo, (fire, fire), "FIRE", self.fire);
         let small = (unit * 1.15, unit * 0.9);
-        btn(ov, USE, (fo.0 - small.0 - gap, fo.1 + fire - small.1), small, "USE", self.use_);
-        btn(ov, SPRINT, (fo.0 - small.0 - gap, fo.1 + fire - small.1 * 2.0 - gap), small, "RUN", self.sprint_latched);
-        btn(ov, MAP, (fo.0 - small.0 - gap, fo.1 + fire - small.1 * 3.0 - gap * 2.0), small, "MAP", false);
-        btn(ov, JUMP, (fo.0 - small.0 - gap, fo.1 + fire - small.1 * 4.0 - gap * 3.0), small, "JUMP", self.jump);
+        btn(
+            ov,
+            USE,
+            (fo.0 - small.0 - gap, fo.1 + fire - small.1),
+            small,
+            "USE",
+            self.use_,
+        );
+        btn(
+            ov,
+            SPRINT,
+            (fo.0 - small.0 - gap, fo.1 + fire - small.1 * 2.0 - gap),
+            small,
+            "RUN",
+            self.sprint_latched,
+        );
+        btn(
+            ov,
+            MAP,
+            (
+                fo.0 - small.0 - gap,
+                fo.1 + fire - small.1 * 3.0 - gap * 2.0,
+            ),
+            small,
+            "MAP",
+            false,
+        );
+        btn(
+            ov,
+            JUMP,
+            (
+                fo.0 - small.0 - gap,
+                fo.1 + fire - small.1 * 4.0 - gap * 3.0,
+            ),
+            small,
+            "JUMP",
+            self.jump,
+        );
 
         // Hotbar slots along the top-right, only as wide as they need to be.
         let n = self.game.hotbar_len();
@@ -305,12 +403,25 @@ impl App for CstloApp {
                 let label = format!("{}", i + 1);
                 let (o, size) = if on_view {
                     let (col, row) = (i / rows, i % rows);
-                    ((w - (s + gap) * (col as f32 + 1.0), y0 + row as f32 * (s + gap)), s)
+                    (
+                        (
+                            w - (s + gap) * (col as f32 + 1.0),
+                            y0 + row as f32 * (s + gap),
+                        ),
+                        s,
+                    )
                 } else {
                     let s2 = s.min((w - gap * 2.0) / n as f32 - gap);
                     ((gap + i as f32 * (s2 + gap), vh + gap), s2)
                 };
-                btn(ov, HOTBAR + i as u32, o, (size, size), &label, i == self.game.selected_hotbar());
+                btn(
+                    ov,
+                    HOTBAR + i as u32,
+                    o,
+                    (size, size),
+                    &label,
+                    i == self.game.selected_hotbar(),
+                );
             }
         }
         // Defeat / win: tapping the view retries or restarts (same as USE).
@@ -462,10 +573,24 @@ mod tests {
             r
         }
         fn frame(&mut self) {
-            render_frame(&mut self.app, &mut self.term, &self.shared, self.cell, REGULAR, 0.0).unwrap();
+            render_frame(
+                &mut self.app,
+                &mut self.term,
+                &self.shared,
+                self.cell,
+                REGULAR,
+                0.0,
+            )
+            .unwrap();
         }
         fn region(&self, id: u32) -> [f32; 4] {
-            self.app.regions.iter().rev().find(|r| r.0 == id).unwrap_or_else(|| panic!("no region {id}")).1
+            self.app
+                .regions
+                .iter()
+                .rev()
+                .find(|r| r.0 == id)
+                .unwrap_or_else(|| panic!("no region {id}"))
+                .1
         }
         fn center(&self, id: u32) -> (f32, f32) {
             let r = self.region(id);
@@ -478,7 +603,12 @@ mod tests {
         }
         fn tap(&mut self, id: u32) {
             let p = self.center(id);
-            let evs = vec![self.pointer.moved(&self.shared, p), self.pointer.down(&self.shared, p), self.pointer.up(&self.shared, p), self.pointer.leave()];
+            let evs = vec![
+                self.pointer.moved(&self.shared, p),
+                self.pointer.down(&self.shared, p),
+                self.pointer.up(&self.shared, p),
+                self.pointer.leave(),
+            ];
             self.send(evs);
             self.app.tick(0.1);
             self.frame();
@@ -486,7 +616,11 @@ mod tests {
         /// Press on the pad and drag by (dx, dy) pixels; hold for `secs` while the finger stays down.
         fn drag_pad(&mut self, d: (f32, f32), secs: f32) {
             let c = self.center(PAD);
-            let evs = vec![self.pointer.moved(&self.shared, c), self.pointer.down(&self.shared, c), self.pointer.moved(&self.shared, (c.0 + d.0, c.1 + d.1))];
+            let evs = vec![
+                self.pointer.moved(&self.shared, c),
+                self.pointer.down(&self.shared, c),
+                self.pointer.moved(&self.shared, (c.0 + d.0, c.1 + d.1)),
+            ];
             self.send(evs);
             let mut t = 0.0;
             while t < secs {
@@ -500,18 +634,27 @@ mod tests {
         }
         /// Composite the last frame (nearest sampling, tint, alpha; square corners) to a PPM for eyeballing.
         fn dump(&self, name: &str) {
-            let Ok(dir) = std::env::var("VEXLO_DUMP") else { return };
-            let (w, h) = (self.term.backend().buffer().area.width as f32 * self.cell.0, self.term.backend().buffer().area.height as f32 * self.cell.1);
+            let Ok(dir) = std::env::var("VEXLO_DUMP") else {
+                return;
+            };
+            let (w, h) = (
+                self.term.backend().buffer().area.width as f32 * self.cell.0,
+                self.term.backend().buffer().area.height as f32 * self.cell.1,
+            );
             let (w, h) = (w as usize, h as usize);
             let mut px = vec![[0f32; 3]; w * h];
             for s in self.shared.sprites() {
-                let Some(img) = self.shared.image(s.image) else { continue };
+                let Some(img) = self.shared.image(s.image) else {
+                    continue;
+                };
                 let [x, y, sw, sh] = s.rect;
                 for yy in (y.max(0.0) as usize)..((y + sh).min(h as f32) as usize) {
                     for xx in (x.max(0.0) as usize)..((x + sw).min(w as f32) as usize) {
                         let u = ((xx as f32 - x) / sw * img.width as f32) as usize;
                         let v = ((yy as f32 - y) / sh * img.height as f32) as usize;
-                        let i = (v.min(img.height as usize - 1) * img.width as usize + u.min(img.width as usize - 1)) * 4;
+                        let i = (v.min(img.height as usize - 1) * img.width as usize
+                            + u.min(img.width as usize - 1))
+                            * 4;
                         let a = img.rgba[i + 3] as f32 / 255.0 * s.tint[3];
                         for c in 0..3 {
                             let col = img.rgba[i + c] as f32 / 255.0 * s.tint[c];
@@ -536,7 +679,11 @@ mod tests {
         for px in SIZES {
             let r = Rig::new(px);
             r.dump(&format!("{}x{}", px.0, px.1));
-            assert!(r.app.fb_size.0 >= 96 && r.app.fb_size.1 >= 54, "{px:?} {:?}", r.app.fb_size);
+            assert!(
+                r.app.fb_size.0 >= 96 && r.app.fb_size.1 >= 54,
+                "{px:?} {:?}",
+                r.app.fb_size
+            );
             assert_eq!(r.app.controls_shown, px.0 < 900 || px.1 > px.0, "{px:?}");
         }
     }
@@ -547,7 +694,10 @@ mod tests {
         let (p0, a0) = (r.app.game.position(), r.app.game.angle_deg());
         r.drag_pad((0.0, -60.0), 1.0);
         let p1 = r.app.game.position();
-        assert!(((p1.x - p0.x).powi(2) + (p1.y - p0.y).powi(2)).sqrt() > 0.5, "walked forward: {p0:?} -> {p1:?}");
+        assert!(
+            ((p1.x - p0.x).powi(2) + (p1.y - p0.y).powi(2)).sqrt() > 0.5,
+            "walked forward: {p0:?} -> {p1:?}"
+        );
         r.drag_pad((60.0, 0.0), 0.5);
         assert!((r.app.game.angle_deg() - a0).abs() > 20.0, "turned right");
         let a = r.app.game.angle_deg();
@@ -581,11 +731,17 @@ mod tests {
         r.app.key(k('w'));
         r.app.tick(0.5);
         let p1 = r.app.game.position();
-        assert!((p1.x - p0.x).abs() + (p1.y - p0.y).abs() > 0.3, "moved while held");
+        assert!(
+            (p1.x - p0.x).abs() + (p1.y - p0.y).abs() > 0.3,
+            "moved while held"
+        );
         r.app.key_up(k('w'));
         r.app.tick(0.5);
         let p2 = r.app.game.position();
-        assert!((p2.x - p1.x).abs() + (p2.y - p1.y).abs() < 0.01, "stopped on release");
+        assert!(
+            (p2.x - p1.x).abs() + (p2.y - p1.y).abs() < 0.01,
+            "stopped on release"
+        );
         r.app.key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
         assert!(r.app.should_quit());
     }
@@ -594,15 +750,31 @@ mod tests {
     fn controls_stay_on_screen_and_apart() {
         for px in SIZES {
             let r = Rig::new(px);
-            if !r.app.controls_shown { continue; }
+            if !r.app.controls_shown {
+                continue;
+            }
             let regs = &r.app.regions;
             for (id, a) in regs {
-                assert!(a[0] >= 0.0 && a[1] >= 0.0 && a[0] + a[2] <= px.0 as f32 + 1.0 && a[1] + a[3] <= px.1 as f32 + 1.0, "{px:?} region {id} {a:?}");
-                if *id != PAD { assert!(a[2] >= 28.0 && a[3] >= 28.0, "{px:?} region {id} too small {a:?}"); }
+                assert!(
+                    a[0] >= 0.0
+                        && a[1] >= 0.0
+                        && a[0] + a[2] <= px.0 as f32 + 1.0
+                        && a[1] + a[3] <= px.1 as f32 + 1.0,
+                    "{px:?} region {id} {a:?}"
+                );
+                if *id != PAD {
+                    assert!(
+                        a[2] >= 28.0 && a[3] >= 28.0,
+                        "{px:?} region {id} too small {a:?}"
+                    );
+                }
             }
             for (i, (ia, a)) in regs.iter().enumerate() {
                 for (ib, b) in regs.iter().skip(i + 1) {
-                    let hit = a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+                    let hit = a[0] < b[0] + b[2]
+                        && b[0] < a[0] + a[2]
+                        && a[1] < b[1] + b[3]
+                        && b[1] < a[1] + a[3];
                     assert!(!hit, "{px:?}: regions {ia} and {ib} overlap: {a:?} {b:?}");
                 }
             }
@@ -640,7 +812,11 @@ mod tests {
         assert!(!r.app.mouse_captured());
         let mid = (640.0, 300.0);
         let click = |r: &mut Rig| {
-            let evs = vec![r.pointer.moved(&r.shared, mid), r.pointer.down(&r.shared, mid), r.pointer.up(&r.shared, mid)];
+            let evs = vec![
+                r.pointer.moved(&r.shared, mid),
+                r.pointer.down(&r.shared, mid),
+                r.pointer.up(&r.shared, mid),
+            ];
             r.send(evs);
         };
         click(&mut r);
@@ -653,9 +829,15 @@ mod tests {
         let ammo = r.app.game.var_num("ammo");
         click(&mut r);
         r.app.tick(0.1);
-        assert!(r.app.game.var_num("ammo") < ammo, "a click while captured fires");
+        assert!(
+            r.app.game.var_num("ammo") < ammo,
+            "a click while captured fires"
+        );
         r.app.key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
-        assert!(!r.app.mouse_captured() && !r.app.should_quit(), "Esc releases first");
+        assert!(
+            !r.app.mouse_captured() && !r.app.should_quit(),
+            "Esc releases first"
+        );
         r.app.key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
         assert!(r.app.should_quit(), "then quits");
     }
@@ -665,11 +847,20 @@ mod tests {
         let mut r = Rig::with_world((844, 390), cstlo_tps::world::world());
         assert!(r.app.controls_shown);
         let (a, b) = ((420.0, 120.0), (500.0, 120.0)); // an empty spot of the picture
-        let evs = vec![r.pointer.moved(&r.shared, a), r.pointer.down(&r.shared, a), r.pointer.moved(&r.shared, b), r.pointer.up(&r.shared, b), r.pointer.leave()];
+        let evs = vec![
+            r.pointer.moved(&r.shared, a),
+            r.pointer.down(&r.shared, a),
+            r.pointer.moved(&r.shared, b),
+            r.pointer.up(&r.shared, b),
+            r.pointer.leave(),
+        ];
         r.send(evs);
         let a0 = r.app.game.view().yaw;
         r.app.tick(0.05);
-        assert!(r.app.game.view().yaw > a0 + 0.1, "dragged right: turned right");
+        assert!(
+            r.app.game.view().yaw > a0 + 0.1,
+            "dragged right: turned right"
+        );
         assert!(!r.app.mouse_captured(), "touch never captures");
     }
 }

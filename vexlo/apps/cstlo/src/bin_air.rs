@@ -31,7 +31,9 @@ fn main() {
     let mut sounds: Option<String> = None;
     let mut mute = false;
     let mut uniform = false;
-    let mut mesh: Option<cstlo::air::TerrainMesh> = std::env::var("CSTLO_MESH").ok().and_then(|v| cstlo::air::TerrainMesh::parse(&v));
+    let mut mesh: Option<cstlo::air::TerrainMesh> = std::env::var("CSTLO_MESH")
+        .ok()
+        .and_then(|v| cstlo::air::TerrainMesh::parse(&v));
     let mut gpu = !std::env::var("CSTLO_RENDER").is_ok_and(|v| v.eq_ignore_ascii_case("cpu"));
     let mut vram: u64 = 512;
     let mut fps: u32 = 60;
@@ -66,14 +68,22 @@ fn main() {
                     std::process::exit(2);
                 }
             },
-            "--fps" => match it.next().and_then(|v| v.parse::<u32>().ok()).filter(|v| (30..=360).contains(v)) {
+            "--fps" => match it
+                .next()
+                .and_then(|v| v.parse::<u32>().ok())
+                .filter(|v| (30..=360).contains(v))
+            {
                 Some(v) => fps = v,
                 None => {
                     eprintln!("--fps expects a number from 30 to 360 (60 or 144)\n\n{HELP}");
                     std::process::exit(2);
                 }
             },
-            "--mouse-sens" => match it.next().and_then(|v| v.parse::<f64>().ok()).filter(|v| (0.05..=10.0).contains(v)) {
+            "--mouse-sens" => match it
+                .next()
+                .and_then(|v| v.parse::<f64>().ok())
+                .filter(|v| (0.05..=10.0).contains(v))
+            {
                 Some(v) => sens = v,
                 None => {
                     eprintln!("--mouse-sens expects a number from 0.05 to 10\n\n{HELP}");
@@ -82,7 +92,11 @@ fn main() {
             },
             "--gpu" => gpu = true,
             "--cpu" => gpu = false,
-            "--vram" => match it.next().and_then(|v| v.parse::<u64>().ok()).filter(|v| *v >= 16) {
+            "--vram" => match it
+                .next()
+                .and_then(|v| v.parse::<u64>().ok())
+                .filter(|v| *v >= 16)
+            {
                 Some(v) => vram = v,
                 None => {
                     eprintln!("--vram expects a number of megabytes (at least 16)\n\n{HELP}");

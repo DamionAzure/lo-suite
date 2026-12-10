@@ -18,7 +18,11 @@ fn main() {
                 println!("{HELP}");
                 return;
             }
-            "--fps" => match it.next().and_then(|v| v.parse::<u32>().ok()).filter(|v| (30..=360).contains(v)) {
+            "--fps" => match it
+                .next()
+                .and_then(|v| v.parse::<u32>().ok())
+                .filter(|v| (30..=360).contains(v))
+            {
                 Some(v) => fps = v,
                 None => {
                     eprintln!("--fps expects a number from 30 to 360\n\n{HELP}");

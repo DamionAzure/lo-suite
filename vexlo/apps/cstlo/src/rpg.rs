@@ -7,7 +7,7 @@
 //! the text windows are drawn at the window's own resolution on top.
 
 use cstlo::render::Framebuffer;
-use cstlo_rpg::{ui::UiItem, Game, Input, VIEW_H, VIEW_W};
+use cstlo_rpg::{Game, Input, VIEW_H, VIEW_W, ui::UiItem};
 use ratatui::{
     Frame,
     crossterm::event::{KeyCode, KeyEvent},
@@ -21,7 +21,14 @@ use vexlo::{
 };
 
 pub fn config() -> Config {
-    Config { title: "LANTERN QUAY", regular: REGULAR, bold: Some(BOLD), font_px: 22, bg: Color::Black, fg: Color::White }
+    Config {
+        title: "LANTERN QUAY",
+        regular: REGULAR,
+        bold: Some(BOLD),
+        font_px: 22,
+        bg: Color::Black,
+        fg: Color::White,
+    }
 }
 
 const UP: u32 = 1;
@@ -146,16 +153,37 @@ impl App for RpgApp {
         self.regions.clear();
         // fit the 480x272 picture; in portrait windows it sits at the top with the controls below
         let aspect = VIEW_W as f32 / VIEW_H as f32;
-        let avail_h = if h > w * 1.05 { (h * 0.55).min(w / aspect) } else { h };
-        let (vw, vh) = if w / avail_h > aspect { (avail_h * aspect, avail_h) } else { (w, w / aspect) };
-        let (ox, oy) = ((w - vw) / 2.0, if h > w * 1.05 { 0.0 } else { (h - vh) / 2.0 });
+        let avail_h = if h > w * 1.05 {
+            (h * 0.55).min(w / aspect)
+        } else {
+            h
+        };
+        let (vw, vh) = if w / avail_h > aspect {
+            (avail_h * aspect, avail_h)
+        } else {
+            (w, w / aspect)
+        };
+        let (ox, oy) = (
+            (w - vw) / 2.0,
+            if h > w * 1.05 { 0.0 } else { (h - vh) / 2.0 },
+        );
         self.view_rect = [ox, oy, vw, vh];
         self.game.render(&mut self.fb);
         let mut rgba = Vec::with_capacity(VIEW_W * VIEW_H * 4);
         for p in self.fb.pixels() {
             rgba.extend_from_slice(&[p.0, p.1, p.2, 255]);
         }
-        ov.stream("rpg-view", Image { width: VIEW_W as u32, height: VIEW_H as u32, rgba }, (ox, oy), (vw, vh), [1.0; 4]);
+        ov.stream(
+            "rpg-view",
+            Image {
+                width: VIEW_W as u32,
+                height: VIEW_H as u32,
+                rgba,
+            },
+            (ox, oy),
+            (vw, vh),
+            [1.0; 4],
+        );
         self.frames += 1;
 
         let s = vw / VIEW_W as f32;
@@ -165,16 +193,45 @@ impl App for RpgApp {
                     let (o, sz) = ((ox + x * s, oy + y * s), (ww * s, wh * s));
                     let r = 6.0 * s;
                     ov.fill_rounded(o, sz, r, [0.03, 0.05, 0.30, 0.93]);
-                    ov.fill_rounded((o.0 + 2.0 * s, o.1 + 2.0 * s), (sz.0 - 4.0 * s, sz.1 * 0.45), r * 0.6, [0.25, 0.34, 0.8, 0.28]);
+                    ov.fill_rounded(
+                        (o.0 + 2.0 * s, o.1 + 2.0 * s),
+                        (sz.0 - 4.0 * s, sz.1 * 0.45),
+                        r * 0.6,
+                        [0.25, 0.34, 0.8, 0.28],
+                    );
                     ov.stroke_rounded(o, sz, r, 2.0 * s, [0.92, 0.94, 1.0, 0.95]);
-                    ov.stroke_rounded((o.0 + 3.0 * s, o.1 + 3.0 * s), (sz.0 - 6.0 * s, sz.1 - 6.0 * s), r * 0.6, 1.0 * s, [0.35, 0.45, 0.9, 0.7]);
+                    ov.stroke_rounded(
+                        (o.0 + 3.0 * s, o.1 + 3.0 * s),
+                        (sz.0 - 6.0 * s, sz.1 - 6.0 * s),
+                        r * 0.6,
+                        1.0 * s,
+                        [0.35, 0.45, 0.9, 0.7],
+                    );
                 }
-                UiItem::Text { x, y, s: txt, px, col: c } => {
+                UiItem::Text {
+                    x,
+                    y,
+                    s: txt,
+                    px,
+                    col: c,
+                } => {
                     // a dark shadow keeps text readable over the picture
-                    ov.label((ox + x * s + 1.0 * s, oy + y * s + 1.0 * s), &txt, px * s, [0.0, 0.0, 0.1, 0.8 * c[3]]);
+                    ov.label(
+                        (ox + x * s + 1.0 * s, oy + y * s + 1.0 * s),
+                        &txt,
+                        px * s,
+                        [0.0, 0.0, 0.1, 0.8 * c[3]],
+                    );
                     ov.label((ox + x * s, oy + y * s), &txt, px * s, c);
                 }
-                UiItem::Bar { x, y, w: bw, h: bh, frac, col: c } => {
+                UiItem::Bar {
+                    x,
+                    y,
+                    w: bw,
+                    h: bh,
+                    frac,
+                    col: c,
+                } => {
                     let (o, sz) = ((ox + x * s, oy + y * s), (bw * s, bh * s));
                     ov.fill_rounded(o, sz, sz.1 / 2.0, [0.0, 0.0, 0.1, 0.8]);
                     if frac > 0.0 {
@@ -182,8 +239,18 @@ impl App for RpgApp {
                     }
                 }
                 UiItem::Cursor { x, y } => {
-                    ov.label((ox + x * s + 1.0 * s, oy + y * s + 1.0 * s), ">", 13.0 * s, [0.0, 0.0, 0.1, 0.8]);
-                    ov.label((ox + x * s, oy + y * s), ">", 13.0 * s, [1.0, 0.9, 0.4, 1.0]);
+                    ov.label(
+                        (ox + x * s + 1.0 * s, oy + y * s + 1.0 * s),
+                        ">",
+                        13.0 * s,
+                        [0.0, 0.0, 0.1, 0.8],
+                    );
+                    ov.label(
+                        (ox + x * s, oy + y * s),
+                        ">",
+                        13.0 * s,
+                        [1.0, 0.9, 0.4, 1.0],
+                    );
                 }
                 UiItem::Fade(a) => ov.fill((0.0, 0.0), (w, h), [0.0, 0.0, 0.0, a.clamp(0.0, 1.0)]),
             }
@@ -197,34 +264,100 @@ impl App for RpgApp {
         let base = h;
         let mut regions = vec![];
         let held = self.pad;
-        let mut btn = |ov: &mut Overlay, id: u32, o: (f32, f32), sz: (f32, f32), label: &str, lit: bool| {
-            ov.fill_rounded(o, sz, sz.1 * 0.28, [0.05, 0.06, 0.09, if lit { 0.7 } else { 0.43 }]);
-            ov.stroke_rounded(o, sz, sz.1 * 0.28, 2.0, [1.0, 1.0, 1.0, if lit { 0.95 } else { 0.55 }]);
-            let px = (sz.1 * 0.36).clamp(12.0, 34.0);
-            let (tw, th) = ov.text_size(label, px);
-            ov.label((o.0 + (sz.0 - tw) / 2.0, o.1 + (sz.1 - th) / 2.0), label, px, [1.0; 4]);
-            ov.hit(id, o, sz);
-            regions.push((id, [o.0, o.1, sz.0, sz.1]));
-        };
+        let mut btn =
+            |ov: &mut Overlay, id: u32, o: (f32, f32), sz: (f32, f32), label: &str, lit: bool| {
+                ov.fill_rounded(
+                    o,
+                    sz,
+                    sz.1 * 0.28,
+                    [0.05, 0.06, 0.09, if lit { 0.7 } else { 0.43 }],
+                );
+                ov.stroke_rounded(
+                    o,
+                    sz,
+                    sz.1 * 0.28,
+                    2.0,
+                    [1.0, 1.0, 1.0, if lit { 0.95 } else { 0.55 }],
+                );
+                let px = (sz.1 * 0.36).clamp(12.0, 34.0);
+                let (tw, th) = ov.text_size(label, px);
+                ov.label(
+                    (o.0 + (sz.0 - tw) / 2.0, o.1 + (sz.1 - th) / 2.0),
+                    label,
+                    px,
+                    [1.0; 4],
+                );
+                ov.hit(id, o, sz);
+                regions.push((id, [o.0, o.1, sz.0, sz.1]));
+            };
         // d-pad (left)
-        let c = (gap * 2.0 + unit * 1.5, (base - gap * 2.0 - unit * 1.5).max(if h > w * 1.05 { vh + gap } else { 0.0 } + unit * 1.5));
+        let c = (
+            gap * 2.0 + unit * 1.5,
+            (base - gap * 2.0 - unit * 1.5)
+                .max(if h > w * 1.05 { vh + gap } else { 0.0 } + unit * 1.5),
+        );
         let sq = (unit, unit);
-        btn(ov, UP, (c.0 - unit / 2.0, c.1 - unit * 1.5 - gap), sq, "^", held == Some(UP));
-        btn(ov, DOWN, (c.0 - unit / 2.0, c.1 + unit / 2.0 + gap), sq, "v", held == Some(DOWN));
-        btn(ov, LEFT, (c.0 - unit * 1.5 - gap, c.1 - unit / 2.0), sq, "<", held == Some(LEFT));
-        btn(ov, RIGHT, (c.0 + unit / 2.0 + gap, c.1 - unit / 2.0), sq, ">", held == Some(RIGHT));
+        btn(
+            ov,
+            UP,
+            (c.0 - unit / 2.0, c.1 - unit * 1.5 - gap),
+            sq,
+            "^",
+            held == Some(UP),
+        );
+        btn(
+            ov,
+            DOWN,
+            (c.0 - unit / 2.0, c.1 + unit / 2.0 + gap),
+            sq,
+            "v",
+            held == Some(DOWN),
+        );
+        btn(
+            ov,
+            LEFT,
+            (c.0 - unit * 1.5 - gap, c.1 - unit / 2.0),
+            sq,
+            "<",
+            held == Some(LEFT),
+        );
+        btn(
+            ov,
+            RIGHT,
+            (c.0 + unit / 2.0 + gap, c.1 - unit / 2.0),
+            sq,
+            ">",
+            held == Some(RIGHT),
+        );
         // buttons (right)
         let big = unit * 1.3;
         let o = (w - big - gap * 2.0, c.1 - big / 2.0);
         btn(ov, BTN_OK, o, (big, big), "A", false);
-        btn(ov, BTN_CANCEL, (o.0 - big - gap, o.1 + big * 0.35), (big * 0.9, big * 0.9), "B", false);
-        btn(ov, BTN_MENU, (o.0 + big * 0.1, o.1 - big * 0.8 - gap), (big * 0.9, big * 0.7), "MENU", false);
+        btn(
+            ov,
+            BTN_CANCEL,
+            (o.0 - big - gap, o.1 + big * 0.35),
+            (big * 0.9, big * 0.9),
+            "B",
+            false,
+        );
+        btn(
+            ov,
+            BTN_MENU,
+            (o.0 + big * 0.1, o.1 - big * 0.8 - gap),
+            (big * 0.9, big * 0.7),
+            "MENU",
+            false,
+        );
         self.regions = regions;
     }
 
     fn event(&mut self, ev: UiEvent) {
         match ev {
-            UiEvent::Press { id: id @ (UP | DOWN | LEFT | RIGHT), .. } => {
+            UiEvent::Press {
+                id: id @ (UP | DOWN | LEFT | RIGHT),
+                ..
+            } => {
                 self.pad = Some(id);
                 self.press_dir(match id {
                     UP => Dir::Up,
@@ -297,8 +430,8 @@ impl App for RpgApp {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ratatui::{Terminal, backend::TestBackend};
     use ratatui::crossterm::event::KeyModifiers;
+    use ratatui::{Terminal, backend::TestBackend};
     use std::sync::Arc;
     use vexlo::{app::render_frame, input::Pointer, overlay::Shared};
 
@@ -315,37 +448,72 @@ mod tests {
             let cell = config().cell_size();
             let (cols, rows) = ((px.0 as f32 / cell.0) as u16, (px.1 as f32 / cell.1) as u16);
             let cell = vexlo::app::fit_cell(cell, px);
-            let mut r = Rig { app: RpgApp::new(), term: Terminal::new(TestBackend::new(cols, rows)).unwrap(), shared: Shared::new(), pointer: Pointer::default(), cell };
+            let mut r = Rig {
+                app: RpgApp::new(),
+                term: Terminal::new(TestBackend::new(cols, rows)).unwrap(),
+                shared: Shared::new(),
+                pointer: Pointer::default(),
+                cell,
+            };
             r.frame();
             r
         }
         fn frame(&mut self) {
-            render_frame(&mut self.app, &mut self.term, &self.shared, self.cell, REGULAR, 0.0).unwrap();
+            render_frame(
+                &mut self.app,
+                &mut self.term,
+                &self.shared,
+                self.cell,
+                REGULAR,
+                0.0,
+            )
+            .unwrap();
         }
         fn center(&self, id: u32) -> (f32, f32) {
-            let r = self.app.regions.iter().rev().find(|r| r.0 == id).unwrap_or_else(|| panic!("no region {id}")).1;
+            let r = self
+                .app
+                .regions
+                .iter()
+                .rev()
+                .find(|r| r.0 == id)
+                .unwrap_or_else(|| panic!("no region {id}"))
+                .1;
             (r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)
         }
         fn tap(&mut self, id: u32) {
             let p = self.center(id);
-            let evs = [self.pointer.moved(&self.shared, p), self.pointer.down(&self.shared, p), self.pointer.up(&self.shared, p), self.pointer.leave()];
+            let evs = [
+                self.pointer.moved(&self.shared, p),
+                self.pointer.down(&self.shared, p),
+                self.pointer.up(&self.shared, p),
+                self.pointer.leave(),
+            ];
             for e in evs.into_iter().flatten() {
                 self.app.event(e);
             }
         }
         fn dump(&self, name: &str) {
-            let Ok(dir) = std::env::var("VEXLO_DUMP") else { return };
-            let (w, h) = (self.term.backend().buffer().area.width as f32 * self.cell.0, self.term.backend().buffer().area.height as f32 * self.cell.1);
+            let Ok(dir) = std::env::var("VEXLO_DUMP") else {
+                return;
+            };
+            let (w, h) = (
+                self.term.backend().buffer().area.width as f32 * self.cell.0,
+                self.term.backend().buffer().area.height as f32 * self.cell.1,
+            );
             let (w, h) = (w as usize, h as usize);
             let mut px = vec![[0f32; 3]; w * h];
             for s in self.shared.sprites() {
-                let Some(img) = self.shared.image(s.image) else { continue };
+                let Some(img) = self.shared.image(s.image) else {
+                    continue;
+                };
                 let [x, y, sw, sh] = s.rect;
                 for yy in (y.max(0.0) as usize)..((y + sh).min(h as f32) as usize) {
                     for xx in (x.max(0.0) as usize)..((x + sw).min(w as f32) as usize) {
                         let u = ((xx as f32 - x) / sw * img.width as f32) as usize;
                         let v = ((yy as f32 - y) / sh * img.height as f32) as usize;
-                        let i = (v.min(img.height as usize - 1) * img.width as usize + u.min(img.width as usize - 1)) * 4;
+                        let i = (v.min(img.height as usize - 1) * img.width as usize
+                            + u.min(img.width as usize - 1))
+                            * 4;
                         let a = img.rgba[i + 3] as f32 / 255.0 * s.tint[3];
                         for c in 0..3 {
                             let col = img.rgba[i + c] as f32 / 255.0 * s.tint[c];
@@ -377,7 +545,11 @@ mod tests {
             r.frame();
             r.dump(&format!("rpg_{}x{}", px.0, px.1));
             let [x, y, w, h] = r.app.view_rect;
-            assert!(x >= -0.5 && y >= -0.5 && x + w <= px.0 as f32 + 0.5 && y + h <= px.1 as f32 + 0.5, "{px:?} {:?}", r.app.view_rect);
+            assert!(
+                x >= -0.5 && y >= -0.5 && x + w <= px.0 as f32 + 0.5 && y + h <= px.1 as f32 + 0.5,
+                "{px:?} {:?}",
+                r.app.view_rect
+            );
             assert!((w / h - 480.0 / 272.0).abs() < 0.02);
             assert_eq!(r.app.controls_shown, px.0 < 900 || px.1 > px.0);
             if px.1 > px.0 {
@@ -406,7 +578,8 @@ mod tests {
             r.app.tick(1.0 / 60.0);
         }
         assert!(r.app.game.px > x0 + 10.0, "held right walks");
-        r.app.key_up(KeyEvent::new(KeyCode::Right, KeyModifiers::NONE));
+        r.app
+            .key_up(KeyEvent::new(KeyCode::Right, KeyModifiers::NONE));
         let x1 = r.app.game.px;
         for _ in 0..30 {
             r.app.tick(1.0 / 60.0);
@@ -437,13 +610,19 @@ mod tests {
         assert_eq!(r.app.game.scene, cstlo_rpg::Scene::Field);
         let y0 = r.app.game.py;
         let p = r.center(DOWN);
-        for e in [r.pointer.moved(&r.shared, p), r.pointer.down(&r.shared, p)].into_iter().flatten() {
+        for e in [r.pointer.moved(&r.shared, p), r.pointer.down(&r.shared, p)]
+            .into_iter()
+            .flatten()
+        {
             r.app.event(e);
         }
         for _ in 0..30 {
             r.app.tick(1.0 / 60.0);
         }
-        for e in [r.pointer.up(&r.shared, p), r.pointer.leave()].into_iter().flatten() {
+        for e in [r.pointer.up(&r.shared, p), r.pointer.leave()]
+            .into_iter()
+            .flatten()
+        {
             r.app.event(e);
         }
         assert!(r.app.game.py > y0 + 10.0, "the pad walked down");
@@ -469,7 +648,11 @@ mod tests {
             for _ in 0..fps {
                 a.tick(1.0 / fps as f32);
             }
-            assert!((a.game.t - t0 - 1.0).abs() < 0.05, "{fps}: {}", a.game.t - t0);
+            assert!(
+                (a.game.t - t0 - 1.0).abs() < 0.05,
+                "{fps}: {}",
+                a.game.t - t0
+            );
         }
     }
 
@@ -477,7 +660,10 @@ mod tests {
     fn a_battle_shows_windows_over_the_picture() {
         let mut r = Rig::new((1280, 720));
         r.app.game.scene = cstlo_rpg::Scene::Field;
-        r.app.game.start_battle(vec![cstlo_rpg::data::Foe::Wisp, cstlo_rpg::data::Foe::DockRat], false);
+        r.app.game.start_battle(
+            vec![cstlo_rpg::data::Foe::Wisp, cstlo_rpg::data::Foe::DockRat],
+            false,
+        );
         for _ in 0..200 {
             r.app.tick(0.02);
         }
@@ -485,6 +671,10 @@ mod tests {
         r.dump("rpg_battle");
         assert_eq!(r.app.game.scene, cstlo_rpg::Scene::Battle);
         // the command window is up and the sprites include the view plus many text labels
-        assert!(r.shared.sprites().len() > 30, "{} sprites", r.shared.sprites().len());
+        assert!(
+            r.shared.sprites().len() > 30,
+            "{} sprites",
+            r.shared.sprites().len()
+        );
     }
 }

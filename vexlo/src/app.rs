@@ -83,6 +83,113 @@ pub trait App {
     fn should_quit(&self) -> bool {
         false
     }
+
+    /// What kind of window this app wants. Read once, when the window is created. The default is an ordinary
+    /// opaque window; a desktop companion asks for a transparent, borderless, always-on-top one.
+    fn window_style(&self) -> WindowStyle {
+        WindowStyle::default()
+    }
+
+    /// Does the app want to hear what the user is doing on the desktop (pointer, idleness; see `desktop`)? Asked
+    /// once, when the window is created. The default is no, so nothing is polled.
+    fn wants_desktop(&self) -> bool {
+        false
+    }
+
+    /// What the user is doing, about ten times a second, if `wants_desktop` said yes.
+    fn desktop(&mut self, _activity: &crate::desktop::Activity) {}
+
+    /// A tray icon and menu for this app, asked once at start. `None` (the default) means no tray icon.
+    fn tray(&self) -> Option<TraySpec> {
+        None
+    }
+
+    /// The user chose the tray menu item with this id.
+    fn tray_selected(&mut self, _id: u32) {}
+
+    /// Where the window and its screen are, told to the app before every frame (desktop shell only, and only
+    /// where the platform says: Wayland, for one, does not tell a window where it is).
+    fn window_info(&mut self, _info: WindowInfo) {}
+
+    /// Things the app wants done to its window (move it, resize it, let clicks through...). Taken after every
+    /// event and frame. The default asks for nothing.
+    fn window_commands(&mut self) -> Vec<WindowCommand> {
+        vec![]
+    }
+}
+
+/// The kind of window an app wants (see [`App::window_style`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WindowStyle {
+    /// See-through where nothing is drawn. Needs a platform and GPU that can composite alpha; if not, the shell
+    /// falls back to an opaque window and says so on stderr.
+    pub transparent: bool,
+    /// A title bar and border.
+    pub decorations: bool,
+    /// Stays above other windows.
+    pub always_on_top: bool,
+    /// Can the user resize it?
+    pub resizable: bool,
+    /// Keep it out of the taskbar / dock where the system lets a program ask (Windows: yes; X11: it is made a
+    /// utility window, which most desktops leave out; macOS: the app becomes an accessory with no Dock icon;
+    /// Wayland: no way to ask).
+    pub skip_taskbar: bool,
+    /// Inner size in pixels, if not the platform default.
+    pub size: Option<(u32, u32)>,
+    /// Outer position in pixels from the top left of the desktop, if not the platform default.
+    pub position: Option<(i32, i32)>,
+}
+
+impl Default for WindowStyle {
+    fn default() -> Self {
+        WindowStyle { transparent: false, decorations: true, always_on_top: false, resizable: true, skip_taskbar: false, size: None, position: None }
+    }
+}
+
+impl WindowStyle {
+    /// A small see-through borderless window that floats above the others: what a desktop companion wants.
+    pub fn companion(size: (u32, u32)) -> WindowStyle {
+        WindowStyle { transparent: true, decorations: false, always_on_top: true, resizable: false, skip_taskbar: true, size: Some(size), position: None }
+    }
+}
+
+/// Where the window and its screen are (see [`App::window_info`]); everything in physical pixels.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WindowInfo {
+    /// Top-left corner of the window, if the platform says.
+    pub pos: Option<(i32, i32)>,
+    pub size: (u32, u32),
+    /// Top-left corner and size of the screen the window is on, if the platform says.
+    pub screen_pos: (i32, i32),
+    pub screen_size: Option<(u32, u32)>,
+}
+
+/// Something an app asks its window to do (see [`App::window_commands`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum WindowCommand {
+    /// Let the user drag the window by the mouse. Only works if sent while a mouse button is held down, so send
+    /// it from the handler of the press.
+    Drag,
+    /// Move the window's top-left corner to this desktop position (ignored where the platform forbids it).
+    MoveTo(i32, i32),
+    /// Resize the window's inner area.
+    Resize(u32, u32),
+    /// `true`: mouse clicks go to whatever is under the window. Where the platform supports it. Note that on
+    /// some platforms the window then stops hearing the mouse at all, so turn it back on from a key.
+    ClickThrough(bool),
+    AlwaysOnTop(bool),
+    /// Show or hide the window (a hidden app keeps running, and can still be reached from its tray icon).
+    Visible(bool),
+}
+
+/// A tray icon (see `tray`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct TraySpec {
+    pub tooltip: String,
+    /// Straight RGBA, width, height. `None` uses `tray::dot_icon`.
+    pub icon: Option<(Vec<u8>, u32, u32)>,
+    /// Menu: `(id, label)` in order.
+    pub items: Vec<(u32, String)>,
 }
 
 /// Turn pasted text into key presses for a text field. Every run of whitespace (spaces, tabs, line

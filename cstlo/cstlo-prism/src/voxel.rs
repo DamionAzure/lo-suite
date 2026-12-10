@@ -1,6 +1,6 @@
 //! A real 3D block world: caves, overhangs, trees, and blocks you can dig out and put back.
 //!
-//! The world is a bounded box of `sx` by `sy` by `sz` chunks (16 blocks a side), stored as one `Block` per cell.
+//! The world is a bounded box of `sx` by `sy` by `sz` chunks (8 blocks a side), stored as one `Block` per cell.
 //! Everything is made from the seed: height from layered noise, caves where a 3D noise field is high, sand on the
 //! low ground, snow on the peaks, a few trees. Each chunk becomes its own mesh with only the faces that touch air,
 //! so changing a block rebuilds one chunk (two or three when it sits on a chunk edge), not the world.
@@ -12,7 +12,9 @@ use crate::mesh::{Mesh, Vertex};
 use crate::scene::{Light, Material, Node, Scene, Sky};
 use std::collections::BTreeSet;
 
-pub const CHUNK: usize = 16;
+/// Blocks along a side of a chunk. Small on purpose: an edit re-meshes and re-indexes one chunk, so a chunk is the
+/// unit of "the area that gets refreshed" (8 blocks is 8 m at the usual block size).
+pub const CHUNK: usize = 8;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Hash)]
 pub enum Block {
@@ -29,6 +31,18 @@ pub enum Block {
 }
 
 impl Block {
+    /// Every block, in the order of its saved number.
+    pub const ALL: [Block; 9] = [Block::Air, Block::Grass, Block::Dirt, Block::Stone, Block::Sand, Block::Snow, Block::Wood, Block::Leaves, Block::Brick];
+
+    /// The number a block is saved as (its place in `ALL`; new blocks go at the end so old saves stay valid).
+    pub fn id(self) -> u8 {
+        Block::ALL.iter().position(|b| *b == self).unwrap_or(0) as u8
+    }
+
+    pub fn from_id(id: u8) -> Option<Block> {
+        Block::ALL.get(id as usize).copied()
+    }
+
     pub const PLACEABLE: [Block; 8] = [Block::Stone, Block::Dirt, Block::Grass, Block::Sand, Block::Snow, Block::Wood, Block::Leaves, Block::Brick];
 
     pub fn solid(self) -> bool {
@@ -64,7 +78,7 @@ impl Block {
     }
 }
 
-fn hash3(x: i32, y: i32, z: i32, seed: u32) -> f32 {
+pub(crate) fn hash3(x: i32, y: i32, z: i32, seed: u32) -> f32 {
     let mut h = (x as u32).wrapping_mul(374_761_393) ^ (y as u32).wrapping_mul(1_911_520_717) ^ (z as u32).wrapping_mul(668_265_263) ^ seed.wrapping_mul(2_246_822_519);
     h = (h ^ (h >> 13)).wrapping_mul(1_274_126_177);
     h ^= h >> 16;
@@ -139,11 +153,16 @@ impl VoxelWorld {
         }
         self.cells[i] = b;
         let c = CHUNK as i32;
-        for (dx, dy, dz) in [(0, 0, 0), (-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] {
-            let (nx, ny, nz) = (x + dx, y + dy, z + dz);
-            if self.index(nx, ny, nz).is_some() {
-                let id = self.chunk_id((nx / c) as usize, (ny / c) as usize, (nz / c) as usize);
-                self.dirty.insert(id);
+        // every block within one step (diagonals too) can change its faces or its corner shading
+        for dx in -1..=1 {
+            for dy in -1..=1 {
+                for dz in -1..=1 {
+                    let (nx, ny, nz) = (x + dx, y + dy, z + dz);
+                    if self.index(nx, ny, nz).is_some() {
+                        let id = self.chunk_id((nx / c) as usize, (ny / c) as usize, (nz / c) as usize);
+                        self.dirty.insert(id);
+                    }
+                }
             }
         }
         true
@@ -270,7 +289,7 @@ impl VoxelWorld {
                             continue;
                         }
                         let col = b.color().map(|v| (v * shade * (0.92 + 0.16 * k)).clamp(0.0, 1.0));
-                        quad(&mut m, o, s, n, col);
+                        self.quad(&mut m, (x, y, z), o, s, n, col);
                     }
                 }
             }
@@ -295,54 +314,10 @@ impl VoxelWorld {
     /// Walk the blocks along a ray (origin and direction in world space) and return the first solid one within
     /// `max` metres, with the face it was entered through. A ray that starts inside a block hits that block.
     pub fn raycast(&self, origin: Vec3, dir: Vec3, max: f32) -> Option<VoxelHit> {
-        let d = dir.norm();
-        let (w, h, dd) = self.size();
+        let (w, _, dd) = self.size();
         // work in block units with the box's corner at the origin
         let p = v3(origin.x / self.block + w as f32 / 2.0, origin.y / self.block, origin.z / self.block + dd as f32 / 2.0);
-        let mut cell = (p.x.floor() as i32, p.y.floor() as i32, p.z.floor() as i32);
-        let step = (if d.x >= 0.0 { 1 } else { -1 }, if d.y >= 0.0 { 1 } else { -1 }, if d.z >= 0.0 { 1 } else { -1 });
-        let inv = |v: f32| if v.abs() < 1e-9 { f32::INFINITY } else { 1.0 / v.abs() };
-        let delta = (inv(d.x), inv(d.y), inv(d.z));
-        let next = |pc: f32, c: i32, s: i32, dl: f32| if dl.is_infinite() { f32::INFINITY } else { (if s > 0 { (c + 1) as f32 - pc } else { pc - c as f32 }) * dl };
-        let mut t_max = (next(p.x, cell.0, step.0, delta.0), next(p.y, cell.1, step.1, delta.1), next(p.z, cell.2, step.2, delta.2));
-        let limit = max / self.block;
-        let mut t = 0.0f32;
-        let mut normal = (0, 0, 0);
-        // a ray that starts beyond the box walks through air until it gets in; bound the walk by distance
-        loop {
-            if self.get(cell.0, cell.1, cell.2).solid() {
-                return Some(VoxelHit { block: cell, normal, t: t * self.block });
-            }
-            if t_max.0 <= t_max.1 && t_max.0 <= t_max.2 {
-                t = t_max.0;
-                if t > limit {
-                    return None;
-                }
-                cell.0 += step.0;
-                t_max.0 += delta.0;
-                normal = (-step.0, 0, 0);
-            } else if t_max.1 <= t_max.2 {
-                t = t_max.1;
-                if t > limit {
-                    return None;
-                }
-                cell.1 += step.1;
-                t_max.1 += delta.1;
-                normal = (0, -step.1, 0);
-            } else {
-                t = t_max.2;
-                if t > limit {
-                    return None;
-                }
-                cell.2 += step.2;
-                t_max.2 += delta.2;
-                normal = (0, 0, -step.2);
-            }
-            // outside and heading away: nothing more to find
-            if (cell.0 < -1 && step.0 < 0) || (cell.0 > w && step.0 > 0) || (cell.1 < -1 && step.1 < 0) || (cell.1 > h && step.1 > 0) || (cell.2 < -1 && step.2 < 0) || (cell.2 > dd && step.2 > 0) {
-                return None;
-            }
-        }
+        dda(p, dir, max / self.block, &|x, y, z| self.get(x, y, z).solid(), Some(self.size())).map(|(block, normal, t)| VoxelHit { block, normal, t: t * self.block })
     }
 
     /// Remove the block a hit points at. Returns what it was.
@@ -368,31 +343,116 @@ impl VoxelWorld {
     }
 }
 
+/// Walk the cells a ray passes through (Amanatides and Woo), in units of one block. `p` is the start in block
+/// coordinates, `dir` need not be normalised, `limit` is the farthest distance in blocks. Returns the first cell for
+/// which `solid` is true, the face the ray came through (all zero if it started inside) and the distance in blocks.
+/// With `bounds` (a box from the origin to that size) a ray that has left the box heading away gives up early.
+pub(crate) fn dda(p: Vec3, dir: Vec3, limit: f32, solid: &dyn Fn(i32, i32, i32) -> bool, bounds: Option<(i32, i32, i32)>) -> Option<((i32, i32, i32), (i32, i32, i32), f32)> {
+    let d = dir.norm();
+    let mut cell = (p.x.floor() as i32, p.y.floor() as i32, p.z.floor() as i32);
+    let step = (if d.x >= 0.0 { 1 } else { -1 }, if d.y >= 0.0 { 1 } else { -1 }, if d.z >= 0.0 { 1 } else { -1 });
+    let inv = |v: f32| if v.abs() < 1e-9 { f32::INFINITY } else { 1.0 / v.abs() };
+    let delta = (inv(d.x), inv(d.y), inv(d.z));
+    let next = |pc: f32, c: i32, s: i32, dl: f32| if dl.is_infinite() { f32::INFINITY } else { (if s > 0 { (c + 1) as f32 - pc } else { pc - c as f32 }) * dl };
+    let mut t_max = (next(p.x, cell.0, step.0, delta.0), next(p.y, cell.1, step.1, delta.1), next(p.z, cell.2, step.2, delta.2));
+    let mut t = 0.0f32;
+    let mut normal = (0, 0, 0);
+    loop {
+        if solid(cell.0, cell.1, cell.2) {
+            return Some((cell, normal, t));
+        }
+        if t_max.0 <= t_max.1 && t_max.0 <= t_max.2 {
+            t = t_max.0;
+            cell.0 += step.0;
+            t_max.0 += delta.0;
+            normal = (-step.0, 0, 0);
+        } else if t_max.1 <= t_max.2 {
+            t = t_max.1;
+            cell.1 += step.1;
+            t_max.1 += delta.1;
+            normal = (0, -step.1, 0);
+        } else {
+            t = t_max.2;
+            cell.2 += step.2;
+            t_max.2 += delta.2;
+            normal = (0, 0, -step.2);
+        }
+        if t > limit {
+            return None;
+        }
+        if let Some((w, h, dd)) = bounds {
+            if (cell.0 < -1 && step.0 < 0) || (cell.0 > w && step.0 > 0) || (cell.1 < -1 && step.1 < 0) || (cell.1 > h && step.1 > 0) || (cell.2 < -1 && step.2 < 0) || (cell.2 > dd && step.2 > 0) {
+                return None;
+            }
+        }
+    }
+}
+
 /// Face normal and a brightness for it (tops brightest, undersides darkest): a fixed look that needs no lights.
 const FACES: [((i32, i32, i32), f32); 6] = [((0, 1, 0), 1.0), ((0, -1, 0), 0.55), ((1, 0, 0), 0.82), ((-1, 0, 0), 0.82), ((0, 0, 1), 0.7), ((0, 0, -1), 0.7)];
 
-fn quad(m: &mut Mesh, o: Vec3, s: f32, n: (i32, i32, i32), color: [f32; 3]) {
-    let nv = v3(n.0 as f32, n.1 as f32, n.2 as f32);
-    // the face's centre and two edge vectors in its plane
-    let (u, v) = match (n.0 != 0, n.1 != 0) {
-        (true, _) => (Vec3::Y, Vec3::Z),
-        (_, true) => (Vec3::Z, Vec3::X),
-        _ => (Vec3::X, Vec3::Y),
-    };
-    let centre = o + v3(0.5 * s, 0.5 * s, 0.5 * s) + nv * (0.5 * s);
-    let (a, b) = (u * (0.5 * s), v * (0.5 * s));
-    let mut p = [centre - a - b, centre + a - b, centre + a + b, centre - a + b];
-    if (p[1] - p[0]).cross(p[2] - p[0]).dot(nv) < 0.0 {
-        p.reverse();
+/// How much light a corner gets (0 = shut in, 3 = open), from the two blocks beside it and the one diagonal. If both
+/// sides are solid the corner is fully shut in whatever the diagonal says.
+fn corner_openness(side1: bool, side2: bool, diagonal: bool) -> usize {
+    if side1 && side2 { 0 } else { 3 - (side1 as usize + side2 as usize + diagonal as usize) }
+}
+
+/// Brightness for each openness level: a shaded crease where blocks meet, without any lights or rays.
+const AO_LEVEL: [f32; 4] = [0.5, 0.68, 0.84, 1.0];
+
+impl VoxelWorld {
+    fn quad(&self, m: &mut Mesh, at: (i32, i32, i32), o: Vec3, s: f32, n: (i32, i32, i32), color: [f32; 3]) {
+        push_face(m, &|x, y, z| self.get(x, y, z).solid(), at, o, s, n, color);
     }
-    let base = m.vertices.len() as u32;
-    let uv = [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]];
-    for i in 0..4 {
-        let mut vert = Vertex::new(p[i], nv, uv[i]);
-        vert.color = color;
-        m.vertices.push(vert);
+}
+
+/// One face of the block `at` (origin `o`, size `s`) looking along `n`, with baked ambient occlusion at the four
+/// corners. The quad's diagonal is chosen so the shading does not break along the wrong one. `solid_at` says what
+/// is solid around it, so any kind of world can use this.
+pub(crate) fn push_face(m: &mut Mesh, solid_at: &dyn Fn(i32, i32, i32) -> bool, at: (i32, i32, i32), o: Vec3, s: f32, n: (i32, i32, i32), color: [f32; 3]) {
+    {
+        let nv = v3(n.0 as f32, n.1 as f32, n.2 as f32);
+        // two unit steps in the face's plane, as whole blocks (for looking at neighbours) and as vectors
+        let (ui, vi) = match (n.0 != 0, n.1 != 0) {
+            (true, _) => ((0, 1, 0), (0, 0, 1)),
+            (_, true) => ((0, 0, 1), (1, 0, 0)),
+            _ => ((1, 0, 0), (0, 1, 0)),
+        };
+        let vec = |t: (i32, i32, i32)| v3(t.0 as f32, t.1 as f32, t.2 as f32);
+        let centre = o + v3(0.5 * s, 0.5 * s, 0.5 * s) + nv * (0.5 * s);
+        let (a, b) = (vec(ui) * (0.5 * s), vec(vi) * (0.5 * s));
+        let front = (at.0 + n.0, at.1 + n.1, at.2 + n.2);
+        let solid = |d: (i32, i32, i32)| solid_at(front.0 + d.0, front.1 + d.1, front.2 + d.2);
+        let step = |su: i32, sv: i32| (ui.0 * su + vi.0 * sv, ui.1 * su + vi.1 * sv, ui.2 * su + vi.2 * sv);
+        // corners in order (-,-), (+,-), (+,+), (-,+)
+        let signs = [(-1, -1), (1, -1), (1, 1), (-1, 1)];
+        let mut p = [centre - a - b, centre + a - b, centre + a + b, centre - a + b];
+        let mut ao = [0.0f32; 4];
+        let mut open = [0usize; 4];
+        for i in 0..4 {
+            let (su, sv) = signs[i];
+            open[i] = corner_openness(solid(step(su, 0)), solid(step(0, sv)), solid(step(su, sv)));
+            ao[i] = AO_LEVEL[open[i]];
+        }
+        if (p[1] - p[0]).cross(p[2] - p[0]).dot(nv) < 0.0 {
+            p.reverse();
+            ao.reverse();
+            open.reverse();
+        }
+        let base = m.vertices.len() as u32;
+        let uv = [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]];
+        for i in 0..4 {
+            let mut vert = Vertex::new(p[i], nv, uv[i]);
+            vert.color = color.map(|c| c * ao[i]);
+            m.vertices.push(vert);
+        }
+        // split along the diagonal whose ends are the more alike, so a dark corner does not smear across the face
+        if open[0] + open[2] >= open[1] + open[3] {
+            m.indices.extend([base, base + 1, base + 2, base, base + 2, base + 3]);
+        } else {
+            m.indices.extend([base + 1, base + 2, base + 3, base + 1, base + 3, base]);
+        }
     }
-    m.indices.extend([base, base + 1, base + 2, base, base + 2, base + 3]);
 }
 
 #[cfg(test)]
@@ -400,7 +460,7 @@ mod tests {
     use super::*;
 
     fn floor_world() -> VoxelWorld {
-        let mut w = VoxelWorld::empty((2, 1, 2), 1.0);
+        let mut w = VoxelWorld::empty((4, 1, 4), 1.0);
         for z in 0..32 {
             for x in 0..32 {
                 w.set(x, 0, z, Block::Stone);
@@ -426,7 +486,7 @@ mod tests {
         w.set(5, 1, 5, Block::Dirt);
         assert_eq!(w.take_dirty(), vec![w.chunk_id(0, 0, 0)], "the middle of a chunk");
         assert!(w.take_dirty().is_empty());
-        w.set(15, 1, 5, Block::Dirt);
+        w.set(7, 1, 5, Block::Dirt);
         assert_eq!(w.take_dirty(), vec![w.chunk_id(0, 0, 0), w.chunk_id(1, 0, 0)], "on the edge: the neighbour shows a new face too");
     }
 
@@ -500,9 +560,9 @@ mod tests {
 
     #[test]
     fn generation_is_deterministic_and_has_caves_trees_and_layers() {
-        let a = VoxelWorld::generate((4, 2, 4), 1.0, 11);
-        let b = VoxelWorld::generate((4, 2, 4), 1.0, 11);
-        let c = VoxelWorld::generate((4, 2, 4), 1.0, 12);
+        let a = VoxelWorld::generate((8, 4, 8), 1.0, 11);
+        let b = VoxelWorld::generate((8, 4, 8), 1.0, 11);
+        let c = VoxelWorld::generate((8, 4, 8), 1.0, 12);
         assert_eq!(a.cells, b.cells, "same seed, same world");
         assert_ne!(a.cells, c.cells, "a different seed makes a different world");
         let count = |w: &VoxelWorld, t: Block| w.cells.iter().filter(|&&b| b == t).count();
@@ -533,9 +593,9 @@ mod tests {
 
     #[test]
     fn the_scene_has_a_solid_node_for_each_chunk_and_the_ground_can_be_walked() {
-        let w = VoxelWorld::generate((4, 2, 4), 1.0, 3);
+        let w = VoxelWorld::generate((8, 4, 8), 1.0, 3);
         let s = w.scene();
-        assert_eq!(s.nodes.len(), 32);
+        assert_eq!(s.nodes.len(), 256);
         assert!(s.nodes.iter().all(|n| n.solid));
         let y = w.surface_y(0.5, 0.5);
         assert!(y >= 1.0);
@@ -545,6 +605,47 @@ mod tests {
             body.step(&col, 1.0 / 60.0, Vec3::ZERO, false);
         }
         assert!(body.on_ground && (body.pos.y - y).abs() < 0.3, "{:?} vs {y}", body.pos);
+    }
+
+    #[test]
+    fn corners_beside_walls_are_darker_and_open_ground_is_full_bright() {
+        let mut w = VoxelWorld::empty((2, 1, 2), 1.0);
+        for z in 0..16 {
+            for x in 0..16 {
+                w.set(x, 0, z, Block::Stone);
+            }
+        }
+        w.set(12, 1, 12, Block::Stone); // a pillar one block tall
+        let m = w.mesh_chunk(w.chunk_id(0, 0, 0)); // blocks 0..8, the pillar is in chunk (1,0,1)
+        let tops = |m: &Mesh| m.vertices.iter().filter(|v| v.normal.y > 0.9).map(|v| v.color[0]).collect::<Vec<f32>>();
+        let t = tops(&m);
+        let (lo, hi) = (t.iter().cloned().fold(1.0f32, f32::min), t.iter().cloned().fold(0.0f32, f32::max));
+        assert!(hi < lo * 1.25, "open ground varies only by the little per-block jitter: {lo}..{hi}");
+        let m = w.mesh_chunk(w.chunk_id(1, 0, 1));
+        // the floor top faces next to the pillar have corners touching it: those vertices are darker than open ones
+        let floor_tops: Vec<f32> = m.vertices.iter().filter(|v| v.normal.y > 0.9 && v.pos.y < 1.01 && v.pos.y > 0.99).map(|v| v.color[0]).collect();
+        let (lo, hi) = (floor_tops.iter().cloned().fold(1.0f32, f32::min), floor_tops.iter().cloned().fold(0.0f32, f32::max));
+        assert!(lo < 0.75 * hi, "creases shade: {lo} vs {hi}");
+    }
+
+    #[test]
+    fn corner_openness_follows_the_three_neighbours() {
+        assert_eq!(corner_openness(false, false, false), 3);
+        assert_eq!(corner_openness(true, false, false), 2);
+        assert_eq!(corner_openness(false, false, true), 2);
+        assert_eq!(corner_openness(true, true, false), 0);
+        assert_eq!(corner_openness(true, true, true), 0, "two walls shut the corner in even with the diagonal filled");
+        assert_eq!(corner_openness(true, false, true), 1);
+    }
+
+    #[test]
+    fn an_edit_re_meshes_only_the_few_chunks_around_it() {
+        let mut w = VoxelWorld::generate((8, 4, 8), 1.0, 5);
+        w.take_dirty();
+        w.set(20, 10, 20, Block::Air);
+        w.set(20, 10, 20, Block::Stone);
+        let n = w.take_dirty().len();
+        assert!(n >= 1 && n <= 8, "{n} chunks of {}", w.chunk_count());
     }
 
     #[test]

@@ -10,14 +10,34 @@ together because they depend on each other by relative path.
 
 | Folder | What it is |
 |---|---|
-| [`vexlo/`](vexlo) | [Ratatui](https://ratatui.rs) drawn on the GPU (`ratatui-wgpu` + wgpu), plus a pixel-space overlay for what a terminal grid can't do: mixed font sizes, alpha, half-cell offsets, smooth motion. Also home to the Vexlo apps (a web page viewer, text, sprite, grid and input labs, and the cstlo games in a window). |
+| [`vexlo/`](vexlo) | [Ratatui](https://ratatui.rs) drawn on the GPU (`ratatui-wgpu` + wgpu), plus a pixel-space overlay for what a terminal grid can't do: mixed font sizes, alpha, half-cell offsets, smooth motion. Also home to the Vexlo apps (a web page viewer, text, sprite, grid and input labs, and the cstlo games in a window), and to see-through **desktop companion** windows: a pet that wanders over your desktop, with a tray icon, hide-from-taskbar, start-at-login and a pointer/idle watcher. |
 | [`texlo/`](texlo) | A terminal shell that hosts plugins and shares live state between every terminal you open it in. Includes a reference plugin (`networkspace`) and templates for new ones. |
 | [`weblo/`](weblo) | From-scratch HTML + CSS parsers (and a JS lexer) in pure Rust. No Node, no Chromium, no dependencies. |
 | [`weblo-js/`](weblo-js) | Weblo plus QuickJS: runs a page's scripts against Weblo's DOM, no browser. |
 | [`stolo/`](stolo) | A tiny persistent key-value store shaped like `localStorage`. Std only. |
-| [`cstlo/`](cstlo) | A declarative, Ratatui-style Wolfenstein 3D-like raycasting engine for the terminal, with demo games (FPS, TPS, ring, air combat, RPG), a software 3D "prism" renderer, and a sprite editor. |
+| [`cstlo/`](cstlo) | A declarative, Ratatui-style Wolfenstein 3D-like raycasting engine for the terminal, with demo games (FPS, TPS, ring, air combat, RPG), a software 3D "prism" renderer (streamed voxel worlds with background chunk meshing, plus a hex-tile **tactics game** on a big heightmapped world where you can run from battles), and a sprite editor. |
 
 Each folder has its own README with details.
+
+## Newer things worth trying
+
+```sh
+cd cstlo && cargo run --release -p cstlo-prism --example tactics_demo   # hex tactics skirmish, written as pictures
+cd vexlo && cargo run --release -p cstlo-vexlo --bin cstlo-tactics-vexlo # the tactics game in a window
+cd vexlo && cargo run --release -p cstlo-vexlo --bin cstlo-companion-vexlo -- --help
+```
+
+- **Tactics game** (`cstlo/cstlo-prism`, played from `vexlo/apps/cstlo`): flat-top hex columns with heights, one
+  continuous world (no arena edge), line of sight, high ground and cover, and battles you can walk away from.
+  Movement keys are Q W E / A S D; the mouse does the rest.
+- **Desktop companions** (`vexlo`): a borderless, transparent, always-on-top window you can drag. Options include
+  a tray icon, hiding from the taskbar/dock, starting at login (`--autostart on`), and reacting to the pointer and
+  to being idle. It never sees which keys you press or which windows you use.
+
+Honest limits: the window, tray and desktop-watching code has only been compiled and unit-tested on Linux in a
+sandbox with no display. The Windows and macOS paths have not been compiled, and none of it has been run on a real
+desktop. Wayland gives no pointer or idle information and no taskbar control, and GNOME needs the AppIndicator
+extension for tray icons. Details are in `vexlo/README.md`.
 
 ## Building
 

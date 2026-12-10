@@ -5,7 +5,7 @@ edition = "2024"
 description = "cstlo (a Wolfenstein-style raycasting engine) in a Vexlo GPU window, with touch controls for small screens"
 
 [dependencies]
-vexlo = { path = "../.." }
+vexlo = { path = "../..", features = ["tray"] }
 # The cstlo repo is expected next to this one: ../cstlo
 cstlo = { path = "../../../cstlo/cstlo" }
 cstlo-fps = { path = "../../../cstlo/cstlo-fps" }
@@ -50,3 +50,11 @@ path = "src/bin_rpg.rs"
 [[bin]]
 name = "cstlo-prism-vexlo"
 path = "src/bin_prism.rs"
+
+[[bin]]
+name = "cstlo-tactics-vexlo"
+path = "src/bin_tactics.rs"
+
+[[bin]]
+name = "cstlo-companion-vexlo"
+path = "src/bin_companion.rs"
