@@ -1,0 +1,17 @@
+[package]
+name = "spritelab-vexlo"
+version = "0.1.0"
+edition = "2024"
+description = "SpriteLab: a Vexlo test app for the overlay: pictures, shapes, z-order, animation and sprite load"
+
+[dependencies]
+vexlo = { path = "../.." }
+ratatui = "0.30.2"
+
+[lib]
+name = "spritelab_vexlo"
+path = "src/lib.rs"
+
+[[bin]]
+name = "spritelab-vexlo"
+path = "src/main.rs"

@@ -1,0 +1,11 @@
+[package]
+name = "texlo-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+texlo-reg.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+interprocess.workspace = true

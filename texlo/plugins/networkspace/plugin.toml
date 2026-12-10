@@ -1,0 +1,6 @@
+name      = "networkspace"
+version   = "0.1.0"
+protocol  = 1
+exec      = "networkspace"
+restart   = "on-failure"
+autostart = true

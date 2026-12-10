@@ -1,0 +1,11 @@
+[package]
+name = "weblo-js"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/DamionAzure/lo-suite"
+description = "Weblo + QuickJS: run a page's scripts against Weblo's DOM (jQuery, ...), no browser"
+
+[dependencies]
+weblo = { path = "../weblo" }
+rquickjs = "0.14"

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Weblo on Vexlo</title>
+  <style>
+    :root { --accent: #ff8800; --ink: #e8e6e3; --panel: #2a2f36; --gap: 12px }
+    html { background: #1e2326 }
+    body { color: var(--ink); font-size: 16px; margin: 0; padding: 24px }
+    h1 { color: var(--accent); margin: 0 0 8px }
+    h2 { margin: 24px 0 8px; font-size: 20px }
+    p { margin: 0 0 12px; max-width: 560px }
+    .lead { color: #9aa5b1 }
+
+    .card { background: var(--panel); border: 2px solid #3d4650; padding: var(--gap);
+            margin-bottom: var(--gap); max-width: 560px }
+    .card .title { color: var(--accent); font-weight: bold }
+    .card.alert { border-color: #e5534b; background: #3a2526 }
+
+    .row { display: flex; gap: var(--gap); max-width: 640px }
+    .row .cell { flex: 1; background: #36404a; padding: 10px; text-align: center }
+    .row .cell.wide { flex: 2; background: #2f5d50 }
+
+    .term { vexlo-render: grid; background: #0d1117; color: #7ee787; max-width: 560px;
+            padding: 8px 16px }
+
+    @media (max-width: 520px) { .row { flex-direction: column } }
+  </style>
+</head>
+<body>
+  <h1>Weblo on Vexlo</h1>
+  <p class="lead">This page is plain HTML and CSS. Weblo parses and styles it, taffy lays it out,
+  and Vexlo draws it. Resize the window and the text reflows.</p>
+
+  <h2>Overlay boxes</h2>
+  <div class="card">
+    <span class="title">A real CSS box.</span> Padding, a 2px border and a background come
+    straight from the stylesheet, and this paragraph wraps inside it.
+  </div>
+  <div class="card alert"><b>Alert:</b> a second card with its own colors.</div>
+
+  <h2>Flexbox</h2>
+  <div class="row">
+    <div class="cell">one</div>
+    <div class="cell wide">two (flex: 2)</div>
+    <div class="cell">three</div>
+  </div>
+
+  <h2>A Grid box</h2>
+  <p>The next box says <code>vexlo-render: grid</code>, so it is snapped to terminal cells
+  and drawn by ratatui instead.</p>
+  <pre class="term">$ weblo-view demo.html
+parsed 1 page, 0 errors
+layout: overlay + grid
+ready_</pre>
+</body>
+</html>

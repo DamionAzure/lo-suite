@@ -1,0 +1,17 @@
+[package]
+name = "cstlo-sprite-maker"
+version = "0.1.0"
+edition = "2021"
+description = "Sprite Maker: a terminal pixel-art editor and command-line processor for Cstlo's native .cspr sprite files"
+
+[dependencies]
+cstlo = { path = "../cstlo" }
+ratatui = "0.30.2"
+
+[lib]
+name = "cstlo_sprite_maker"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cstlo-sprite-maker"
+path = "src/main.rs"

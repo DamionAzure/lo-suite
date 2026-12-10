@@ -1,0 +1,16 @@
+[package]
+name = "texlo"
+version.workspace = true
+edition.workspace = true
+description = "The Texlo TUI: a shell that hosts plugins"
+
+[[bin]]
+name = "texlo"
+path = "src/main.rs"
+
+[dependencies]
+texlo-core.workspace = true
+texlo-reg.workspace = true
+texlo-ui.workspace = true
+texlo-x.workspace = true
+anyhow.workspace = true

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Weblo sample</title>
+  <style>
+    :root { --accent: #f80; --gap: 8px }
+    body { color: #222; font-size: 14px }
+    h1 { color: var(--accent) }
+    .card { padding: var(--gap); border: 1px solid #ccc;
+      &:hover { border-color: var(--accent) }
+      .title { font-weight: bold }
+    }
+    .log-panel { vexlo-render: grid }
+    @media (max-width: 600px) { .card { padding: 2px } }
+  </style>
+</head>
+<body>
+  <h1>Hello, Weblo</h1>
+  <div class="card"><span class="title">Overlay card</span> real CSS box</div>
+  <pre class="log-panel">grid panel
+  stays in terminal cells</pre>
+  <script>
+    const el = document.querySelector('.card');
+    el.textContent = `clicked ${count + 1} times`; // a comment
+  </script>
+</body>
+</html>

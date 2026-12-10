@@ -1,0 +1,8 @@
+[package]
+name = "cstlo-prism"
+version = "0.1.0"
+edition = "2021"
+description = "Prism: a formal 3D engine for cstlo (meshes, matrices, clipping, a perspective-correct depth-buffered rasterizer, lights, scene graph, collision) as opposed to the raycast and billboard look of cstlo's Doom-style core"
+
+[dependencies]
+cstlo = { path = "../cstlo" }

@@ -1,0 +1,10 @@
+[package]
+name = "cstlo-tps"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+cstlo = { path = "../cstlo" }
+
+[build-dependencies]
+cstlo-build = { path = "../cstlo-build" }

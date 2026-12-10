@@ -1,0 +1,17 @@
+[package]
+name = "inputlab-vexlo"
+version = "0.1.0"
+edition = "2024"
+description = "InputLab: a Vexlo test app that shows every key, paste and pointer event it receives"
+
+[dependencies]
+vexlo = { path = "../.." }
+ratatui = "0.30.2"
+
+[lib]
+name = "inputlab_vexlo"
+path = "src/lib.rs"
+
+[[bin]]
+name = "inputlab-vexlo"
+path = "src/main.rs"

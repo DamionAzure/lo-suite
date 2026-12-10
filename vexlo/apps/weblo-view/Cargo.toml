@@ -1,0 +1,24 @@
+[package]
+name = "weblo-view"
+version = "0.1.0"
+edition = "2024"
+description = "Weblo on Vexlo: load an HTML + CSS page, lay it out (taffy), and draw it in a Vexlo window"
+
+[dependencies]
+vexlo = { path = "../.." }
+# Weblo is expected next to the vexlo folder: ../weblo
+weblo = { path = "../../../weblo" }
+# Runs the page's <script>s (jQuery, ...) against the same DOM.
+weblo-js = { path = "../../../weblo-js" }
+# Keeps the page's localStorage (saved state) between runs.
+stolo = { path = "../../../stolo" }
+ratatui = "0.30.2"
+ab_glyph = "0.2.32"
+taffy = "0.9"
+# Decodes the page's <img> files (png, jpeg, gif, webp).
+miniz_oxide = "0.8"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+
+[[bin]]
+name = "weblo-view"
+path = "src/main.rs"

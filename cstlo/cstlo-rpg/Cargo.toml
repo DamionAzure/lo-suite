@@ -1,0 +1,8 @@
+[package]
+name = "cstlo-rpg"
+version = "0.1.0"
+edition = "2021"
+description = "LANTERN QUAY: a small original town-and-battle RPG (painted-style fields, ATB combat) on the cstlo software renderer"
+
+[dependencies]
+cstlo = { path = "../cstlo" }

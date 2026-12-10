@@ -1,0 +1,52 @@
+[package]
+name = "cstlo-vexlo"
+version = "0.1.0"
+edition = "2024"
+description = "cstlo (a Wolfenstein-style raycasting engine) in a Vexlo GPU window, with touch controls for small screens"
+
+[dependencies]
+vexlo = { path = "../.." }
+# The cstlo repo is expected next to this one: ../cstlo
+cstlo = { path = "../../../cstlo/cstlo" }
+cstlo-fps = { path = "../../../cstlo/cstlo-fps" }
+cstlo-tps = { path = "../../../cstlo/cstlo-tps" }
+cstlo-ring = { path = "../../../cstlo/cstlo-ring" }
+cstlo-air = { path = "../../../cstlo/cstlo-air" }
+cstlo-rpg = { path = "../../../cstlo/cstlo-rpg" }
+cstlo-prism = { path = "../../../cstlo/cstlo-prism" }
+ratatui = "0.30.2"
+# Sound playback. The synthesized effects and your wav/flac/mp3 files go through rodio; build with
+# --no-default-features to drop it (no audio libraries needed, the game is then silent).
+rodio = { version = "0.20", default-features = false, features = ["symphonia-wav", "symphonia-flac", "symphonia-mp3"], optional = true }
+
+[features]
+default = ["sound"]
+sound = ["dep:rodio"]
+
+[lib]
+name = "cstlo_vexlo"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cstlo-vexlo"
+path = "src/main.rs"
+
+[[bin]]
+name = "cstlo-tps-vexlo"
+path = "src/bin_tps.rs"
+
+[[bin]]
+name = "cstlo-air-vexlo"
+path = "src/bin_air.rs"
+
+[[bin]]
+name = "cstlo-ring-vexlo"
+path = "src/bin_ring.rs"
+
+[[bin]]
+name = "cstlo-rpg-vexlo"
+path = "src/bin_rpg.rs"
+
+[[bin]]
+name = "cstlo-prism-vexlo"
+path = "src/bin_prism.rs"

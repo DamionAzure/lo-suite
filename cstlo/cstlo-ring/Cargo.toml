@@ -1,0 +1,11 @@
+[package]
+name = "cstlo-ring"
+version = "0.1.0"
+edition = "2021"
+description = "Ember Ring: a third-person melee arena battler on a circular stage, built on cstlo"
+
+[dependencies]
+cstlo = { path = "../cstlo" }
+
+[build-dependencies]
+cstlo-build = { path = "../cstlo-build" }

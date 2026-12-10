@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/texlo-reg", "crates/texlo-core", "crates/texlo-ui", "crates/texlo-x", "crates/texlo", "xtask",
+    # every plugin folder is a member automatically, so `cargo xtask new-plugin` needs no registration
+    "plugins/*",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/DamionAzure/lo-suite"
+
+[workspace.dependencies]
+texlo-reg  = { path = "crates/texlo-reg" }
+texlo-core = { path = "crates/texlo-core" }
+texlo-ui   = { path = "crates/texlo-ui" }
+texlo-x    = { path = "crates/texlo-x" }
+
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ratatui = "0.30"
+crossterm = "0.29"
+tempfile = "3"
+interprocess = "2"

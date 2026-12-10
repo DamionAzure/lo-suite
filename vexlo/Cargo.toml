@@ -1,0 +1,42 @@
+[package]
+name = "vexlo"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/DamionAzure/lo-suite"
+
+[dependencies]
+ab_glyph = "0.2.32"
+arboard = { version = "3.7.0", default-features = false, optional = true } # clipboard (text only)
+pollster = { version = "1.0.3", optional = true }
+ratatui = "0.30.2"
+ratatui-wgpu = "0.6.0"
+rustybuzz = "0.20.1"
+winit = { version = "0.30.13", optional = true }
+
+[workspace]
+members = ["apps/weblo-view", "apps/gridlab", "apps/inputlab", "apps/textlab", "apps/spritelab", "apps/cstlo"]
+resolver = "3"
+
+[features]
+default = ["desktop"]
+# winit window shell (desktop). Android/web shells would be separate features.
+desktop = ["dep:winit", "dep:pollster", "dep:arboard"]
+
+[[bin]]
+name = "vexlo-demo"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[[example]]
+name = "overlay_test"
+required-features = ["desktop"]
+
+# QuickJS is C compiled by build.rs; keep it optimized even in debug builds so weblo-js stays usable.
+[profile.dev.package.rquickjs-sys]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

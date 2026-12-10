@@ -1,0 +1,4 @@
+Liberation Sans (Regular, Bold, Italic, Bold Italic)
+Copyright (c) 2012 Red Hat, Inc., with Reserved Font Name Liberation.
+Digitized data copyright (c) 2010 Google Corporation with Reserved Font Arimo, Tinos and Cousine.
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org

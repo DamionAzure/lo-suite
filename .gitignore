@@ -1,0 +1,16 @@
+# Build output (every project here is its own cargo workspace, so each has a target/)
+target/
+**/target/
+
+# Local data the programs create when run
+plugins.d/
+texlo-data/
+.relplug-*
+*.ppm
+
+# Editor / OS / patch leftovers
+*.orig
+*.rej
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,11 @@
+[workspace]
+members = ["cstlo", "cstlo-sprite-maker", "cstlo-build", "cstlo-fps", "cstlo-tps", "cstlo-ring", "cstlo-air", "cstlo-rpg", "cstlo-prism"]
+resolver = "2"
+
+[profile.dev]
+opt-level = 2   # a software raycaster is painfully slow at opt-level 0
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

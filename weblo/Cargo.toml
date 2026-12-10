@@ -1,0 +1,11 @@
+[package]
+name = "weblo"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/DamionAzure/lo-suite"
+description = "Weblo: from-scratch HTML + CSS parsers (and a JS lexer) in pure Rust. No Node, no Chromium, no dependencies."
+
+# Zero dependencies on purpose: Weblo builds in a second and runs anywhere
+# (desktop, Android, WASM), the same way Vexlo's `App` trait avoids windowing code.
+[dependencies]

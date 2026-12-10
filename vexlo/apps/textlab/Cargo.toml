@@ -1,0 +1,17 @@
+[package]
+name = "textlab-vexlo"
+version = "0.1.0"
+edition = "2024"
+description = "TextLab: a Vexlo test app for text: styles, colors, Unicode and overlay text sizes"
+
+[dependencies]
+vexlo = { path = "../.." }
+ratatui = "0.30.2"
+
+[lib]
+name = "textlab_vexlo"
+path = "src/lib.rs"
+
+[[bin]]
+name = "textlab-vexlo"
+path = "src/main.rs"

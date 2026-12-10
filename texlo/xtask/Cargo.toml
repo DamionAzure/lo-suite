@@ -1,0 +1,10 @@
+[package]
+name = "xtask"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+texlo-core.workspace = true
+anyhow.workspace = true
+texlo-x.workspace = true

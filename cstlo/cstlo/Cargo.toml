@@ -1,0 +1,10 @@
+[package]
+name = "cstlo"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/DamionAzure/lo-suite"
+description = "A declarative, Ratatui-style Wolfenstein 3D-like raycasting engine for the terminal"
+
+[dependencies]
+crossterm = "0.29"

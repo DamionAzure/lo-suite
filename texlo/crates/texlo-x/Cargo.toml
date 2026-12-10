@@ -1,0 +1,13 @@
+[package]
+name = "texlo-x"
+version.workspace = true
+edition.workspace = true
+description = "texlo-x: the plugin launcher (find, start, supervise, stop native plugins)"
+
+[dependencies]
+texlo-core.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+# only to check the hand-written manifest parser against the real thing; never part of a normal build
+toml = "0.8"

@@ -1,0 +1,21 @@
+[package]
+name = "texlo-networkspace"
+version.workspace = true
+edition.workspace = true
+description = "Native texlo plugin: alias groups of hosts and ping them all at once"
+
+[dependencies]
+texlo-core.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "networkspace"
+path = "src/bin/networkspace.rs"
+
+[[bin]]
+name = "ns-shell"
+path = "src/bin/ns-shell.rs"
+
+[dev-dependencies]
+texlo-x.workspace = true

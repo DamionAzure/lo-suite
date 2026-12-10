@@ -1,0 +1,37 @@
+# A small courtyard, described instead of coded. From the vexlo workspace, walk around it with:
+#   cargo run -p cstlo-vexlo --bin cstlo-prism-vexlo --release -- --scene ../cstlo/cstlo-prism/assets/courtyard.prs
+# Edit and save this file while it runs and the scene reloads. F3 shows debug gizmos, O orbits a free camera.
+
+camera pos=0,1.7,9 look=0,1.2,0 fov=70
+sky zenith=0.2,0.42,0.85 horizon=0.75,0.85,0.95 ground=0.3,0.3,0.3 sun=0.5,0.45,0.4
+ambient 0.42,0.46,0.55
+fog color=0.72,0.82,0.93 start=30 end=90
+shadows on distance=40
+
+light sun dir=-0.5,-0.45,-0.4 color=1,0.93,0.8
+light point pos=-3.5,2.2,-2 color=1,0.6,0.3 range=8
+
+material grass color=0.35,0.6,0.3
+material stone color=1,1,1 texture=bricks shininess=12
+material paving texture=checker
+material flame glow color=1,0.6,0.2
+
+mesh ground plane 60 60
+mesh wall cuboid 12 3 0.6 uv=1
+mesh pillar cylinder 0.4 3.2 16
+mesh step cuboid 3 0.25 1.2
+mesh ball sphere 0.6
+
+node lawn mesh=ground material=grass solid
+node back_wall mesh=wall material=stone at=0,1.5,-6 solid
+node left_pillar mesh=pillar material=stone at=-4,1.6,-2 solid
+node right_pillar mesh=pillar material=stone at=4,1.6,-2 solid
+node step1 mesh=step material=paving at=0,0.125,2 solid
+node step2 mesh=step material=paving at=0,0.375,1.2 scale=0.7,1,1 solid
+node orb mesh=ball material=paving at=-1.5,0.6,-1
+node flame mesh=ball material=flame at=-3.5,3.4,-2 scale=0.15 no_shadow
+
+# a glTF model (with a skeleton and animation clips it would also take clip=NAME; a wrong name lists the right ones)
+model snowman file=snowman.glb at=2,0,-1 height=1.6
+
+water level=-0.05 size=18 tint=0.05,0.3,0.42 alpha=0.55 waves=calm grid=48

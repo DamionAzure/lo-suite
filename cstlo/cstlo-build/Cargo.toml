@@ -1,0 +1,5 @@
+[package]
+name = "cstlo-build"
+version = "0.1.0"
+edition = "2021"
+description = "build.rs helper for cstlo: every .rs file in your levels/ folder becomes a level."

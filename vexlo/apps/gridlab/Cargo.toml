@@ -1,0 +1,17 @@
+[package]
+name = "gridlab-vexlo"
+version = "0.1.0"
+edition = "2024"
+description = "GridLab: a Vexlo test app for cell/pixel alignment (caret, overlay, hit regions vs the text grid)"
+
+[dependencies]
+vexlo = { path = "../.." }
+ratatui = "0.30.2"
+
+[lib]
+name = "gridlab_vexlo"
+path = "src/lib.rs"
+
+[[bin]]
+name = "gridlab-vexlo"
+path = "src/main.rs"
