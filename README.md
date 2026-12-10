@@ -1,11 +1,11 @@
 # lo-suite
 
-> **Status:** while not actively maintained, this remains one of my major projects. I built these tools for my own
-> use, then realised they're useful to other developers too, so I'm releasing them for anyone to use. They have test
+> **Status:** while not actively maintained, this remains one of my major projects. I built these libraries for my own
+> graphics and app projects, then realised they're useful to other developers too, so I'm releasing them for anyone to use. They have test
 > suites, but this isn't a supported product: I can't promise quick replies to issues or pull requests, and APIs,
 > file formats and layouts may still change without notice.
 
-A family of small, mostly dependency-light Rust projects for building terminal and GPU-drawn apps. They live
+A family of small, mostly dependency-light Rust libraries and Cargo projects for graphics and app making: terminal apps, GPU-drawn apps, and the pieces underneath them. They live
 together because they depend on each other by relative path.
 
 | Folder | What it is |
