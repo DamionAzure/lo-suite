@@ -10,6 +10,7 @@ Run the desktop demo: `cargo run --release` (press `q` to quit).
 - `src/overlay.rs` : overlay renderer + `Overlay` API (no windowing code)
 - `src/app.rs`     : the `App` trait (ui / event / key / tick / should_quit) + `Config`
 - `src/input.rs`   : windowing-agnostic pointer logic (hover/press/drag/click)
+- `src/settings.rs`, `src/bus.rs`, `src/autostart.rs`, `src/tray.rs`, `src/desktop.rs` : small std-only helpers for desktop apps (saved settings, a message board between programs, start at login, tray icon, pointer/idle watching)
 - `src/shell.rs`   : desktop shell (winit): `shell::run(config, app)`; feature `desktop` (default)
 - `src/demo.rs`    : the demo, written as an `App` (no windowing code)
 - `src/main.rs`    : `shell::run(config(), Demo::new())` (binary `vexlo-demo`)
@@ -156,3 +157,50 @@ Added for companions (all optional; an app opts in through `App` methods):
 
 **Untested caveat:** these were compiled and unit-tested on Linux only (no display). The Windows and macOS code
 (`tray-icon`, the FFI calls, skip-taskbar) has not been compiled here, and none of it has been run on a real desktop.
+
+### Companion: kinds, colours, memory, several pets, and the widgets
+
+`cstlo-companion-vexlo` (in `apps/cstlo`) grew up:
+
+- **Looks.** Five kinds (blob, cat, bunny, bear, robot), six colours and five accessories (none, bow, party hat, scarf,
+  glasses), chosen with `--look cat,mint,bow` or from the tray ("Next kind / colour / accessory"). `examples/companion_looks`
+  draws a line-up.
+- **Memory.** Each pet has a name (`--name`, default Mochi) and keeps `pet-<name>.cfg` in the config folder
+  (`~/.config/lo-suite` on Linux, `~/Library/Application Support/lo-suite` on macOS, `%APPDATA%\lo-suite` on Windows,
+  see `src/settings.rs`): its look, how many times it was poked, how many different days you have had it running,
+  and how many focus sessions it sat through. It greets you by how long it has been. Nothing about what you do on the
+  computer is stored. `--no-memory` turns the file off.
+- **Several pets.** `--pets 3` starts three, each its own window and process, with its own name (Mochi, Pip, Bean,
+  Nori, Tofu), look and memory. "Quit all pets and widgets" in any tray menu stops every one.
+- **Widgets.** The pets listen to the timer widget. While a focus session runs they stop wandering and stay quiet,
+  with a word of encouragement every ten minutes; they hop when a break starts or a timer rings (and keep hopping for
+  a few seconds, even from a nap, until poked), and say well done at the end of a session.
+
+### Widgets (`apps/widgets`, binary `vexlo-widgets`)
+
+Small see-through, always-on-top windows built like the companion: drag to move (they reopen where you left them), a
+faint x to close, a tray icon (hide/show, the widget's own choices, start at login, quit all), `--scale`, `--no-tray`
+and `--autostart on|off|status`.
+
+- `vexlo-widgets clock`: time, date and a month calendar (click it to open or close the calendar; `<` and `>` browse,
+  clicking the month name comes back to today). 12/24 hour, Monday/Sunday week start and seconds are tray choices.
+- `vexlo-widgets timer`: a pomodoro cycle (25 / 5, a 15 minute break after every fourth stretch; lengths can be
+  changed in `widget-timer.cfg`) and a plain countdown set by the minute. Focus starts and ends are posted on the
+  shared board for the pets.
+- `vexlo-widgets meters`: CPU (with a minute of history), memory, load and uptime, read from `/proc`. **Linux only
+  for now**; elsewhere the widget says so rather than showing made-up numbers.
+- `vexlo-widgets all` starts the three, each in its own process.
+
+How they are put together: `src/settings.rs` (a `key=value` file per program, written by renaming a temporary file),
+`src/bus.rs` (a text file every program appends a line to and reads from where it stopped; `vexlo::bus`), and in
+`apps/widgets` a `Body` trait (size, draw, click) that `WidgetApp` wraps into an `App`. The date maths, the timer and
+the `/proc` parsers are plain code with tests.
+
+**Things to know.** The overlay keeps every distinct text string it has ever drawn, so the widgets draw changing text
+(the time, counters) one character at a time instead of as whole strings; whole-string `label` calls with changing
+text would grow memory for as long as the program runs. The board is a plain file, so a message can be lost if two
+programs start a fresh file in the same instant; it is for pet chatter, not for anything important.
+
+**Untested caveat:** all of this has been compiled and unit-tested on Linux only, and drawn headlessly (a small CPU copy
+of the overlay shader, in `examples/widget_shots.rs`). Nobody has seen it on a real desktop, a real GPU window,
+Windows or macOS.

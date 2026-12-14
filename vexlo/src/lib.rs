@@ -1,10 +1,12 @@
 pub mod app;
 pub mod autostart;
+pub mod bus;
 pub mod desktop;
 pub mod demo;
 pub mod input;
 pub mod overlay;
 pub mod scene3d;
+pub mod settings;
 pub mod tray;
 #[cfg(feature = "desktop")]
 pub mod shell;

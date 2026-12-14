@@ -10,7 +10,7 @@ together because they depend on each other by relative path.
 
 | Folder | What it is |
 |---|---|
-| [`vexlo/`](vexlo) | [Ratatui](https://ratatui.rs) drawn on the GPU (`ratatui-wgpu` + wgpu), plus a pixel-space overlay for what a terminal grid can't do: mixed font sizes, alpha, half-cell offsets, smooth motion. Also home to the Vexlo apps (a web page viewer, text, sprite, grid and input labs, and the cstlo games in a window), and to see-through **desktop companion** windows: a pet that wanders over your desktop, with a tray icon, hide-from-taskbar, start-at-login and a pointer/idle watcher. |
+| [`vexlo/`](vexlo) | [Ratatui](https://ratatui.rs) drawn on the GPU (`ratatui-wgpu` + wgpu), plus a pixel-space overlay for what a terminal grid can't do: mixed font sizes, alpha, half-cell offsets, smooth motion. Also home to the Vexlo apps (a web page viewer, text, sprite, grid and input labs, and the cstlo games in a window), and to see-through **desktop companion** windows: a pet that wanders over your desktop, with a tray icon, hide-from-taskbar, start-at-login and a pointer/idle watcher, plus desktop widgets (clock and calendar, timer, system meters). |
 | [`texlo/`](texlo) | A terminal shell that hosts plugins and shares live state between every terminal you open it in. Includes a reference plugin (`networkspace`) and templates for new ones. |
 | [`weblo/`](weblo) | From-scratch HTML + CSS parsers (and a JS lexer) in pure Rust. No Node, no Chromium, no dependencies. |
 | [`weblo-js/`](weblo-js) | Weblo plus QuickJS: runs a page's scripts against Weblo's DOM, no browser. |
@@ -24,7 +24,8 @@ Each folder has its own README with details.
 ```sh
 cd cstlo && cargo run --release -p cstlo-prism --example tactics_demo   # hex tactics skirmish, written as pictures
 cd vexlo && cargo run --release -p cstlo-vexlo --bin cstlo-tactics-vexlo # the tactics game in a window
-cd vexlo && cargo run --release -p cstlo-vexlo --bin cstlo-companion-vexlo -- --help
+cd vexlo && cargo run --release -p cstlo-vexlo --bin cstlo-companion-vexlo -- --pets 2 --look cat,mint,bow
+cd vexlo && cargo run --release -p widgets-vexlo --bin vexlo-widgets -- all
 ```
 
 - **Tactics game** (`cstlo/cstlo-prism`, played from `vexlo/apps/cstlo`): flat-top hex columns with heights, one
@@ -32,7 +33,11 @@ cd vexlo && cargo run --release -p cstlo-vexlo --bin cstlo-companion-vexlo -- --
   Movement keys are Q W E / A S D; the mouse does the rest.
 - **Desktop companions** (`vexlo`): a borderless, transparent, always-on-top window you can drag. Options include
   a tray icon, hiding from the taskbar/dock, starting at login (`--autostart on`), and reacting to the pointer and
-  to being idle. It never sees which keys you press or which windows you use.
+  to being idle. It never sees which keys you press or which windows you use. Pets come in five kinds, six colours
+  and five accessories, remember their name and look between runs, and can be run several at a time (`--pets 3`).
+- **Widgets** (`vexlo/apps/widgets`): see-through desktop widgets: a clock with a month calendar, a pomodoro and
+  countdown timer (the pets cheer you on through focus sessions), and CPU/memory meters (Linux only for now).
+  `cargo run --release -p widgets-vexlo --bin vexlo-widgets -- all`.
 
 Honest limits: the window, tray and desktop-watching code has only been compiled and unit-tested on Linux in a
 sandbox with no display. The Windows and macOS paths have not been compiled, and none of it has been run on a real

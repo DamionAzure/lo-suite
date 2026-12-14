@@ -11,15 +11,18 @@
 //! Untested on a real desktop: see-through windows depend on the platform and GPU (the shell says on stderr if it
 //! cannot make one), and where a window cannot be moved by the program (Wayland) the pet stays where it is.
 use cstlo::render::Framebuffer;
-use cstlo_prism::{Light, Material, Mesh, Node, Renderer, Scene, Sky, Vec3, v3};
+use std::path::PathBuf;
+use crate::{pet_look::{Accessory, Colour, Look, Species}, pet_memory::Memory};
+use cstlo_prism::{Light, Material, Mesh, Node, Quat, Renderer, Scene, Sky, Vec3, v3};
 use ratatui::{Frame, crossterm::event::{KeyCode, KeyEvent}, style::Color};
 use vexlo::{
     app::{App, Config, TraySpec, WindowCommand, WindowInfo, WindowStyle},
-    autostart,
+    autostart, bus,
     desktop::Activity,
     demo::{BOLD, REGULAR},
     input::UiEvent,
     overlay::{Image, Overlay},
+    settings::Settings,
 };
 
 pub fn config() -> Config {
@@ -70,11 +73,27 @@ pub struct Pet {
     /// It fell asleep because the user went away (so it wakes when they come back).
     away_sleep: bool,
     pub sleepy_after: f32,
+    pub look: Look,
+    /// A focus session is running (told by the timer widget): it keeps still and quiet and cheers now and then.
+    pub focus: bool,
+    pub focus_for: f32,
+    cheer_at: f32,
+    /// Seconds left of hopping for attention after a timer rang.
+    pub alert: f32,
+    alert_tick: f32,
+}
+
+/// What a message from the board means for the app around the pet.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Heard {
+    Nothing,
+    Quit,
+    SessionDone,
 }
 
 impl Pet {
     pub fn new(seed: u32, win: (f32, f32)) -> Pet {
-        Pet { x: 200.0, y: 0.0, state: State::Idle, timer: 2.0, facing: 1.0, say: None, menu: 0.0, age: 0.0, rng: seed ^ 0x9E37_79B9, win, screen: (0.0, 0.0, 1920.0, 1080.0), gaze: (0.0, 0.0), typing_for: 0.0, praise_cooldown: 0.0, away_sleep: false, sleepy_after: 300.0 }
+        Pet { x: 200.0, y: 0.0, state: State::Idle, timer: 2.0, facing: 1.0, say: None, menu: 0.0, age: 0.0, rng: seed ^ 0x9E37_79B9, win, screen: (0.0, 0.0, 1920.0, 1080.0), gaze: (0.0, 0.0), typing_for: 0.0, praise_cooldown: 0.0, away_sleep: false, sleepy_after: 300.0, look: Look::default(), focus: false, focus_for: 0.0, cheer_at: 600.0, alert: 0.0, alert_tick: 0.0 }
     }
 
     fn roll(&mut self) -> f32 {
@@ -96,6 +115,7 @@ impl Pet {
     }
 
     pub fn poke(&mut self) {
+        self.alert = 0.0;
         let line = LINES[(self.roll() * LINES.len() as f32) as usize % LINES.len()];
         self.speak(line);
         self.state = State::Hop;
@@ -165,8 +185,73 @@ impl Pet {
         }
     }
 
+    fn hop(&mut self) {
+        if !matches!(self.state, State::Held | State::Fall(_)) {
+            self.state = State::Hop;
+            self.timer = 0.55;
+        }
+    }
+
+    /// React to a message the widgets posted on the board (see `vexlo::bus`).
+    pub fn hear(&mut self, kind: &str) -> Heard {
+        match kind {
+            "focus-start" => {
+                if !self.focus {
+                    self.focus_for = 0.0;
+                    self.cheer_at = 600.0;
+                    self.speak("Focus time. I'll keep quiet.");
+                }
+                self.focus = true;
+                if matches!(self.state, State::Walk(_)) {
+                    self.state = State::Idle;
+                    self.timer = 3.0;
+                }
+            }
+            "focus-pause" => self.focus = false,
+            "focus-done" => {
+                self.focus = false;
+                self.hop();
+                self.speak("Session done! Well done.");
+                return Heard::SessionDone;
+            }
+            "break-start" => {
+                self.focus = false;
+                self.hop();
+                self.speak("Break! Stretch your legs.");
+            }
+            "break-over" => self.speak("Ready when you are."),
+            "timer-done" => {
+                self.alert = 6.0;
+                self.alert_tick = 0.0;
+                self.speak("Time's up!");
+            }
+            "quit-all" => return Heard::Quit,
+            _ => {}
+        }
+        Heard::Nothing
+    }
+
     pub fn step(&mut self, dt: f32, wander: bool) {
         self.age += dt;
+        if self.focus {
+            self.focus_for += dt;
+            if self.focus_for >= self.cheer_at {
+                self.cheer_at += 600.0;
+                let m = (self.focus_for / 60.0).round() as u32;
+                self.speak(&format!("{m} minutes in. Keep going!"));
+            }
+        }
+        if self.alert > 0.0 {
+            self.alert -= dt;
+            self.alert_tick -= dt;
+            if self.alert_tick <= 0.0 {
+                self.alert_tick = 1.3;
+                if self.asleep() {
+                    self.state = State::Idle;
+                }
+                self.hop();
+            }
+        }
         if let Some((_, t)) = &mut self.say {
             *t -= dt;
         }
@@ -260,19 +345,26 @@ impl Pet {
     }
 }
 
-/// The pet's picture: a rounded blob with ears, feet and eyes. Returns the scene for a given background key.
+/// The pet's picture for its `look`: a rounded body with ears (or antenna), feet, eyes, and whatever it wears.
+/// Returns the scene for a given background key (see the module notes).
 fn pet_scene(pet: &Pet, key: f32) -> Scene {
+    let look = pet.look;
     let mut s = Scene::default();
     s.sky = Sky { zenith: [key; 3], horizon: [key; 3], ground: [key; 3], sun: v3(0.0, -1.0, 0.0) };
     s.ambient = [0.55, 0.55, 0.6];
     s.lights.push(Light::Directional { dir: v3(0.4, -0.6, -0.7), color: [1.0, 0.95, 0.88] });
-    let body_mesh = s.add_mesh(Mesh::sphere(0.7, 24, 16));
+    let robot = look.species == Species::Robot;
+    let body_mesh = s.add_mesh(if robot { Mesh::cuboid(1.16, 1.06, 1.0) } else { Mesh::sphere(0.7, 24, 16) });
     let small = s.add_mesh(Mesh::sphere(1.0, 12, 8));
-    let ear = s.add_mesh(Mesh::cone(0.2, 0.42, 10));
-    let fur = s.add_material(Material::color(0.96, 0.66, 0.5));
-    let belly = s.add_material(Material::color(1.0, 0.88, 0.78));
+    let block = s.add_mesh(Mesh::cuboid(1.0, 1.0, 1.0));
+    let rod = s.add_mesh(Mesh::cylinder(1.0, 1.0, 14));
+    let cone = s.add_mesh(Mesh::cone(1.0, 1.0, 12));
+    let (fur_c, belly_c) = look.colour.fur();
+    let fur = s.add_material(Material::color(fur_c[0], fur_c[1], fur_c[2]));
+    let belly = s.add_material(Material::color(belly_c[0], belly_c[1], belly_c[2]));
     let dark = s.add_material(Material::color(0.08, 0.07, 0.1));
     let pink = s.add_material(Material::color(1.0, 0.55, 0.6));
+    let led = s.add_material(Material::glow(0.35, 0.95, 0.95));
     let t = pet.age;
     let breathe = (t * 2.2).sin() * 0.025;
     let hop = pet.hop_height();
@@ -288,21 +380,105 @@ fn pet_scene(pet: &Pet, key: f32) -> Scene {
     let gaze = if pet.asleep() { (0.0, 0.0) } else { pet.gaze };
     let (sx, sy) = (1.0 - sq * 0.8, 1.0 + sq);
     let y0 = 0.72 * sy + lift;
-    s.add_node(Node::new("body", body_mesh, fur).at(v3(0.0, y0, 0.0)).scaled(v3(sx, sy, sx)).rotated(cstlo_prism::Quat::axis_angle(Vec3::Y, gaze.0 * 0.3)));
-    s.add_node(Node::new("belly", small, belly).at(v3(sway * 0.1, y0 - 0.12 * sy, 0.5 * sx)).scaled(v3(0.42 * sx, 0.38 * sy, 0.25)));
+    let rz = |a: f32| Quat::axis_angle(Vec3::Z, a);
+    let face = if robot { 0.52 } else { 0.66 } * sx; // how far forward the eyes sit
+    let top = y0 + if robot { 0.53 } else { 0.66 } * sy; // the top of the head
+    let glasses = look.accessory == Accessory::Glasses;
+
+    s.add_node(Node::new("body", body_mesh, fur).at(v3(0.0, y0, 0.0)).scaled(v3(sx, sy, sx)).rotated(Quat::axis_angle(Vec3::Y, gaze.0 * 0.3)));
+    if robot {
+        s.add_node(Node::new("panel", block, belly).at(v3(sway * 0.1, y0 - 0.2 * sy, 0.51 * sx)).scaled(v3(0.62 * sx, 0.34 * sy, 0.05)));
+        s.add_node(Node::new("antenna", rod, dark).at(v3(0.0, top + 0.12, 0.0)).scaled(v3(0.03, 0.24, 0.03)));
+        let pulse = if pet.focus { 0.5 + 0.5 * (t * 3.0).sin() } else { 1.0 };
+        s.add_node(Node::new("bulb", small, led).at(v3(0.0, top + 0.27, 0.0)).scaled(v3(0.07 * pulse.max(0.6), 0.07 * pulse.max(0.6), 0.07 * pulse.max(0.6))));
+        for side in [-1.0f32, 1.0] {
+            s.add_node(Node::new("bolt", rod, dark).at(v3(side * 0.6 * sx, y0 + 0.1 * sy, 0.0)).scaled(v3(0.07, 0.1, 0.07)).rotated(rz(std::f32::consts::FRAC_PI_2)));
+        }
+    } else {
+        s.add_node(Node::new("belly", small, belly).at(v3(sway * 0.1, y0 - 0.12 * sy, 0.5 * sx)).scaled(v3(0.42 * sx, 0.38 * sy, 0.25)));
+    }
+    match look.species {
+        Species::Blob | Species::Cat => {
+            let (r, h, tilt, gap) = if look.species == Species::Cat { (0.17, 0.38, 0.22, 0.4) } else { (0.2, 0.42, 0.3, 0.42) };
+            for side in [-1.0f32, 1.0] {
+                s.add_node(Node::new("ear", cone, fur).at(v3(side * gap * sx, y0 + 0.62 * sy, 0.0)).scaled(v3(r, h, r)).rotated(rz(-side * tilt)));
+            }
+        }
+        Species::Bunny => {
+            for side in [-1.0f32, 1.0] {
+                let sway = (t * 1.3 + side).sin() * 0.03;
+                s.add_node(Node::new("ear", small, fur).at(v3(side * 0.24 * sx, top + 0.36, 0.0)).scaled(v3(0.13, 0.5, 0.09)).rotated(rz(-side * (0.14 + sway))));
+                s.add_node(Node::new("inner", small, pink).at(v3(side * 0.24 * sx - side * 0.02, top + 0.34, 0.07)).scaled(v3(0.07, 0.38, 0.03)).rotated(rz(-side * (0.14 + sway))));
+            }
+        }
+        Species::Bear => {
+            for side in [-1.0f32, 1.0] {
+                s.add_node(Node::new("ear", small, fur).at(v3(side * 0.5 * sx, y0 + 0.52 * sy, 0.0)).scaled(v3(0.2, 0.2, 0.14)));
+                s.add_node(Node::new("inner", small, belly).at(v3(side * 0.5 * sx, y0 + 0.52 * sy, 0.1)).scaled(v3(0.11, 0.11, 0.06)));
+            }
+            s.add_node(Node::new("muzzle", small, belly).at(v3(0.0, y0 - 0.07 * sy, 0.6 * sx)).scaled(v3(0.26, 0.19, 0.2)));
+        }
+        Species::Robot => {}
+    }
+    if look.species == Species::Cat {
+        // a tail that curls up at the side and sways
+        let wag = (t * 3.0).sin() * 0.05;
+        for (i, (dx, dy)) in [(0.62, 0.2), (0.76, 0.32), (0.82, 0.5), (0.78, 0.68)].into_iter().enumerate() {
+            let k = i as f32 / 3.0;
+            s.add_node(Node::new("tail", small, fur).at(v3((dx + wag * k) * sx, 0.12 + dy * sy + lift * 0.5, 0.0)).scaled(v3(0.08, 0.1, 0.08)));
+        }
+    }
     for side in [-1.0f32, 1.0] {
-        let top = y0 + 0.62 * sy;
-        s.add_node(Node::new("ear", ear, fur).at(v3(side * 0.42 * sx, top, 0.0)).rotated(cstlo_prism::Quat::axis_angle(Vec3::Z, -side * 0.3)));
         s.add_node(Node::new("foot", small, fur).at(v3(side * 0.32 * sx, 0.14 + lift * 0.4, 0.25)).scaled(v3(0.2, 0.14, 0.26)));
         // eyes: closed (a flat line) when asleep or in the middle of a blink
-        let blink = (t * 0.7 + side * 0.0).fract() > 0.96;
+        let blink = (t * 0.7).fract() > 0.96;
         let shut = pet.asleep() || blink;
-        let look = if matches!(pet.state, State::Walk(_)) { sway * 0.4 } else { gaze.0 * 0.9 };
+        let look_x = if matches!(pet.state, State::Walk(_)) { sway * 0.4 } else { gaze.0 * 0.9 };
         let (ey, eh) = if shut { (y0 + 0.1 * sy, 0.02) } else { (y0 + 0.14 * sy - gaze.1 * 0.05, 0.11) };
-        s.add_node(Node::new("eye", small, dark).at(v3(side * 0.25 * sx + look * 0.15, ey, 0.66 * sx)).scaled(v3(0.09, eh, 0.06)));
-        s.add_node(Node::new("cheek", small, pink).at(v3(side * 0.43 * sx, y0 - 0.02 * sy, 0.5 * sx)).scaled(v3(0.1, 0.06, 0.05)));
+        let ez = if glasses { face + 0.09 } else { face };
+        if robot {
+            let ew = if shut { 0.02 } else { 0.1 };
+            s.add_node(Node::new("eye", block, led).at(v3(side * 0.27 * sx + look_x * 0.12, y0 + 0.14 * sy, ez)).scaled(v3(0.13, if shut { 0.02 } else { ew }, 0.04)));
+        } else {
+            s.add_node(Node::new("eye", small, dark).at(v3(side * 0.25 * sx + look_x * 0.15, ey, ez)).scaled(v3(0.09, eh, 0.06)));
+            s.add_node(Node::new("cheek", small, pink).at(v3(side * 0.43 * sx, y0 - 0.02 * sy, 0.5 * sx)).scaled(v3(0.1, 0.06, 0.05)));
+        }
+        if glasses {
+            let x = side * 0.25 * sx + look_x * 0.1;
+            let turn = Quat::axis_angle(Vec3::X, std::f32::consts::FRAC_PI_2);
+            s.add_node(Node::new("rim", rod, dark).at(v3(x, y0 + 0.12 * sy, face + 0.02)).scaled(v3(0.17, 0.03, 0.17)).rotated(turn));
+            s.add_node(Node::new("lens", rod, belly).at(v3(x, y0 + 0.12 * sy, face + 0.045)).scaled(v3(0.125, 0.03, 0.125)).rotated(turn));
+        }
     }
-    s.add_node(Node::new("nose", small, dark).at(v3(0.0, y0 + 0.04 * sy, 0.8 * sx)).scaled(v3(0.05, 0.035, 0.04)));
+    if glasses {
+        s.add_node(Node::new("bridge", block, dark).at(v3(0.0, y0 + 0.14 * sy, face + 0.03)).scaled(v3(0.2, 0.03, 0.03)));
+    }
+    if !robot {
+        let nose = if look.species == Species::Bear { 0.84 } else { 0.8 };
+        s.add_node(Node::new("nose", small, dark).at(v3(0.0, y0 + 0.04 * sy, nose * sx)).scaled(if look.species == Species::Bear { v3(0.08, 0.055, 0.05) } else { v3(0.05, 0.035, 0.04) }));
+    }
+    match look.accessory {
+        Accessory::Nothing | Accessory::Glasses => {}
+        Accessory::Bow => {
+            let red = s.add_material(Material::color(0.95, 0.28, 0.45));
+            let c = v3(0.3 * sx, top - 0.04 * sy, 0.28 * sx);
+            for side in [-1.0f32, 1.0] {
+                s.add_node(Node::new("bow", small, red).at(v3(c.x + side * 0.1, c.y, c.z)).scaled(v3(0.12, 0.08, 0.06)).rotated(rz(side * 0.25)));
+            }
+            s.add_node(Node::new("knot", small, red).at(c).scaled(v3(0.05, 0.05, 0.05)));
+        }
+        Accessory::Hat => {
+            let gold = s.add_material(Material::color(1.0, 0.78, 0.2));
+            let violet = s.add_material(Material::color(0.55, 0.3, 0.9));
+            s.add_node(Node::new("hat", cone, violet).at(v3(0.0, top - 0.03, 0.0)).scaled(v3(0.26, 0.55, 0.26)).rotated(rz(0.2)));
+            s.add_node(Node::new("pom", small, gold).at(v3(-0.109, top - 0.03 + 0.54, 0.0)).scaled(v3(0.07, 0.07, 0.07)));
+        }
+        Accessory::Scarf => {
+            let red = s.add_material(Material::color(0.85, 0.2, 0.28));
+            s.add_node(Node::new("scarf", small, red).at(v3(0.0, y0 - 0.4 * sy, 0.04)).scaled(v3(0.63 * sx, 0.1, 0.55 * sx)));
+            s.add_node(Node::new("scarf-end", block, red).at(v3(0.25 * sx, y0 - 0.56 * sy, 0.46 * sx)).scaled(v3(0.13, 0.3, 0.05)).rotated(rz(0.12)));
+        }
+    }
     s.camera.pos = v3(0.0, 0.95, 4.0);
     s.camera.yaw = 0.0;
     s.camera.pitch = -0.04;
@@ -347,6 +523,13 @@ pub struct CompanionApp {
     hidden: bool,
     /// What to run at login (the arguments after the program name); `None` hides the menu item.
     pub login_args: Option<Vec<String>>,
+    /// Name, look, counts: kept between runs.
+    pub memory: Memory,
+    listener: Option<bus::Listener>,
+    bus_dir: Option<PathBuf>,
+    save_in: f32,
+    /// Which of several pets this is (0 for the first): decides where its window opens.
+    index: usize,
 }
 
 impl CompanionApp {
@@ -371,6 +554,53 @@ impl CompanionApp {
             tray: true,
             hidden: false,
             login_args: None,
+            memory: Memory::load(Settings::in_memory(), "Mochi", Look::variety(0), 0),
+            listener: None,
+            bus_dir: None,
+            save_in: 5.0,
+            index: 0,
+        }
+    }
+
+    /// Give it a name and a memory: reads `pet-<name>.cfg` from `settings` (first time it uses `Look::variety(index)`),
+    /// greets according to how long it has been, and listens to the board in `bus_dir` for the widgets.
+    #[must_use]
+    pub fn with_identity(mut self, name: &str, index: usize, settings: Settings, bus_dir: Option<PathBuf>, now_unix: i64) -> Self {
+        self.memory = Memory::load(settings, name, Look::variety(index), now_unix);
+        self.pet.look = self.memory.look;
+        self.index = index;
+        let hello = self.memory.visit(now_unix);
+        self.pet.speak(&hello);
+        self.listener = bus_dir.as_deref().map(|d| {
+            let mut l = bus::Listener::open(d);
+            l.ignore_own = false;
+            l
+        });
+        self.bus_dir = bus_dir;
+        self.memory.save();
+        self
+    }
+
+    /// Change the look without the pet remarking on it (used for the command line).
+    pub fn set_look_quietly(&mut self, look: Look) {
+        self.pet.look = look;
+        self.memory.set_look(look);
+        self.memory.save();
+    }
+
+    fn set_look(&mut self, look: Look) {
+        self.pet.look = look;
+        self.memory.set_look(look);
+        self.memory.save();
+        let say = format!("Now I'm a {}.", look.describe());
+        self.pet.speak(&say);
+    }
+
+    fn poked(&mut self) {
+        self.memory.poked();
+        if self.memory.pokes % 25 == 0 {
+            let say = format!("That's poke number {}.", self.memory.pokes);
+            self.pet.speak(&say);
         }
     }
 
@@ -452,6 +682,7 @@ impl App for CompanionApp {
                     self.pet.speak("Mm? I'm up.");
                 } else {
                     self.pet.poke();
+                    self.poked();
                 }
             }
             UiEvent::Click(20) => self.pet.sleep(),
@@ -490,8 +721,22 @@ impl App for CompanionApp {
 
     fn tick(&mut self, dt: f32) {
         let dt = dt.min(0.1);
+        if let Some(l) = &mut self.listener {
+            for m in l.poll() {
+                match self.pet.hear(&m.kind) {
+                    Heard::Quit => self.quit = true,
+                    Heard::SessionDone => self.memory.focus_done(),
+                    Heard::Nothing => {}
+                }
+            }
+        }
+        self.save_in -= dt;
+        if self.save_in <= 0.0 || self.quit {
+            self.save_in = 5.0;
+            self.memory.save();
+        }
         self.pet.react(dt, &self.activity);
-        self.pet.step(dt, self.wander && self.can_move);
+        self.pet.step(dt, self.wander && self.can_move && !self.pet.focus);
         if self.can_move && !matches!(self.pet.state, State::Held) {
             let want = (self.pet.x.round() as i32, self.pet.y.round() as i32);
             if self.commanded != Some(want) {
@@ -520,13 +765,20 @@ impl App for CompanionApp {
         if self.login_args.is_some() {
             items.push((5, "Start at login on / off".to_string()));
         }
+        items.push((7, "Next kind".to_string()));
+        items.push((8, "Next colour".to_string()));
+        items.push((9, "Next accessory".to_string()));
         items.push((6, "Quit".to_string()));
-        Some(TraySpec { tooltip: "Companion".into(), icon: None, items })
+        items.push((10, "Quit all pets and widgets".to_string()));
+        Some(TraySpec { tooltip: self.memory.name.clone(), icon: None, items })
     }
 
     fn tray_selected(&mut self, id: u32) {
         match id {
-            1 => self.pet.poke(),
+            1 => {
+                self.pet.poke();
+                self.poked();
+            }
             2 => {
                 if self.pet.asleep() {
                     self.pet.state = State::Hop;
@@ -559,9 +811,31 @@ impl App for CompanionApp {
                 self.pet.speak("Bye!");
                 self.quit = true;
             }
+            7 => {
+                let mut l = self.pet.look;
+                l.species = l.species.next();
+                self.set_look(l);
+            }
+            8 => {
+                let mut l = self.pet.look;
+                l.colour = l.colour.next();
+                self.set_look(l);
+            }
+            9 => {
+                let mut l = self.pet.look;
+                l.accessory = l.accessory.next();
+                self.set_look(l);
+            }
+            10 => {
+                if let Some(dir) = &self.bus_dir {
+                    let _ = bus::send(dir, "quit-all", "");
+                }
+                self.pet.speak("Bye!");
+                self.quit = true;
+            }
             _ => {}
         }
-        if id != 4 && self.hidden {
+        if id != 4 && id != 6 && id != 10 && self.hidden {
             self.hidden = false;
             self.cmds.push(WindowCommand::Visible(true));
         }
@@ -572,7 +846,12 @@ impl App for CompanionApp {
     }
 
     fn window_style(&self) -> WindowStyle {
-        WindowStyle::companion(((WIN.0 * self.scale) as u32, (WIN.1 * self.scale) as u32))
+        let mut style = WindowStyle::companion(((WIN.0 * self.scale) as u32, (WIN.1 * self.scale) as u32));
+        // several pets open side by side instead of on top of each other
+        if self.index > 0 {
+            style.position = Some((120 + (self.index as i32) * (WIN.0 * self.scale * 0.9) as i32, 300));
+        }
+        style
     }
 
     fn should_quit(&self) -> bool {
@@ -580,7 +859,7 @@ impl App for CompanionApp {
     }
 
     fn title(&self) -> Option<String> {
-        Some("Companion".into())
+        Some(self.memory.name.clone())
     }
 }
 
@@ -765,5 +1044,154 @@ mod tests {
         assert_eq!(a.window_commands(), vec![WindowCommand::Visible(true)]);
         a.tray_selected(6);
         assert!(a.quit);
+    }
+
+    #[test]
+    fn the_timer_widgets_messages_make_it_quiet_cheerful_and_attentive() {
+        let mut p = pet();
+        p.state = State::Walk(1.0);
+        assert_eq!(p.hear("focus-start"), Heard::Nothing);
+        assert!(p.focus && p.state == State::Idle, "it stops walking and keeps quiet");
+        assert_eq!(p.say.as_ref().map(|s| s.0.as_str()), Some("Focus time. I'll keep quiet."));
+        // it cheers every ten minutes of focus, and a second start message does not restart the count
+        p.say = None;
+        for _ in 0..5900 {
+            p.step(0.1, true);
+        }
+        assert!(p.say.is_none(), "nothing before ten minutes ({:.0}s)", p.focus_for);
+        p.hear("focus-start");
+        let mut said = None;
+        for _ in 0..200 {
+            p.step(0.1, true);
+            said = said.or_else(|| p.say.as_ref().map(|s| s.0.clone()));
+        }
+        assert_eq!(said.as_deref(), Some("10 minutes in. Keep going!"));
+        assert_eq!(p.hear("focus-pause"), Heard::Nothing);
+        assert!(!p.focus);
+        assert_eq!(p.hear("focus-done"), Heard::SessionDone);
+        assert_eq!(p.state, State::Hop);
+        assert_eq!(p.say.as_ref().map(|s| s.0.as_str()), Some("Session done! Well done."));
+        p.hear("break-start");
+        assert_eq!(p.say.as_ref().map(|s| s.0.as_str()), Some("Break! Stretch your legs."));
+        p.hear("break-over");
+        assert_eq!(p.say.as_ref().map(|s| s.0.as_str()), Some("Ready when you are."));
+        assert_eq!(p.hear("quit-all"), Heard::Quit);
+        assert_eq!(p.hear("something-else"), Heard::Nothing);
+    }
+
+    #[test]
+    fn a_ringing_timer_makes_it_hop_for_attention_until_poked_even_from_a_nap() {
+        let mut p = pet();
+        p.sleep();
+        p.hear("timer-done");
+        let mut hops = 0;
+        let mut was_hop = false;
+        for _ in 0..70 {
+            p.step(0.1, false);
+            let h = p.state == State::Hop;
+            if h && !was_hop {
+                hops += 1;
+            }
+            was_hop = h;
+        }
+        assert!(!p.asleep(), "it woke to tell you");
+        assert!((4..=6).contains(&hops), "about one hop every 1.3 s for 6 s: {hops}");
+        p.hear("timer-done");
+        p.poke();
+        assert_eq!(p.alert, 0.0, "a poke says you heard it");
+    }
+
+    fn dir(tag: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("cstlo-comp-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        d
+    }
+
+    #[test]
+    fn it_has_a_name_a_look_and_a_memory_that_survive_a_restart() {
+        let d = dir("memory");
+        let day = 86_400i64;
+        let make = |now: i64| CompanionApp::new(1, 1.0, true).with_identity("Pip", 1, Settings::open_in(&d, "pet-pip"), Some(d.clone()), now);
+        let mut a = make(500 * day);
+        assert_eq!(a.pet.look, Look::variety(1), "the second pet starts with the second look");
+        assert_eq!(a.pet.say.as_ref().map(|s| s.0.as_str()), Some("Hi! I'm Pip."));
+        assert_eq!(a.tray().unwrap().tooltip, "Pip");
+        // pokes are counted, the 25th is remarked on; the tray changes the look
+        for _ in 0..25 {
+            a.event(UiEvent::Click(1));
+        }
+        assert_eq!(a.memory.pokes, 25);
+        assert_eq!(a.pet.say.as_ref().map(|s| s.0.as_str()), Some("That's poke number 25."));
+        a.tray_selected(7);
+        a.tray_selected(8);
+        a.tray_selected(9);
+        let look = a.pet.look;
+        assert_ne!(look, Look::variety(1));
+        assert!(a.pet.say.as_ref().unwrap().0.starts_with("Now I'm a "));
+        // a session finished is remembered too
+        let mut l = bus::Listener::open(&d);
+        l.ignore_own = false;
+        bus::send(&d, "focus-done", "session 1 done").unwrap();
+        a.tick(0.05);
+        assert_eq!(a.memory.focus_sessions, 1);
+        a.quit = true;
+        a.tick(0.05); // quitting saves
+        let b = make(501 * day);
+        assert_eq!((b.pet.look, b.memory.pokes, b.memory.focus_sessions), (look, 25, 1));
+        assert_eq!(b.pet.say.as_ref().map(|s| s.0.as_str()), Some("Hi again. Day 2 together."));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn quit_all_from_the_tray_stops_the_other_pets_and_the_focus_state_keeps_it_from_wandering() {
+        let d = dir("quitall");
+        let mk = |n: &str, i: usize| CompanionApp::new(i as u32, 1.0, true).with_identity(n, i, Settings::in_memory(), Some(d.clone()), 100);
+        let (mut a, mut b) = (mk("A", 0), mk("B", 1));
+        a.tray_selected(10);
+        assert!(a.quit);
+        b.tick(0.05);
+        assert!(b.quit, "the other pet heard it on the board");
+        assert!(a.window_style().position.is_none() && b.window_style().position.unwrap().0 > 120, "the second pet opens beside the first");
+        // while focus is on, wandering is off even if it is allowed
+        let mut c = mk("C", 0);
+        c.can_move = true;
+        c.pet.hear("focus-start");
+        let x = c.pet.x;
+        for _ in 0..600 {
+            c.pet.timer = 0.0;
+            c.tick(0.1);
+            assert!(matches!(c.pet.state, State::Idle | State::Sleep | State::Hop), "{:?}", c.pet.state);
+        }
+        assert_eq!(c.pet.x, x);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn every_look_draws_a_see_through_picture_and_the_kinds_and_accessories_really_differ() {
+        let mut r = Renderer { supersample: 1, ..Default::default() };
+        let (mut b, mut w) = (Framebuffer::new(66, 78), Framebuffer::new(66, 78));
+        let mut shot = |look: Look| {
+            let mut p = Pet::new(1, (220.0, 270.0));
+            p.look = look;
+            let rgba = render_rgba(&p, &mut r, &mut b, &mut w);
+            let opaque = rgba.chunks(4).filter(|px| px[3] > 200).count();
+            (rgba, opaque)
+        };
+        let base = Look::variety(0);
+        let mut pictures = vec![];
+        for s in Species::ALL {
+            let (img, opaque) = shot(Look { species: *s, ..base });
+            assert!(opaque > 300, "{s}: {opaque}");
+            assert_eq!(&img[..4], &[0, 0, 0, 0], "{s}: the corner is see-through");
+            assert!(!pictures.contains(&img), "{s} differs from the others");
+            pictures.push(img);
+        }
+        let (plain, _) = shot(base);
+        for a in Accessory::ALL.iter().filter(|a| **a != Accessory::Nothing) {
+            let (img, _) = shot(Look { accessory: *a, ..base });
+            assert_ne!(img, plain, "{a} changes the picture");
+        }
+        let (mint, _) = shot(Look { colour: Colour::Mint, ..base });
+        assert_ne!(mint, plain);
     }
 }

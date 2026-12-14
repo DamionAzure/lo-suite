@@ -1,0 +1,101 @@
+const HELP: &str = "WIDGETS - small see-through desktop widgets that float above your other windows
+
+  cargo run -p widgets-vexlo --bin vexlo-widgets --release -- clock
+  vexlo-widgets clock | timer | meters | all   [options]
+
+  clock    the time, the date, and a month calendar (click it)
+  timer    a pomodoro cycle and a countdown; tells the companion pets when a session starts and ends
+  meters   CPU, memory, load and uptime (Linux only for now)
+  all      all three, each in its own window (starts them and returns)
+
+Drag a widget to move it (it opens where you left it); the small x closes it. There is a tray icon with hide/show,
+the widget's own choices, start-at-login and 'quit all'.
+
+Options:
+  --scale S   size, 0.5 to 3 (default 1)
+  --no-tray   no tray icon
+  --autostart on|off|status   start it when you log in (writes/removes one small startup entry), then exit
+  -h, --help  this text
+
+Needs a platform and GPU that can make see-through windows (the program says on stderr if not, and then you get an
+opaque box). Where a program cannot move its own window (Wayland), widgets cannot be dragged. Not tested on a real
+desktop.";
+
+fn die(msg: &str) -> ! {
+    eprintln!("{msg}\n\n{HELP}");
+    std::process::exit(2)
+}
+
+fn main() {
+    let mut args = std::env::args().skip(1);
+    let (mut which, mut scale, mut tray) = (None::<String>, 1.0f32, true);
+    let mut autostart_cmd = None;
+    let mut kept: Vec<String> = vec![];
+    while let Some(a) = args.next() {
+        match a.as_str() {
+            "-h" | "--help" => {
+                println!("{HELP}");
+                return;
+            }
+            "--scale" => {
+                scale = args.next().and_then(|v| v.parse().ok()).unwrap_or_else(|| die("--scale expects a number"));
+                kept.extend(["--scale".into(), scale.to_string()]);
+            }
+            "--no-tray" => {
+                tray = false;
+                kept.push(a);
+            }
+            "--autostart" => autostart_cmd = Some(args.next().unwrap_or_else(|| die("--autostart expects on, off or status"))),
+            "clock" | "timer" | "meters" | "all" if which.is_none() => which = Some(a),
+            other => die(&format!("unknown option '{other}'")),
+        }
+    }
+    let Some(which) = which else { die("say which widget: clock, timer, meters or all") };
+
+    if let Some(cmd) = autostart_cmd {
+        use vexlo::autostart::*;
+        let mut run_args = vec![which.clone()];
+        run_args.extend(kept.iter().cloned());
+        let refs: Vec<&str> = run_args.iter().map(String::as_str).collect();
+        let entry = Entry::current_exe(&format!("lo-widgets-{which}"), &refs).expect("find this program");
+        let result = match cmd.as_str() {
+            "on" => enable(&entry).map(|w| format!("will start at login ({w})")),
+            "off" => disable(&entry.name).map(|_| "will not start at login".to_string()),
+            "status" => Ok(if is_enabled(&entry.name) { "starts at login".into() } else { "does not start at login".into() }),
+            _ => die("--autostart expects on, off or status"),
+        };
+        match result {
+            Ok(m) => println!("{m}"),
+            Err(e) => {
+                eprintln!("autostart failed: {e}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
+
+    if which == "all" {
+        let exe = std::env::current_exe().expect("find this program");
+        for w in ["clock", "timer", "meters"] {
+            match std::process::Command::new(&exe).arg(w).args(&kept).spawn() {
+                Ok(_) => {}
+                Err(e) => eprintln!("could not start {w}: {e}"),
+            }
+        }
+        return;
+    }
+
+    use widgets_vexlo::{WidgetApp, clock::ClockBody, meters::MetersBody, timer::TimerBody};
+    let body: Box<dyn widgets_vexlo::Body> = match which.as_str() {
+        "clock" => Box::new(ClockBody::default()),
+        "timer" => Box::new(TimerBody::default()),
+        _ => Box::new(MetersBody::system()),
+    };
+    let mut app = WidgetApp::standard(body, scale).with_tray(tray);
+    app.login_args = Some({
+        let mut v = vec![which];
+        v.extend(kept);
+        v
+    });
+    vexlo::shell::run(widgets_vexlo::config(), app);
+}

@@ -33,6 +33,8 @@ pub mod audio;
 pub mod gpu;
 pub mod prism;
 pub mod companion;
+pub mod pet_look;
+pub mod pet_memory;
 pub mod rpg;
 pub mod tactics;
 pub use args::launch;

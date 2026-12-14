@@ -1,0 +1,19 @@
+[package]
+name = "widgets-vexlo"
+version = "0.1.0"
+edition = "2024"
+description = "Desktop widgets (clock and calendar, timer and pomodoro, system meters) as see-through Vexlo windows"
+
+[dependencies]
+vexlo = { path = "../..", features = ["tray"] }
+ratatui = "0.30.2"
+# only for the local time zone (`Local::now`); everything else about dates is plain code in src/clock.rs
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[lib]
+name = "widgets_vexlo"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vexlo-widgets"
+path = "src/main.rs"
