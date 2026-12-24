@@ -4,11 +4,15 @@ const HELP: &str = "COMPANION - a small 3D pet that lives in a see-through windo
   cstlo-companion-vexlo --pets 3 --look cat,mint,bow
 
 It wanders along the bottom of your screen, blinks, naps, and falls back down if you pick it up and drop it.
-Click it for a word and a small menu (sleep / bye); drag it to carry it. Esc quits. The tray icon has the same
+Click it for a word and a small menu (feed / play / sleep / bye) with its food, rest and joy; drag it to carry it. Esc quits. The tray icon has the same
 things plus hide/show, a new kind / colour / accessory, start-at-login and 'quit all'.
 
 It remembers its name, its look, how often you poked it and how many days you have spent together (in
 pet-<name>.cfg in your config folder: ~/.config/lo-suite on Linux), and greets you accordingly.
+
+Looking after it is gentle: it gets hungry, sleepy or lonely, but nothing bad happens if you leave it. Games:
+catch (click the ball to toss it), chase the pointer, and hide and seek (it peeks up from the bottom edge).
+Several pets notice each other: they say hello, visit, play tag and nap side by side.
 
 It listens to the widgets (see vexlo-widgets): while a focus session runs it keeps still and quiet and cheers every
 ten minutes, it hops when a break starts or a timer rings, and says well done when a session is finished.
@@ -29,6 +33,7 @@ Options:
   --no-watch  do not look at the mouse pointer or input idleness at all
   --no-tray   no tray icon
   --no-memory do not read or write the memory file
+  --cpu       draw without the graphics card (also: VEXLO_RENDER=cpu)
   --mute      no sound (a small pop when poked; also silent if there is no sound card)
   --autostart on|off|status   start it when you log in (writes/removes one small startup entry), then exit
   -h, --help  this text
@@ -67,6 +72,7 @@ fn main() {
     let (mut name, mut pets, mut index, mut look_text, mut memory) = (None::<String>, 1usize, 0usize, None::<String>, true);
     let mut autostart_cmd: Option<String> = None;
     let mut mute = false;
+    let mut cpu = false;
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut num = |what: &str| -> f64 { args.next().and_then(|v| v.parse().ok()).unwrap_or_else(|| die(&format!("{what} expects a number"))) };
@@ -79,6 +85,7 @@ fn main() {
             "--no-tray" => tray = false,
             "--no-memory" => memory = false,
             "--mute" => mute = true,
+            "--cpu" => cpu = true,
             "--pets" => pets = (num("--pets") as usize).clamp(1, 5),
             "--pet-index" => index = (num("--pet-index") as usize).min(4),
             "--name" => name = Some(args.next().unwrap_or_else(|| die("--name expects a name"))),
@@ -163,7 +170,8 @@ fn main() {
     let mut app = CompanionApp::new(seed.wrapping_add(index as u32 * 7919), scale, wander)
         .sleepy_after_minutes(sleepy)
         .with_desktop(watch, tray)
-        .with_identity(&name, index, settings, if memory { vexlo::bus::default_dir() } else { None }, now);
+        .with_identity(&name, index, settings, if memory { vexlo::bus::default_dir() } else { None }, now)
+        .with_system_watch();
     if let Some(text) = look_text {
         // only the first pet takes --look; the others keep their own varied looks
         if index == 0 {
@@ -177,5 +185,6 @@ fn main() {
     let (_keep, music) = cstlo_vexlo::music::open_sfx(mute);
     app.music = music;
     app.login_args = Some(kept);
-    vexlo::shell::run(cstlo_vexlo::companion::config(), app);
+    let render = if cpu { vexlo::shell::Render::Cpu } else { vexlo::shell::Render::from_env() };
+    vexlo::shell::run_with(cstlo_vexlo::companion::config(), app, render);
 }

@@ -12,6 +12,7 @@ use widgets_vexlo::{
     WidgetApp,
     clock::{ClockBody, Now},
     meters::{CpuTimes, MetersBody, Reading, Source},
+    music::MusicBody,
     timer::TimerBody,
 };
 
@@ -64,10 +65,22 @@ fn draw(c: &mut Canvas, shared: &Shared, ox: usize, oy: usize, size: (usize, usi
     }
 }
 
-struct Demo;
+/// Pretend readings, so the picture does not depend on this machine.
+struct Demo(u64);
 impl Source for Demo {
     fn read(&mut self) -> Reading {
-        Reading { cpu: None, mem_kb: Some((16_384_000, 6_300_000)), load: Some([1.42, 0.98, 0.77]), uptime: Some(3.0 * 86400.0 + 5.0 * 3600.0) }
+        self.0 += 1;
+        let n = self.0;
+        Reading {
+            cpu: None,
+            mem_kb: Some((16_384_000, 6_300_000)),
+            load: Some([1.42, 0.98, 0.77]),
+            uptime: Some(3.0 * 86400.0 + 5.0 * 3600.0),
+            cores: [35, 80, 55, 92, 20, 45, 70, 30].iter().map(|busy| CpuTimes { total: n * 100, idle: n * (100 - busy) }).collect(),
+            net: Some((n * 2_400_000, n * 180_000)),
+            disk: Some((512_000_000_000, 188_000_000_000)),
+            battery: Some((76, true)),
+        }
     }
 }
 
@@ -75,21 +88,33 @@ fn main() {
     let out = std::env::args().nth(1).unwrap_or_else(|| "widgets.ppm".into());
     let now = || Now { year: 2026, month: 12, day: 14, hour: 9, minute: 41, second: 27 };
     let mut clock = ClockBody::default();
-    clock.expanded = true;
+    clock.local_offset = || 0;
     let mut timer = TimerBody::default();
     timer.pomo.left = 17.0 * 60.0 + 42.0;
     timer.pomo.running = true;
     timer.pomo.done = 2;
-    let mut meters = MetersBody::new(Box::new(Demo));
+    let mut meters = MetersBody::new(Box::new(Demo(0)));
     // pretend history, then one real-looking CPU figure
     for i in 0..60 {
         meters.history.push(0.2 + 0.25 * ((i as f32 * 0.35).sin() * 0.5 + 0.5) + if i > 40 { 0.25 } else { 0.0 });
     }
     meters.cpu = Some(0.62);
+    let music = cstlo_audio::Music::from_engine(cstlo_audio::Engine::with_builtin(8000));
+    let player = MusicBody::new(music.clone());
+    // settings as if the alarm and second zone were switched on and two sessions had been finished today
+    let saved = |pairs: &[(&str, String)]| {
+        let mut s = Settings::in_memory();
+        for (k, v) in pairs {
+            s.set(k, v);
+        }
+        s
+    };
+    let day = widgets_vexlo::timer::day_number(2026, 12, 14);
     let mut apps: Vec<WidgetApp> = vec![
-        WidgetApp::new(Box::new(clock), 1.0, Settings::in_memory(), None),
-        WidgetApp::new(Box::new(timer), 1.0, Settings::in_memory(), None),
+        WidgetApp::new(Box::new(clock), 1.0, saved(&[("expanded", "true".into()), ("alarm_on", "true".into()), ("show_zone", "true".into()), ("zone", "540".into())]), None),
+        WidgetApp::new(Box::new(timer), 1.0, saved(&[("history", format!("{day}:2:50"))]), None),
         WidgetApp::new(Box::new(meters), 1.0, Settings::in_memory(), None),
+        WidgetApp::new(Box::new(player), 1.0, Settings::in_memory(), None),
     ];
     let sizes: Vec<(usize, usize)> = apps.iter().map(|a| a.window_style().size.map(|s| (s.0 as usize, s.1 as usize)).unwrap()).collect();
     let (gap, pad) = (30usize, 40usize);
@@ -114,6 +139,15 @@ fn main() {
     for (app, size) in apps.iter_mut().zip(&sizes) {
         app.now_source = now;
         app.tick(1.0);
+        app.tick(1.0);
+        if app.window_style().size == Some((260, 226)) {
+            // press play, let the real engine run, and feed the level meter from it
+            app.event(vexlo::input::UiEvent::Click(widgets_vexlo::frame::BODY_ID + 1));
+            for _ in 0..70 {
+                music.with(|e| e.render(&mut vec![0.0; 2 * 800]));
+                app.tick(0.06);
+            }
+        }
         let shared = Shared::new();
         let mut term = Terminal::new(TestBackend::new(40, 20)).unwrap();
         render_frame(app, &mut term, &shared, (12.0, 20.0), REGULAR, 0.0).unwrap();
@@ -125,6 +159,5 @@ fn main() {
     for c in canvas.px {
         f.write_all(&[(c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8]).unwrap();
     }
-    let _ = CpuTimes { total: 0, idle: 0 };
     println!("wrote {out}");
 }

@@ -54,6 +54,10 @@ Apache-2.0.
 The small audio files in `cstlo/cstlo-audio/tests/fixtures/` are a synthetic 440 Hz sine tone, made with ffmpeg for
 testing the decoders; they are not recordings of anything.
 
+## CPU drawing and widgets (`vexlo`)
+
+`softbuffer` (MIT or Apache-2.0) puts CPU-drawn pictures on screen. The meters widget uses `libc` (MIT or Apache-2.0).
+
 ## Everything else
 
 All other source, art, models and sample pages (including `cstlo/cstlo-prism/assets/` and the files in

@@ -247,6 +247,20 @@ impl Shared {
         self.scene.lock().unwrap().take().map(|(_, f)| f)
     }
 
+    /// The queued scene with the sprite image it belongs in (for the CPU renderer).
+    pub(crate) fn take_scene_placed(&self) -> Option<(usize, crate::scene3d::SceneFrame)> {
+        self.scene.lock().unwrap().take()
+    }
+
+    /// The finished frame's sprites and the images they use, without copying any pixels.
+    pub(crate) fn with_drawing(&self, draw: impl FnOnce(&[Sprite], &[Image])) {
+        let sprites = self.sprites.lock().unwrap();
+        let images = self.images.lock().unwrap();
+        // nothing reads `dirty` but the GPU uploader; keep it from piling up
+        self.dirty.lock().unwrap().clear();
+        draw(&sprites, &images);
+    }
+
     pub fn set_sprites(&self, sprites: Vec<Sprite>) {
         *self.sprites.lock().unwrap() = sprites;
     }

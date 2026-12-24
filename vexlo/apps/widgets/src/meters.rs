@@ -28,6 +28,77 @@ pub fn cpu_fraction(before: CpuTimes, after: CpuTimes) -> Option<f32> {
     (total > 0).then(|| (1.0 - idle as f32 / total as f32).clamp(0.0, 1.0))
 }
 
+/// The per-core lines (`cpu0`, `cpu1`, ...) of `/proc/stat`.
+pub fn parse_cores(stat: &str) -> Vec<CpuTimes> {
+    stat.lines()
+        .filter_map(|l| {
+            let (name, rest) = l.split_once(' ')?;
+            let n = name.strip_prefix("cpu")?;
+            (!n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())).then(|| parse_cpu(&format!("cpu  {rest}")))?
+        })
+        .collect()
+}
+
+/// Bytes (received, sent) from `/proc/net/dev`, skipping loopback and virtual interfaces that would count the same
+/// traffic twice.
+pub fn parse_net(dev: &str) -> Option<(u64, u64)> {
+    let mut sum = None;
+    for line in dev.lines() {
+        let Some((name, rest)) = line.split_once(':') else { continue };
+        let name = name.trim();
+        if name == "lo" || ["veth", "docker", "br-", "virbr", "tun", "tap", "wg"].iter().any(|p| name.starts_with(p)) {
+            continue;
+        }
+        let n: Vec<u64> = rest.split_whitespace().filter_map(|v| v.parse().ok()).collect();
+        if n.len() >= 9 {
+            let s = sum.get_or_insert((0u64, 0u64));
+            s.0 = s.0.saturating_add(n[0]);
+            s.1 = s.1.saturating_add(n[8]);
+        }
+    }
+    sum
+}
+
+/// "3.1 MB/s", "12 KB/s".
+pub fn rate_text(bytes_per_second: f32) -> String {
+    let k = bytes_per_second.max(0.0) / 1024.0;
+    if k >= 1024.0 { format!("{:.1} MB/s", k / 1024.0) } else { format!("{k:.0} KB/s") }
+}
+
+#[cfg(unix)]
+fn disk_space(path: &std::path::Path) -> Option<(u64, u64)> {
+    use std::os::unix::ffi::OsStrExt;
+    let c = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
+    let mut s = std::mem::MaybeUninit::<libc::statvfs>::zeroed();
+    // SAFETY: `c` is a valid C string and `s` is a writable statvfs that is only read after success.
+    if unsafe { libc::statvfs(c.as_ptr(), s.as_mut_ptr()) } != 0 {
+        return None;
+    }
+    let s = unsafe { s.assume_init() };
+    #[allow(clippy::unnecessary_cast)] // the field types differ between systems
+    let (block, total, free) = (s.f_frsize as u64, s.f_blocks as u64, s.f_bavail as u64);
+    (total > 0).then_some((total * block, free.min(total) * block))
+}
+
+#[cfg(not(unix))]
+fn disk_space(_path: &std::path::Path) -> Option<(u64, u64)> {
+    None
+}
+
+/// The first battery under `/sys/class/power_supply`.
+fn battery() -> Option<(u8, bool)> {
+    let dir = std::fs::read_dir("/sys/class/power_supply").ok()?;
+    for e in dir.flatten() {
+        let path = e.path();
+        let read = |f: &str| std::fs::read_to_string(path.join(f)).ok();
+        if read("type").is_some_and(|t| t.trim() == "Battery") && read("scope").is_none_or(|s| s.trim() != "Device") {
+            let percent: u8 = read("capacity")?.trim().parse().ok()?;
+            return Some((percent.min(100), read("status").is_some_and(|s| s.trim() == "Charging")));
+        }
+    }
+    None
+}
+
 /// (total, available) memory in kilobytes from `/proc/meminfo`.
 pub fn parse_mem(meminfo: &str) -> Option<(u64, u64)> {
     let find = |key: &str| -> Option<u64> { meminfo.lines().find_map(|l| l.strip_prefix(key)?.trim().trim_end_matches("kB").trim().parse().ok()) };
@@ -65,12 +136,20 @@ pub fn size_text(kb: u64) -> String {
 }
 
 /// One look at the machine. Anything that could not be read is `None`.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Reading {
     pub cpu: Option<CpuTimes>,
     pub mem_kb: Option<(u64, u64)>,
     pub load: Option<[f32; 3]>,
     pub uptime: Option<f32>,
+    /// One entry per processor core.
+    pub cores: Vec<CpuTimes>,
+    /// Bytes received and sent since the machine started, over the real network interfaces.
+    pub net: Option<(u64, u64)>,
+    /// (total, free to this user) bytes of the disk the home folder is on.
+    pub disk: Option<(u64, u64)>,
+    /// Percent charged and whether it is charging; `None` on a machine without a battery.
+    pub battery: Option<(u8, bool)>,
 }
 
 impl Reading {
@@ -89,8 +168,14 @@ pub struct ProcSource;
 impl Source for ProcSource {
     fn read(&mut self) -> Reading {
         let file = |p: &str| std::fs::read_to_string(p).ok();
+        let stat = file("/proc/stat");
+        let proc_here = stat.is_some();
         Reading {
-            cpu: file("/proc/stat").and_then(|t| parse_cpu(&t)),
+            cpu: stat.as_deref().and_then(parse_cpu),
+            cores: stat.as_deref().map(parse_cores).unwrap_or_default(),
+            net: file("/proc/net/dev").and_then(|t| parse_net(&t)),
+            disk: proc_here.then(|| std::env::var_os("HOME").and_then(|h| disk_space(std::path::Path::new(&h)))).flatten(),
+            battery: battery().filter(|_| proc_here),
             mem_kb: file("/proc/meminfo").and_then(|t| parse_mem(&t)),
             load: file("/proc/loadavg").and_then(|t| parse_load(&t)),
             uptime: file("/proc/uptime").and_then(|t| parse_uptime(&t)),
@@ -109,12 +194,17 @@ pub struct MetersBody {
     pub cpu: Option<f32>,
     ever_read: bool,
     sampled: bool,
+    /// How busy each core is, 0..1.
+    pub cores: Vec<f32>,
+    /// Bytes a second (down, up).
+    pub rates: Option<(f32, f32)>,
+    elapsed: f32,
 }
 
 impl MetersBody {
     pub fn new(source: Box<dyn Source>) -> MetersBody {
         // `since` starts full so the first tick samples at once
-        MetersBody { source, every: 1.0, since: 1.0, last: Reading::default(), prev_cpu: None, history: vec![], cpu: None, ever_read: false, sampled: false }
+        MetersBody { source, every: 1.0, since: 1.0, last: Reading::default(), prev_cpu: None, history: vec![], cpu: None, ever_read: false, sampled: false, cores: vec![], rates: None, elapsed: 0.0 }
     }
 
     pub fn system() -> MetersBody {
@@ -136,6 +226,13 @@ impl MetersBody {
                 }
             }
         }
+        self.cores = self.last.cores.iter().zip(&r.cores).map(|(a, b)| cpu_fraction(*a, *b).unwrap_or(0.0)).collect();
+        self.rates = match (self.last.net, r.net) {
+            // counters that went backwards (an interface was removed) give nothing rather than a wild number
+            (Some(a), Some(b)) if self.elapsed > 0.0 => b.0.checked_sub(a.0).zip(b.1.checked_sub(a.1)).map(|(d, u)| (d as f32 / self.elapsed, u as f32 / self.elapsed)),
+            _ => None,
+        };
+        self.elapsed = 0.0;
         self.prev_cpu = r.cpu.or(self.prev_cpu);
         self.last = r;
     }
@@ -149,7 +246,7 @@ impl Body for MetersBody {
     }
 
     fn size(&self) -> (u32, u32) {
-        (W as u32, 178)
+        (W as u32, 256)
     }
 
     fn default_pos(&self) -> (i32, i32) {
@@ -158,6 +255,7 @@ impl Body for MetersBody {
 
     fn tick(&mut self, dt: f32, _io: &mut Io) {
         self.since += dt;
+        self.elapsed += dt;
         if self.since >= self.every {
             self.since = 0.0;
             self.sample();
@@ -184,22 +282,51 @@ impl Body for MetersBody {
         p.dyn_text(W - 34.0 - w, 8.0, &label, 20.0, TEXT);
         p.rect(18.0, 36.0, W - 36.0, 40.0, 6.0, [1.0, 1.0, 1.0, 0.06]);
         p.spark(20.0, 38.0, W - 40.0, 36.0, &self.history, with_alpha(colour, 0.9));
-        p.text(18.0, 84.0, "Memory", 14.0, DIM);
-        if let Some((total, avail)) = self.last.mem_kb {
-            let used = total - avail;
+        // one little column per core
+        if self.cores.len() > 1 {
+            let n = self.cores.len().min(32);
+            let slot = (W - 36.0) / n as f32;
+            for (i, v) in self.cores.iter().take(n).enumerate() {
+                let x = 18.0 + slot * i as f32;
+                let h = (v * 18.0).max(1.5);
+                p.rect(x, 80.0, (slot - 2.0).max(1.0), 18.0, 2.0, [1.0, 1.0, 1.0, 0.06]);
+                p.rect(x, 98.0 - h, (slot - 2.0).max(1.0), h, 2.0, if *v > 0.85 { WARM } else { ACCENT });
+            }
+        }
+        let row = |p: &mut Painter, y: f32, name: &str, used: u64, total: u64| {
+            p.text(18.0, y, name, 14.0, DIM);
             let label = format!("{} / {}", size_text(used), size_text(total));
             let w = p.dyn_width(&label, 14.0);
-            p.dyn_text(W - 18.0 - w, 84.0, &label, 14.0, TEXT);
+            p.dyn_text(W - 18.0 - w, y, &label, 14.0, TEXT);
             let frac = used as f32 / total as f32;
-            p.bar(18.0, 108.0, W - 36.0, 8.0, frac, if frac > 0.9 { WARM } else { GOOD });
+            p.bar(18.0, y + 22.0, W - 36.0, 7.0, frac, if frac > 0.9 { WARM } else { GOOD });
+        };
+        if let Some((total, avail)) = self.last.mem_kb {
+            row(p, 104.0, "Memory", total - avail, total);
+        }
+        if let Some((total, free)) = self.last.disk {
+            row(p, 140.0, "Disk", (total - free) / 1024, total / 1024);
+        }
+        if let Some((down, up)) = self.rates {
+            p.dyn_text(18.0, 179.0, &format!("down {}", rate_text(down)), 13.0, TEXT);
+            let s = format!("up {}", rate_text(up));
+            let w = p.dyn_width(&s, 13.0);
+            p.dyn_text(W - 18.0 - w, 179.0, &s, 13.0, TEXT);
+        }
+        if let Some((percent, charging)) = self.last.battery {
+            p.text(18.0, 200.0, "Battery", 14.0, DIM);
+            let s = format!("{percent}%{}", if charging { " charging" } else { "" });
+            let w = p.dyn_width(&s, 13.0);
+            p.dyn_text(W - 18.0 - w, 201.0, &s, 13.0, if percent <= 15 && !charging { WARM } else { TEXT });
         }
         if let Some(l) = self.last.load {
-            let s = format!("load {:.2} {:.2} {:.2}", l[0], l[1], l[2]);
-            p.dyn_text(18.0, 130.0, &s, 13.0, DIM);
+            let s = format!("load {:.2} {:.2}", l[0], l[1]);
+            p.dyn_text(18.0, 222.0, &s, 13.0, DIM);
         }
         if let Some(u) = self.last.uptime {
             let s = format!("up {}", uptime_text(u));
-            p.dyn_text(18.0, 150.0, &s, 13.0, DIM);
+            let w = p.dyn_width(&s, 13.0);
+            p.dyn_text(W - 18.0 - w, 222.0, &s, 13.0, DIM);
         }
     }
 }
@@ -261,7 +388,7 @@ mod tests {
     }
 
     fn reading(total: u64, idle: u64) -> Reading {
-        Reading { cpu: Some(CpuTimes { total, idle }), mem_kb: Some((1000, 400)), load: Some([1.0, 0.5, 0.25]), uptime: Some(7200.0) }
+        Reading { cpu: Some(CpuTimes { total, idle }), mem_kb: Some((1000, 400)), load: Some([1.0, 0.5, 0.25]), uptime: Some(7200.0), ..Reading::default() }
     }
 
     #[test]
@@ -309,5 +436,26 @@ mod tests {
         } else {
             assert!(r.is_empty());
         }
+    }
+
+    #[test]
+    fn cores_network_and_rates_are_read_and_virtual_interfaces_are_left_out() {
+        let c = parse_cores(STAT);
+        assert_eq!(c.len(), 1);
+        assert_eq!(c[0].idle, 8200);
+        let dev = "Inter-|   Receive\n face |bytes\n    lo: 999 1 0 0 0 0 0 0 999 1 0 0 0 0 0 0\n  eth0: 1000 1 0 0 0 0 0 0 500 1 0 0 0 0 0 0\n wlan0: 24 1 0 0 0 0 0 0 12 1 0 0 0 0 0 0\nvethab: 7 1 0 0 0 0 0 0 7 1 0 0 0 0 0 0\n";
+        assert_eq!(parse_net(dev), Some((1024, 512)));
+        assert_eq!(parse_net("nothing"), None);
+        assert_eq!(rate_text(2048.0), "2 KB/s");
+        assert_eq!(rate_text(3.0 * 1024.0 * 1024.0), "3.0 MB/s");
+        let r = |net| Reading { net: Some(net), ..Reading::default() };
+        let mut b = MetersBody::new(Box::new(Fake(vec![r((1000, 500)), r((3048, 1524)), r((0, 0))])));
+        let mut io = Io { now: Now { year: 2026, month: 1, day: 1, hour: 0, minute: 0, second: 0 }, out: vec![] };
+        b.tick(0.1, &mut io);
+        assert_eq!(b.rates, None, "one reading is not a rate");
+        b.tick(2.0, &mut io);
+        assert_eq!(b.rates, Some((1024.0, 512.0)));
+        b.tick(1.0, &mut io);
+        assert_eq!(b.rates, None, "counters went backwards");
     }
 }

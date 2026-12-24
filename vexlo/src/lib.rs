@@ -1,6 +1,7 @@
 pub mod app;
 pub mod autostart;
 pub mod bus;
+pub mod cpu;
 pub mod desktop;
 pub mod demo;
 pub mod input;

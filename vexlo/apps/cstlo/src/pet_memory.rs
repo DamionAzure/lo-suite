@@ -1,7 +1,7 @@
 //! What a companion pet remembers between runs: its name, its look, how often it was poked, how many days you
 //! have spent together and how many focus sessions it has sat through. Kept in `pet-<name>.cfg` in the config folder
 //! (see `vexlo::settings`); nothing about what the person does on the computer is stored.
-use crate::pet_look::{Accessory, Colour, Look, Species};
+use crate::{care::Care, pet_look::{Accessory, Colour, Look, Species}};
 use vexlo::settings::Settings;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -14,6 +14,12 @@ pub struct Memory {
     pub focus_sessions: u32,
     pub first_seen: i64,
     last_day: i64,
+    /// How full, rested and happy it is, as of `seen`.
+    pub care: Care,
+    /// When (unix seconds) `care` was last brought up to date.
+    seen: i64,
+    /// Most balls caught in one game.
+    pub best_catch: u32,
     settings: Settings,
     dirty: bool,
 }
@@ -38,7 +44,15 @@ impl Memory {
             accessory: get("accessory").and_then(|v| Accessory::parse(&v)).unwrap_or(default_look.accessory),
         };
         let nonneg = |k: &str| settings.get_i64(k).filter(|v| *v >= 0).unwrap_or(0);
+        let need = |k: &str, d: f32| settings.get_f32(k).map_or(d, |v| v.clamp(crate::care::FLOOR, 100.0));
+        let d = Care::default();
+        let mut care = Care { full: need("full", d.full), energy: need("energy", d.energy), happy: need("happy", d.happy) };
+        let seen = settings.get_i64("seen").unwrap_or(now);
+        care.away(now.saturating_sub(seen));
         Memory {
+            care,
+            seen: now,
+            best_catch: nonneg("best_catch") as u32,
             name: name.to_string(),
             look,
             pokes: nonneg("pokes") as u64,
@@ -79,6 +93,22 @@ impl Memory {
         self.dirty = true;
     }
 
+    /// Note how it is doing at `now`, to be written at the next save.
+    pub fn set_care(&mut self, care: Care, now: i64) {
+        self.care = care;
+        self.seen = now;
+        self.dirty = true;
+    }
+
+    pub fn caught(&mut self, score: u32) -> bool {
+        if score <= self.best_catch {
+            return false;
+        }
+        self.best_catch = score;
+        self.dirty = true;
+        true
+    }
+
     pub fn set_look(&mut self, look: Look) {
         if look != self.look {
             self.look = look;
@@ -105,6 +135,11 @@ impl Memory {
         s.set("focus_sessions", self.focus_sessions);
         s.set("first_seen", self.first_seen);
         s.set("last_day", self.last_day);
+        s.set("full", self.care.full);
+        s.set("energy", self.care.energy);
+        s.set("happy", self.care.happy);
+        s.set("seen", self.seen);
+        s.set("best_catch", self.best_catch);
         if s.save().is_ok() {
             self.dirty = false;
         }
@@ -190,5 +225,19 @@ mod tests {
         assert_eq!(slug("../../etc"), "etc");
         assert_eq!(slug("日本"), "pet");
         assert_eq!(slug(&"a".repeat(50)).len(), 20);
+    }
+
+    #[test]
+    fn how_it_feels_is_kept_and_time_away_is_taken_into_account() {
+        let d = dir("care");
+        let mut m = Memory::load(Settings::open_in(&d, "pet-c"), "C", Look::variety(0), 1000);
+        m.set_care(Care { full: 90.0, energy: 40.0, happy: 70.0 }, 1000);
+        assert!(m.caught(3) && !m.caught(2));
+        m.save();
+        let soon = Memory::load(Settings::open_in(&d, "pet-c"), "C", Look::variety(0), 1000);
+        assert_eq!((soon.care, soon.best_catch), (Care { full: 90.0, energy: 40.0, happy: 70.0 }, 3));
+        let later = Memory::load(Settings::open_in(&d, "pet-c"), "C", Look::variety(0), 1000 + 3600);
+        assert_eq!(later.care, Care { full: 86.0, energy: 70.0, happy: 68.0 });
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

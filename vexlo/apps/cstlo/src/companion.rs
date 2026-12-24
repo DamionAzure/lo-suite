@@ -12,7 +12,14 @@
 //! cannot make one), and where a window cannot be moved by the program (Wayland) the pet stays where it is.
 use cstlo::render::Framebuffer;
 use std::path::PathBuf;
-use crate::{pet_look::{Accessory, Colour, Look, Species}, pet_memory::Memory};
+use crate::{
+    care::Mood,
+    notice::Notice,
+    pet_look::{Accessory, Colour, Look, Species},
+    pet_memory::Memory,
+    play::{self, Catch, Chase, Hide, Outcome},
+    social::{self, Plan, Social},
+};
 use cstlo_prism::{Light, Material, Mesh, Node, Quat, Renderer, Scene, Sky, Vec3, v3};
 use ratatui::{Frame, crossterm::event::{KeyCode, KeyEvent}, style::Color};
 use vexlo::{
@@ -81,6 +88,13 @@ pub struct Pet {
     /// Seconds left of hopping for attention after a timer rang.
     pub alert: f32,
     alert_tick: f32,
+    /// Somewhere to walk to (window left edge, in screen pixels), and how much faster than a stroll.
+    pub goal: Option<f32>,
+    pub hurry: f32,
+    /// It reached `goal`; whoever set it takes this.
+    pub arrived: bool,
+    /// A random number above this, when it is deciding what to do next, sends it to sleep.
+    pub nap_above: f32,
 }
 
 /// What a message from the board means for the app around the pet.
@@ -93,10 +107,10 @@ pub enum Heard {
 
 impl Pet {
     pub fn new(seed: u32, win: (f32, f32)) -> Pet {
-        Pet { x: 200.0, y: 0.0, state: State::Idle, timer: 2.0, facing: 1.0, say: None, menu: 0.0, age: 0.0, rng: seed ^ 0x9E37_79B9, win, screen: (0.0, 0.0, 1920.0, 1080.0), gaze: (0.0, 0.0), typing_for: 0.0, praise_cooldown: 0.0, away_sleep: false, sleepy_after: 300.0, look: Look::default(), focus: false, focus_for: 0.0, cheer_at: 600.0, alert: 0.0, alert_tick: 0.0 }
+        Pet { x: 200.0, y: 0.0, state: State::Idle, timer: 2.0, facing: 1.0, say: None, menu: 0.0, age: 0.0, rng: seed ^ 0x9E37_79B9, win, screen: (0.0, 0.0, 1920.0, 1080.0), gaze: (0.0, 0.0), typing_for: 0.0, praise_cooldown: 0.0, away_sleep: false, sleepy_after: 300.0, look: Look::default(), focus: false, focus_for: 0.0, cheer_at: 600.0, alert: 0.0, alert_tick: 0.0, goal: None, hurry: 1.0, arrived: false, nap_above: 0.93 }
     }
 
-    fn roll(&mut self) -> f32 {
+    pub(crate) fn roll(&mut self) -> f32 {
         self.rng = self.rng.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
         (self.rng >> 8) as f32 / (1u32 << 24) as f32
     }
@@ -121,12 +135,14 @@ impl Pet {
         self.state = State::Hop;
         self.timer = 0.55;
         self.menu = 5.0;
+        self.goal = None;
     }
 
     pub fn pick_up(&mut self) {
         self.state = State::Held;
         self.timer = 0.0;
         self.menu = 0.0;
+        self.goal = None;
     }
 
     /// The window was seen somewhere other than where we put it: someone is carrying it.
@@ -140,6 +156,7 @@ impl Pet {
     pub fn sleep(&mut self) {
         self.state = State::Sleep;
         self.menu = 0.0;
+        self.goal = None;
         self.speak("Zzz...");
     }
 
@@ -185,7 +202,14 @@ impl Pet {
         }
     }
 
-    fn hop(&mut self) {
+    /// Walk to `x` (where the window's left edge should end up), `hurry` times as fast as a stroll.
+    pub fn go_to(&mut self, x: f32, hurry: f32) {
+        self.goal = Some(x);
+        self.hurry = hurry;
+        self.arrived = false;
+    }
+
+    pub fn hop(&mut self) {
         if !matches!(self.state, State::Held | State::Fall(_)) {
             self.state = State::Hop;
             self.timer = 0.55;
@@ -202,6 +226,7 @@ impl Pet {
                     self.speak("Focus time. I'll keep quiet.");
                 }
                 self.focus = true;
+                self.goal = None;
                 if matches!(self.state, State::Walk(_)) {
                     self.state = State::Idle;
                     self.timer = 3.0;
@@ -224,6 +249,11 @@ impl Pet {
                 self.alert = 6.0;
                 self.alert_tick = 0.0;
                 self.speak("Time's up!");
+            }
+            "alarm" => {
+                self.alert = 8.0;
+                self.alert_tick = 0.0;
+                self.speak("Your alarm is ringing!");
             }
             "quit-all" => return Heard::Quit,
             _ => {}
@@ -261,6 +291,23 @@ impl Pet {
         self.menu = (self.menu - dt).max(0.0);
         let (left, right) = (self.screen.0, self.screen.0 + self.screen.2 - self.win.0);
         match self.state {
+            State::Idle | State::Walk(_) if self.goal.is_some() => {
+                let goal = self.goal.unwrap_or(self.x).clamp(left, right.max(left));
+                let away = goal - self.x;
+                let stride = WALK_SPEED * self.hurry * dt;
+                if away.abs() <= stride.max(3.0) {
+                    self.x = goal;
+                    self.goal = None;
+                    self.arrived = true;
+                    self.state = State::Idle;
+                    self.timer = 2.0;
+                } else {
+                    self.facing = away.signum();
+                    self.x += self.facing * stride;
+                    self.state = State::Walk(self.facing);
+                    self.timer = 0.3;
+                }
+            }
             State::Idle => {
                 self.timer -= dt;
                 if self.timer <= 0.0 {
@@ -269,7 +316,7 @@ impl Pet {
                         self.facing = if self.roll() < 0.5 { -1.0 } else { 1.0 };
                         self.state = State::Walk(self.facing);
                         self.timer = 1.5 + self.roll() * 3.5;
-                    } else if r > 0.93 {
+                    } else if r > self.nap_above {
                         self.state = State::Sleep;
                         self.timer = 12.0 + self.roll() * 20.0;
                     } else {
@@ -504,6 +551,55 @@ pub fn render_rgba(pet: &Pet, renderer: &mut Renderer, black: &mut Framebuffer, 
     out
 }
 
+/// The mini game being played.
+#[derive(Clone, Debug)]
+pub enum Game {
+    Catch(Catch),
+    Chase(Chase),
+    Hide(Hide),
+}
+
+/// What the picture was last drawn from; while it is unchanged the picture is used again.
+type Pose = (Look, u8, i64, i64, i32, i32, bool);
+
+/// The pet as it is drawn: time moves in steps (more of them when it is moving about) so that a still pet is not
+/// drawn again for every frame the screen shows.
+fn pose_of(pet: &Pet) -> (Pose, Pet) {
+    let (kind, rate) = match pet.state {
+        State::Idle => (0, 12.0),
+        State::Walk(d) => (if d > 0.0 { 1 } else { 2 }, 20.0),
+        State::Sleep => (3, 8.0),
+        State::Hop => (4, 24.0),
+        State::Held => (5, 20.0),
+        State::Fall(_) => (6, 20.0),
+    };
+    let age = (pet.age * rate).floor();
+    let timer = if pet.state == State::Hop { (pet.timer * rate).floor() } else { 0.0 };
+    let gaze = ((pet.gaze.0 * 16.0).round(), (pet.gaze.1 * 16.0).round());
+    let mut p = pet.clone();
+    p.age = age / rate;
+    if pet.state == State::Hop {
+        p.timer = timer / rate;
+    }
+    p.gaze = (gaze.0 / 16.0, gaze.1 / 16.0);
+    ((pet.look, kind, age as i64, timer as i64, gaze.0 as i32, gaze.1 as i32, pet.focus), p)
+}
+
+/// Break `text` into lines no wider than `max`.
+fn wrap(text: &str, max: f32, width: impl Fn(&str) -> f32) -> Vec<String> {
+    let mut lines: Vec<String> = vec![];
+    for word in text.split_whitespace() {
+        match lines.last_mut() {
+            Some(l) if width(&format!("{l} {word}")) <= max => {
+                l.push(' ');
+                l.push_str(word);
+            }
+            _ => lines.push(word.to_string()),
+        }
+    }
+    lines
+}
+
 pub struct CompanionApp {
     pub pet: Pet,
     scale: f32,
@@ -514,6 +610,8 @@ pub struct CompanionApp {
     cmds: Vec<WindowCommand>,
     /// Where we last told the window to be.
     commanded: Option<(i32, i32)>,
+    /// The last places we told it to be: the system reports positions a little late.
+    recent: std::collections::VecDeque<(i32, i32)>,
     can_move: bool,
     drag_from: Option<(f32, f32)>,
     quit: bool,
@@ -532,6 +630,28 @@ pub struct CompanionApp {
     save_in: f32,
     /// Which of several pets this is (0 for the first): decides where its window opens.
     index: usize,
+    /// The mini game in progress, if any.
+    pub game: Option<Game>,
+    /// The menu is showing the choice of games.
+    play_menu: bool,
+    social: Social,
+    /// Where it is walking to on account of another pet, and what to do on getting there.
+    on_arrival: Option<Plan>,
+    /// A greeting to give back shortly.
+    reply: Option<(f32, String)>,
+    /// Until it next tells the other pets where it is.
+    say_where_in: f32,
+    notice: Option<Notice>,
+    /// Seconds of the snack still to be munched.
+    eating: f32,
+    stroke_wait: f32,
+    complain_in: f32,
+    care_save_in: f32,
+    /// Unix time, moved on as it runs.
+    now_unix: f64,
+    drawn: Option<(Pose, Vec<u8>)>,
+    /// How many times the picture has really been rendered.
+    pub renders: u64,
 }
 
 impl CompanionApp {
@@ -548,6 +668,7 @@ impl CompanionApp {
             white: Framebuffer::new(pw, ph),
             cmds: vec![],
             commanded: None,
+            recent: Default::default(),
             can_move: false,
             drag_from: None,
             quit: false,
@@ -562,6 +683,20 @@ impl CompanionApp {
             bus_dir: None,
             save_in: 5.0,
             index: 0,
+            game: None,
+            play_menu: false,
+            social: Social::default(),
+            on_arrival: None,
+            reply: None,
+            say_where_in: 0.0,
+            notice: None,
+            eating: 0.0,
+            stroke_wait: 0.0,
+            complain_in: 30.0,
+            care_save_in: 60.0,
+            now_unix: 0.0,
+            drawn: None,
+            renders: 0,
         }
     }
 
@@ -570,6 +705,7 @@ impl CompanionApp {
     #[must_use]
     pub fn with_identity(mut self, name: &str, index: usize, settings: Settings, bus_dir: Option<PathBuf>, now_unix: i64) -> Self {
         self.memory = Memory::load(settings, name, Look::variety(index), now_unix);
+        self.now_unix = now_unix as f64;
         self.pet.look = self.memory.look;
         self.index = index;
         let hello = self.memory.visit(now_unix);
@@ -599,9 +735,303 @@ impl CompanionApp {
         self.pet.speak(&say);
     }
 
+    /// Remark now and then on the computer being busy or short of memory (Linux).
+    #[must_use]
+    pub fn with_system_watch(mut self) -> Self {
+        self.notice = Some(Notice::default());
+        self
+    }
+
+    fn wake(&mut self) {
+        if self.pet.asleep() {
+            self.pet.state = State::Hop;
+            self.pet.timer = 0.5;
+        }
+    }
+
+    pub fn feed(&mut self) {
+        self.wake();
+        if self.memory.care.feed() {
+            self.eating = 2.0;
+            self.pet.hop();
+            self.pet.speak("Nom nom!");
+            self.music.sfx_at("pop", 0.5);
+        } else {
+            self.pet.speak("No thanks, I'm full.");
+        }
+        self.save_care();
+    }
+
+    fn save_care(&mut self) {
+        let care = self.memory.care;
+        self.memory.set_care(care, self.now_unix as i64);
+    }
+
+    fn how_are_you(&mut self) {
+        let c = self.memory.care;
+        let say = match c.mood() {
+            Mood::Hungry => "I'm hungry!".to_string(),
+            Mood::Tired => "So sleepy...".to_string(),
+            Mood::Lonely => "A bit lonely. Play?".to_string(),
+            m => format!("I'm {}!", m.word()),
+        };
+        self.pet.speak(&say);
+    }
+
+    pub fn start_game(&mut self, game: Game) {
+        if self.pet.focus {
+            self.pet.speak("After the focus session!");
+            return;
+        }
+        if matches!(game, Game::Chase(_)) && !(self.activity.available && self.can_move) {
+            self.pet.speak("I can't chase the pointer here.");
+            return;
+        }
+        if matches!(game, Game::Hide(_)) && !self.can_move {
+            self.pet.speak("I can't go and hide here.");
+            return;
+        }
+        if self.memory.care.energy < 20.0 {
+            self.pet.speak("Too sleepy to play...");
+            return;
+        }
+        self.wake();
+        self.pet.goal = None;
+        self.pet.menu = 0.0;
+        self.play_menu = false;
+        self.on_arrival = None;
+        self.pet.speak(match game {
+            Game::Catch(_) => "Toss me the ball!",
+            Game::Chase(_) => "I'll get your pointer!",
+            Game::Hide(_) => "Close your eyes!",
+        });
+        self.game = Some(game);
+    }
+
+    fn end_game(&mut self, say: &str) {
+        self.game = None;
+        self.pet.goal = None;
+        if !say.is_empty() {
+            self.pet.speak(say);
+        }
+        self.save_care();
+    }
+
+    fn toss(&mut self) {
+        let (r1, r2) = (self.pet.roll(), self.pet.roll());
+        if let Some(Game::Catch(c)) = &mut self.game {
+            if !c.flying {
+                c.toss(r1, r2);
+                self.pet.say = None;
+            }
+        }
+    }
+
+    fn found(&mut self) {
+        let quick = matches!(&self.game, Some(Game::Hide(h)) if h.time < 10.0);
+        self.memory.care.played(12.0);
+        self.pet.hop();
+        self.end_game(if quick { "You found me! So fast!" } else { "You found me!" });
+    }
+
+    fn step_game(&mut self, dt: f32) {
+        // picked up, sent to sleep or called to focus: the game is over
+        if self.game.is_some() && (matches!(self.pet.state, State::Held | State::Fall(_) | State::Sleep) || self.pet.focus) {
+            self.game = None;
+            self.pet.goal = None;
+            return;
+        }
+        let (win, x, y) = (self.pet.win, self.pet.x, self.pet.y);
+        match &mut self.game {
+            None => {}
+            Some(Game::Catch(c)) => {
+                self.pet.timer = self.pet.timer.max(1.0); // stand still
+                match c.step(dt) {
+                    Outcome::None => {}
+                    Outcome::Caught => {
+                        let n = c.score;
+                        self.memory.care.played(3.0);
+                        let best = self.memory.caught(n);
+                        self.pet.hop();
+                        if n >= 10 {
+                            self.end_game("Ten in a row! I'm amazing.");
+                        } else {
+                            let say = if best && n > 1 { format!("{n}! A new best!") } else { format!("Got it! {n}") };
+                            self.pet.speak(&say);
+                        }
+                    }
+                    Outcome::Missed => self.pet.speak("Aw, missed."),
+                    Outcome::Over => self.end_game(""),
+                }
+            }
+            Some(Game::Chase(c)) => {
+                let cursor = (self.activity.cursor.0 as f32, self.activity.cursor.1 as f32);
+                match c.step(dt, x + win.0 * 0.5, y, cursor) {
+                    Outcome::Caught => {
+                        self.memory.care.played(5.0);
+                        self.pet.goal = None;
+                        self.pet.hop();
+                        self.pet.speak("Got you!");
+                    }
+                    Outcome::Over => {
+                        let tags = c.tags;
+                        self.end_game(if tags > 0 { "Phew! That was fun." } else { "You're too quick!" });
+                    }
+                    _ if !c.resting() => self.pet.go_to(cursor.0 - win.0 * 0.5, 2.6),
+                    _ => self.pet.timer = self.pet.timer.max(0.5),
+                }
+            }
+            Some(Game::Hide(h)) => {
+                self.pet.timer = self.pet.timer.max(1.0);
+                let before = h.time;
+                if h.step(dt) {
+                    let (left, width) = (self.pet.screen.0, (self.pet.screen.2 - win.0).max(1.0));
+                    self.pet.x = left + self.pet.roll() * width;
+                    self.pet.say = None;
+                } else if !h.hidden() {
+                    let count = |t: f32| (play::COUNT_SECONDS - t).ceil() as u32;
+                    if before >= 0.8 && count(h.time) != count(before) {
+                        self.pet.speak(&format!("{}...", count(h.time)));
+                    }
+                } else if h.given_up() {
+                    self.memory.care.played(4.0);
+                    self.pet.hop();
+                    self.end_game("Here I am!");
+                } else if (before / 9.0) as u32 != (h.time / 9.0) as u32 {
+                    self.pet.speak("*giggle*");
+                }
+            }
+        }
+    }
+
+    fn send(&self, kind: &str, text: &str) {
+        if let Some(dir) = &self.bus_dir {
+            let _ = bus::send(dir, kind, text);
+        }
+    }
+
+    /// Messages between pets.
+    fn hear_pets(&mut self, kind: &str, text: &str) {
+        let me = self.memory.name.clone();
+        match kind {
+            social::AT => self.social.heard_at(&me, text),
+            social::HELLO | social::TAG => {
+                let Some(from) = text.strip_suffix(&format!(" {me}")) else { return };
+                if self.pet.asleep() || self.pet.focus || self.game.is_some() {
+                    return;
+                }
+                if kind == social::HELLO {
+                    self.reply = Some((1.0, format!("Hi, {from}!")));
+                } else {
+                    // tagged: run the other way
+                    let other = self.social.friends.get(from).map_or(self.pet.x + 1.0, |f| f.x);
+                    let away = if other > self.pet.x { -320.0 } else { 320.0 };
+                    let (left, right) = (self.pet.screen.0, self.pet.screen.0 + self.pet.screen.2 - self.pet.win.0);
+                    let to = if (left..=right).contains(&(self.pet.x + away)) { self.pet.x + away } else { self.pet.x - away };
+                    self.pet.go_to(to, 2.4);
+                    self.pet.speak("Eek! Can't catch me!");
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn step_social(&mut self, dt: f32) {
+        self.social.step(dt);
+        self.say_where_in -= dt;
+        if self.say_where_in <= 0.0 && self.can_move {
+            self.say_where_in = if self.social.friends.is_empty() { 5.0 } else { 2.0 };
+            self.send(social::AT, &social::at_text(&self.memory.name, self.pet.x, self.pet.asleep()));
+        }
+        if let Some((t, say)) = &mut self.reply {
+            *t -= dt;
+            if *t <= 0.0 {
+                let say = say.clone();
+                self.reply = None;
+                self.pet.hop();
+                self.pet.speak(&say);
+            }
+        }
+        if std::mem::take(&mut self.pet.arrived) {
+            match self.on_arrival.take() {
+                Some(Plan::Snuggle(name, _)) => {
+                    self.pet.state = State::Sleep;
+                    self.pet.timer = 0.0;
+                    self.pet.speak(&format!("*snuggles up to {name}*"));
+                }
+                Some(Plan::Visit(name, _)) => {
+                    self.pet.hop();
+                    self.pet.speak(&format!("There you are, {name}!"));
+                }
+                Some(Plan::Tag(_)) => {
+                    self.pet.hop();
+                    self.pet.speak("Got you!");
+                }
+                _ => {}
+            }
+        }
+        let free = self.game.is_none() && self.pet.goal.is_none() && !self.pet.focus && self.pet.alert <= 0.0 && self.pet.menu <= 0.0 && self.pet.state == State::Idle;
+        if !free || !self.can_move || !self.wander {
+            return;
+        }
+        let roll = self.pet.roll();
+        let me = self.memory.name.clone();
+        match self.social.decide(self.pet.x, self.pet.win.0, self.memory.care.energy, roll) {
+            Some(Plan::Greet(name)) => {
+                self.send(social::HELLO, &format!("{me} {name}"));
+                self.pet.hop();
+                self.pet.speak(&format!("Hi, {name}!"));
+            }
+            Some(Plan::Tag(name)) => {
+                self.send(social::TAG, &format!("{me} {name}"));
+                if let Some(f) = self.social.friends.get(&name) {
+                    self.pet.go_to(f.x, 1.8);
+                    self.pet.speak(&format!("Tag, {name}! You're it!"));
+                    self.on_arrival = Some(Plan::Tag(name));
+                }
+            }
+            Some(plan @ (Plan::Visit(_, x) | Plan::Snuggle(_, x))) => {
+                self.pet.go_to(x, 1.2);
+                if let Plan::Visit(name, _) = &plan {
+                    self.pet.speak(&format!("Wait for me, {name}!"));
+                }
+                self.on_arrival = Some(plan);
+            }
+            None => {}
+        }
+    }
+
+    fn step_care(&mut self, dt: f32) {
+        self.now_unix += dt as f64;
+        self.memory.care.pass(dt, self.pet.asleep());
+        self.eating = (self.eating - dt).max(0.0);
+        self.stroke_wait = (self.stroke_wait - dt).max(0.0);
+        let mood = self.memory.care.mood();
+        self.pet.nap_above = if mood == Mood::Tired { 0.55 } else { 0.93 };
+        self.care_save_in -= dt;
+        if self.care_save_in <= 0.0 || self.quit {
+            self.care_save_in = 60.0;
+            self.save_care();
+        }
+        self.complain_in -= dt;
+        if self.complain_in <= 0.0 && !self.pet.focus && !self.pet.asleep() && self.game.is_none() && self.pet.say.is_none() {
+            self.complain_in = 600.0;
+            match mood {
+                Mood::Hungry => self.pet.speak("My tummy is rumbling..."),
+                Mood::Lonely => self.pet.speak("Play with me?"),
+                Mood::Tired => self.pet.speak("*yawn*"),
+                _ => {}
+            }
+        }
+    }
+
     fn poked(&mut self) {
         self.music.sfx_at("pop", 0.6);
         self.memory.poked();
+        if self.stroke_wait <= 0.0 {
+            self.stroke_wait = 2.0;
+            self.memory.care.stroke();
+        }
         if self.memory.pokes % 25 == 0 {
             let say = format!("That's poke number {}.", self.memory.pokes);
             self.pet.speak(&say);
@@ -631,33 +1061,90 @@ impl CompanionApp {
 impl App for CompanionApp {
     fn ui(&mut self, _frame: &mut Frame, ov: &mut Overlay, _t: f32) {
         let s = self.scale;
-        let rgba = render_rgba(&self.pet, &mut self.renderer, &mut self.black, &mut self.white);
+        let (key, posed) = pose_of(&self.pet);
+        if self.drawn.as_ref().is_none_or(|d| d.0 != key) {
+            let rgba = render_rgba(&posed, &mut self.renderer, &mut self.black, &mut self.white);
+            self.drawn = Some((key, rgba));
+            self.renders += 1;
+        }
+        let rgba = self.drawn.as_ref().map(|d| d.1.clone()).unwrap_or_default();
         let (pw, ph) = (self.black.width() as u32, self.black.height() as u32);
         let (ox, oy) = self.pic_origin();
         let lift = if matches!(self.pet.state, State::Held) { -6.0 * s } else { 0.0 };
-        ov.stream("companion", Image { width: pw, height: ph, rgba }, (ox, oy + lift), (PIC.0 * s, PIC.1 * s), [1.0; 4]);
-        ov.hit(1, (ox + PIC.0 * s * 0.12, oy + PIC.1 * s * 0.18), (PIC.0 * s * 0.76, PIC.1 * s * 0.78));
+        // where the picture goes, which the games move about
+        let (mut dx, mut dy, mut visible) = (0.0, lift, true);
+        match &self.game {
+            Some(Game::Catch(c)) => dx = c.offset * s,
+            Some(Game::Hide(h)) if h.hidden() => dy = PIC.1 * s * h.sunk(),
+            Some(Game::Hide(h)) => visible = h.time < 0.8,
+            _ => {}
+        }
+        if visible {
+            ov.stream("companion", Image { width: pw, height: ph, rgba }, (ox + dx, oy + dy), (PIC.0 * s, PIC.1 * s), [1.0; 4]);
+            let top = oy + dy + PIC.1 * s * 0.18;
+            let bottom = (oy + dy + PIC.1 * s * 0.96).min(WIN.1 * s);
+            ov.hit(1, (ox + dx + PIC.0 * s * 0.12, top), (PIC.0 * s * 0.76, (bottom - top).max(0.0)));
+        }
         let white = [1.0, 1.0, 1.0, 1.0];
         let ink = [0.12, 0.1, 0.16, 1.0];
+        if self.eating > 0.0 {
+            // a biscuit that gets smaller
+            let r = (4.0 + 6.0 * (self.eating / 2.0)) * s;
+            let c = (WIN.0 * s * 0.5, WIN.1 * s * 0.8);
+            ov.fill_rounded((c.0 - r, c.1 - r), (r * 2.0, r * 2.0), r, [0.78, 0.55, 0.26, 1.0]);
+            ov.fill_rounded((c.0 - r * 0.35, c.1 - r * 0.45), (r * 0.3, r * 0.3), r * 0.15, [0.3, 0.18, 0.1, 1.0]);
+            ov.fill_rounded((c.0 + r * 0.15, c.1 + r * 0.1), (r * 0.3, r * 0.3), r * 0.15, [0.3, 0.18, 0.1, 1.0]);
+        }
+        if let Some(Game::Catch(c)) = &self.game {
+            let r = play::BALL_R * s;
+            let (bx, by) = (c.ball.0 * s, c.ball.1 * s);
+            ov.fill_rounded((bx - r, by - r), (r * 2.0, r * 2.0), r, [0.95, 0.3, 0.28, 1.0]);
+            ov.fill_rounded((bx - r * 0.45, by - r * 0.55), (r * 0.55, r * 0.55), r * 0.28, [1.0, 0.85, 0.8, 0.9]);
+            if !c.flying {
+                ov.hit(30, (bx - r * 1.6, by - r * 1.6), (r * 3.2, r * 3.2));
+            }
+        }
         if let Some((text, t)) = &self.pet.say {
             let a = (*t / 0.4).clamp(0.0, 1.0);
             let px = 15.0 * s;
-            let (tw, th) = ov.text_size(text, px);
-            let (bw, bh) = (tw + 22.0 * s, th + 14.0 * s);
-            let (bx, by) = ((WIN.0 * s - bw) * 0.5, 6.0 * s);
+            let lines = wrap(text, (WIN.0 - 30.0) * s, |l| ov.text_size(l, px).0);
+            let sizes: Vec<(f32, f32)> = lines.iter().map(|l| ov.text_size(l, px)).collect();
+            let tw = sizes.iter().fold(0.0f32, |m, s| m.max(s.0));
+            let th = sizes.first().map_or(px, |s| s.1);
+            let (bw, bh) = (tw + 22.0 * s, th * lines.len() as f32 + 12.0 * s);
+            let (bx, by) = ((WIN.0 * s - bw) * 0.5, 4.0 * s);
             ov.fill_rounded((bx, by), (bw, bh), 12.0 * s, [white[0], white[1], white[2], 0.95 * a]);
-            ov.label((bx + 11.0 * s, by + 7.0 * s), text, px, [ink[0], ink[1], ink[2], a]);
+            for (i, (line, size)) in lines.iter().zip(&sizes).enumerate() {
+                ov.label(((WIN.0 * s - size.0) * 0.5, by + 6.0 * s + th * i as f32), line, px, [ink[0], ink[1], ink[2], a]);
+            }
         }
-        if self.pet.menu > 0.0 {
+        if self.pet.menu > 0.0 && self.game.is_none() {
             let px = 14.0 * s;
-            let (bw, bh) = (62.0 * s, 26.0 * s);
-            let y = 44.0 * s;
-            for (i, (label, id)) in [("sleep", 20u32), ("bye", 21u32)].into_iter().enumerate() {
-                let x = WIN.0 * s * 0.5 + (i as f32 - 1.0) * (bw + 6.0 * s) + 3.0 * s;
-                ov.fill_rounded((x, y), (bw, bh), 8.0 * s, [0.2, 0.22, 0.32, 0.92]);
+            let button = |ov: &mut Overlay, x: f32, y: f32, w: f32, label: &str, id: u32| {
+                let (bw, bh) = (w * s, 26.0 * s);
+                ov.fill_rounded((x * s, y * s), (bw, bh), 8.0 * s, [0.2, 0.22, 0.32, 0.92]);
                 let (tw, _) = ov.text_size(label, px);
-                ov.label((x + (bw - tw) * 0.5, y + 4.0 * s), label, px, white);
-                ov.hit(id, (x, y), (bw, bh));
+                ov.label((x * s + (bw - tw) * 0.5, y * s + 4.0 * s), label, px, white);
+                ov.hit(id, (x * s, y * s), (bw, bh));
+            };
+            for (i, (label, id)) in [("feed", 22u32), ("play", 23), ("sleep", 20), ("bye", 21)].into_iter().enumerate() {
+                button(ov, 5.0 + i as f32 * 53.0, 58.0, 50.0, label, id);
+            }
+            if self.play_menu {
+                for (i, (label, id)) in [("catch", 24u32), ("chase", 25), ("hide", 26)].into_iter().enumerate() {
+                    button(ov, 17.0 + i as f32 * 64.0, 88.0, 58.0, label, id);
+                }
+            } else {
+                let c = self.memory.care;
+                ov.fill_rounded((5.0 * s, 88.0 * s), (209.0 * s, 24.0 * s), 8.0 * s, [0.2, 0.22, 0.32, 0.92]);
+                for (i, (label, v)) in [("food", c.full), ("rest", c.energy), ("joy", c.happy)].into_iter().enumerate() {
+                    let x = (11.0 + i as f32 * 69.0) * s;
+                    ov.label((x, 92.0 * s), label, 11.0 * s, white);
+                    let bar = (x + 29.0 * s, 98.0 * s);
+                    ov.fill_rounded(bar, (32.0 * s, 6.0 * s), 3.0 * s, [1.0, 1.0, 1.0, 0.2]);
+                    let colour = if v < 30.0 { [1.0, 0.6, 0.35, 1.0] } else { [0.5, 0.9, 0.6, 1.0] };
+                    ov.fill_rounded(bar, ((32.0 * v / 100.0).max(6.0) * s, 6.0 * s), 3.0 * s, colour);
+                }
             }
         }
         if self.pet.asleep() {
@@ -680,15 +1167,31 @@ impl App for CompanionApp {
             }
             UiEvent::Click(1) => {
                 self.drag_from = None;
-                if self.pet.asleep() {
+                if matches!(self.game, Some(Game::Hide(_))) {
+                    if matches!(&self.game, Some(Game::Hide(h)) if h.hidden()) {
+                        self.found();
+                    }
+                } else if matches!(self.game, Some(Game::Catch(_))) {
+                    self.toss();
+                } else if self.pet.asleep() {
                     self.pet.state = State::Hop;
                     self.pet.timer = 0.5;
                     self.pet.speak("Mm? I'm up.");
                 } else {
+                    self.play_menu = false;
                     self.pet.poke();
                     self.poked();
                 }
             }
+            UiEvent::Click(22) => self.feed(),
+            UiEvent::Click(23) => {
+                self.play_menu = !self.play_menu;
+                self.pet.menu = 5.0;
+            }
+            UiEvent::Click(24) => self.start_game(Game::Catch(Catch::default())),
+            UiEvent::Click(25) => self.start_game(Game::Chase(Chase::default())),
+            UiEvent::Click(26) => self.start_game(Game::Hide(Hide::default())),
+            UiEvent::Click(30) => self.toss(),
             UiEvent::Click(20) => self.pet.sleep(),
             UiEvent::Click(21) => {
                 self.pet.speak("Bye!");
@@ -716,7 +1219,11 @@ impl App for CompanionApp {
             self.pet.x = pos.0 as f32;
             self.pet.y = self.pet.ground();
         } else if let Some(c) = self.commanded {
-            if (pos.0 - c.0).abs() > 4 || (pos.1 - c.1).abs() > 4 {
+            let near = |c: &(i32, i32)| (pos.0 - c.0).abs() <= 4 && (pos.1 - c.1).abs() <= 4;
+            // while carried only the latest place counts; otherwise a late report of an earlier move is still ours
+            let ours = near(&c) || (!matches!(self.pet.state, State::Held) && self.recent.iter().any(near));
+            if !ours {
+                self.recent.clear();
                 // somebody moved it
                 self.pet.carried_to(pos.0 as f32, pos.1 as f32);
             }
@@ -725,13 +1232,21 @@ impl App for CompanionApp {
 
     fn tick(&mut self, dt: f32) {
         let dt = dt.min(0.1);
-        if let Some(l) = &mut self.listener {
-            for m in l.poll() {
-                match self.pet.hear(&m.kind) {
-                    Heard::Quit => self.quit = true,
-                    Heard::SessionDone => self.memory.focus_done(),
-                    Heard::Nothing => {}
+        let heard = self.listener.as_mut().map(bus::Listener::poll).unwrap_or_default();
+        for m in heard {
+            match self.pet.hear(&m.kind) {
+                Heard::Quit => self.quit = true,
+                Heard::SessionDone => {
+                    self.memory.focus_done();
+                    self.memory.care.played(5.0);
                 }
+                Heard::Nothing => self.hear_pets(&m.kind, &m.text),
+            }
+        }
+        self.step_care(dt);
+        if let Some(line) = self.notice.as_mut().and_then(|n| n.system(dt)) {
+            if !self.pet.focus && !self.pet.asleep() && self.game.is_none() {
+                self.pet.speak(line);
             }
         }
         self.save_in -= dt;
@@ -740,11 +1255,17 @@ impl App for CompanionApp {
             self.memory.save();
         }
         self.pet.react(dt, &self.activity);
-        self.pet.step(dt, self.wander && self.can_move && !self.pet.focus);
+        self.step_game(dt);
+        self.step_social(dt);
+        self.pet.step(dt, self.wander && self.can_move && !self.pet.focus && self.game.is_none());
         if self.can_move && !matches!(self.pet.state, State::Held) {
             let want = (self.pet.x.round() as i32, self.pet.y.round() as i32);
             if self.commanded != Some(want) {
                 self.commanded = Some(want);
+                self.recent.push_back(want);
+                if self.recent.len() > 30 {
+                    self.recent.pop_front();
+                }
                 self.cmds.push(WindowCommand::MoveTo(want.0, want.1));
             }
         } else if matches!(self.pet.state, State::Held) {
@@ -769,6 +1290,11 @@ impl App for CompanionApp {
         if self.login_args.is_some() {
             items.push((5, "Start at login on / off".to_string()));
         }
+        items.push((11, "Feed".to_string()));
+        items.push((12, "Play: catch".to_string()));
+        items.push((13, "Play: chase the pointer".to_string()));
+        items.push((14, "Play: hide and seek".to_string()));
+        items.push((15, "How are you?".to_string()));
         items.push((7, "Next kind".to_string()));
         items.push((8, "Next colour".to_string()));
         items.push((9, "Next accessory".to_string()));
@@ -815,6 +1341,11 @@ impl App for CompanionApp {
                 self.pet.speak("Bye!");
                 self.quit = true;
             }
+            11 => self.feed(),
+            12 => self.start_game(Game::Catch(Catch::default())),
+            13 => self.start_game(Game::Chase(Chase::default())),
+            14 => self.start_game(Game::Hide(Hide::default())),
+            15 => self.how_are_you(),
             7 => {
                 let mut l = self.pet.look;
                 l.species = l.species.next();
@@ -1197,5 +1728,159 @@ mod tests {
         }
         let (mint, _) = shot(Look { colour: Colour::Mint, ..base });
         assert_ne!(mint, plain);
+    }
+
+    fn placed(mut a: CompanionApp) -> CompanionApp {
+        a.window_info(WindowInfo { pos: Some((500, 700)), size: (220, 270), screen_pos: (0, 0), screen_size: Some((1920, 1080)) });
+        a.tick(0.016);
+        a
+    }
+
+    fn frame(a: &mut CompanionApp) -> std::sync::Arc<vexlo::overlay::Shared> {
+        use ratatui::{Terminal, backend::TestBackend};
+        let shared = vexlo::overlay::Shared::new();
+        let mut term = Terminal::new(TestBackend::new(30, 15)).unwrap();
+        vexlo::app::render_frame(a, &mut term, &shared, (8.0, 18.0), REGULAR, 0.0).unwrap();
+        shared
+    }
+
+    fn said(a: &CompanionApp) -> &str {
+        a.pet.say.as_ref().map_or("", |s| s.0.as_str())
+    }
+
+    /// Run for a while, telling it the window is wherever it asked to be.
+    fn run(a: &mut CompanionApp, seconds: f32) {
+        for _ in 0..(seconds * 20.0) as u32 {
+            a.tick(0.05);
+            for c in a.window_commands() {
+                if let WindowCommand::MoveTo(x, y) = c {
+                    a.window_info(WindowInfo { pos: Some((x, y)), size: (220, 270), screen_pos: (0, 0), screen_size: Some((1920, 1080)) });
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_still_pet_is_not_rendered_again_for_every_frame() {
+        let mut a = placed(CompanionApp::new(1, 0.5, false));
+        for _ in 0..60 {
+            a.tick(1.0 / 60.0);
+            frame(&mut a);
+        }
+        assert!((8..=40).contains(&a.renders), "{}", a.renders);
+    }
+
+    #[test]
+    fn the_menu_feeds_it_and_offers_games() {
+        let mut a = placed(CompanionApp::new(1, 1.0, false));
+        a.memory.care.full = 20.0;
+        a.event(UiEvent::Click(1));
+        let shared = frame(&mut a);
+        assert_eq!(shared.hit_test((30.0, 70.0)), Some(22), "feed");
+        assert_eq!(shared.hit_test((83.0, 70.0)), Some(23), "play");
+        a.event(UiEvent::Click(22));
+        assert_eq!(said(&a), "Nom nom!");
+        assert!(a.memory.care.full > 45.0 && a.eating > 0.0);
+        a.event(UiEvent::Click(23));
+        assert_eq!(frame(&mut a).hit_test((45.0, 100.0)), Some(24), "catch");
+        a.memory.care.full = 99.0;
+        a.tray_selected(11);
+        assert_eq!(said(&a), "No thanks, I'm full.");
+        a.tray_selected(15);
+        assert!(said(&a).starts_with("I'm "), "{}", said(&a));
+    }
+
+    #[test]
+    fn catch_is_played_by_clicking_the_ball() {
+        let mut a = placed(CompanionApp::new(5, 1.0, false));
+        a.tray_selected(12);
+        let ball = match &a.game {
+            Some(Game::Catch(c)) => c.ball,
+            g => panic!("{g:?}"),
+        };
+        assert_eq!(frame(&mut a).hit_test(ball), Some(30));
+        let mut tosses = 0;
+        while a.game.is_some() && tosses < 40 {
+            if matches!(&a.game, Some(Game::Catch(c)) if !c.flying) {
+                a.event(UiEvent::Click(30));
+                tosses += 1;
+            }
+            run(&mut a, 3.0);
+        }
+        assert!(a.game.is_none(), "it ends with a miss or ten catches");
+        assert!(a.memory.best_catch as u32 <= 10);
+    }
+
+    #[test]
+    fn hide_and_seek_hides_it_somewhere_else_until_it_is_clicked() {
+        let mut a = placed(CompanionApp::new(2, 1.0, true));
+        let start = a.pet.x;
+        a.tray_selected(14);
+        a.event(UiEvent::Click(1));
+        assert!(a.game.is_some(), "no finding it before it has hidden");
+        run(&mut a, 4.0);
+        assert!((a.pet.x - start).abs() > 1.0, "moved from {start}");
+        let shared = frame(&mut a);
+        assert_eq!(shared.hit_test((110.0, 130.0)), None, "only the top of its head peeks up");
+        assert_eq!(shared.hit_test((110.0, 262.0)), Some(1));
+        a.event(UiEvent::Click(1));
+        assert!(a.game.is_none());
+        assert!(said(&a).starts_with("You found me!"));
+        a.tray_selected(14);
+        run(&mut a, 40.0);
+        assert!(a.game.is_none(), "it gives up after half a minute");
+    }
+
+    #[test]
+    fn it_chases_the_pointer_only_where_it_can_see_it_and_no_games_during_focus() {
+        let mut a = placed(CompanionApp::new(1, 1.0, false));
+        a.tray_selected(13);
+        assert!(a.game.is_none());
+        let mut act = Activity::default();
+        act.available = true;
+        act.cursor = (1500, 900);
+        a.desktop(&act);
+        a.tray_selected(13);
+        run(&mut a, 8.0);
+        assert!(matches!(&a.game, Some(Game::Chase(c)) if c.tags > 0), "{:?} {}", a.game, a.pet.x);
+        assert!((a.pet.x - (1500.0 - 110.0)).abs() < 45.0, "{}", a.pet.x);
+        run(&mut a, 15.0);
+        assert!(a.game.is_none());
+        a.pet.hear("focus-start");
+        a.tray_selected(12);
+        assert!(a.game.is_none());
+    }
+
+    #[test]
+    fn two_pets_find_each_other_and_say_hello() {
+        let d = dir("social");
+        let mk = |n: &str, i: usize, x: i32| {
+            let mut a = CompanionApp::new(i as u32 + 3, 1.0, true).with_identity(n, i, Settings::in_memory(), Some(d.clone()), 100);
+            a.window_info(WindowInfo { pos: Some((x, 700)), size: (220, 270), screen_pos: (0, 0), screen_size: Some((1920, 1080)) });
+            a.pet.say = None;
+            a.pet.state = State::Idle;
+            a.pet.timer = 1000.0;
+            a
+        };
+        let (mut a, mut b) = (mk("Ay", 0, 500), mk("Bee", 1, 640));
+        let mut lines = vec![];
+        for _ in 0..200 {
+            for p in [&mut a, &mut b] {
+                p.pet.timer = p.pet.timer.max(10.0);
+                p.tick(0.05);
+                lines.extend(p.pet.say.as_ref().map(|s| s.0.clone()));
+            }
+        }
+        assert!(lines.iter().any(|l| l == "Hi, Bee!"), "{lines:?}");
+        assert!(lines.iter().any(|l| l == "Hi, Ay!"), "{lines:?}");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn long_remarks_are_wrapped() {
+        let width = |l: &str| l.len() as f32;
+        assert_eq!(wrap("one two three four", 9.0, width), ["one two", "three", "four"]);
+        assert_eq!(wrap("short", 9.0, width), ["short"]);
+        assert!(wrap("", 9.0, width).is_empty());
     }
 }

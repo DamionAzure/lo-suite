@@ -1,9 +1,14 @@
-//! Desktop shell: one winit window running any `App` on the GPU backend.
+//! Desktop shell: one winit window running any `App`.
+//!
+//! It draws with the graphics card, or entirely on the CPU (see [`crate::cpu`]). Which one is chosen by
+//! [`Render`]: by default the `VEXLO_RENDER` environment variable (`auto`, `gpu` or `cpu`), where `auto` means
+//! the graphics card, falling back to the CPU if there is none that works.
 
 use std::{num::NonZeroU32, sync::Arc, time::Instant};
 
 use ratatui::{
     Terminal,
+    backend::TestBackend,
     crossterm::event::{KeyCode, KeyEvent, KeyModifiers},
 };
 use ratatui_wgpu::{Builder, Dimensions, Font, WgpuBackend};
@@ -18,17 +23,68 @@ use winit::{
 
 use crate::{
     app::{App, Config, WindowCommand, WindowInfo, render_frame},
+    cpu::{CpuRenderer, Look, present},
     input::{Pointer, UiEvent},
     overlay::{OverlayProcessor, Shared},
 };
 
 type Term = Terminal<WgpuBackend<'static, 'static, OverlayProcessor>>;
 
+/// What draws the window.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Render {
+    /// The graphics card, or the CPU if the graphics card cannot be used.
+    #[default]
+    Auto,
+    /// The graphics card only.
+    Gpu,
+    /// The CPU only: no graphics API is touched.
+    Cpu,
+}
+
+impl Render {
+    pub fn parse(s: &str) -> Option<Render> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "" | "auto" => Some(Render::Auto),
+            "gpu" => Some(Render::Gpu),
+            "cpu" | "software" => Some(Render::Cpu),
+            _ => None,
+        }
+    }
+
+    /// What `VEXLO_RENDER` asks for (`Auto` if unset; a note on stderr if it is something else).
+    pub fn from_env() -> Render {
+        let v = std::env::var("VEXLO_RENDER").unwrap_or_default();
+        Render::parse(&v).unwrap_or_else(|| {
+            eprintln!("vexlo: VEXLO_RENDER='{v}' is not auto, gpu or cpu; using auto");
+            Render::Auto
+        })
+    }
+}
+
+/// How often a CPU-drawn window is redrawn when nothing happens.
+const CPU_FRAME: std::time::Duration = std::time::Duration::from_millis(33);
+
+struct CpuScreen {
+    term: Terminal<TestBackend>,
+    renderer: CpuRenderer,
+    presenter: present::Presenter,
+    transparent: bool,
+}
+
+enum Screen {
+    Gpu(Box<Term>),
+    Cpu(Box<CpuScreen>),
+}
+
 struct Shell<A: App> {
     cfg: Config,
     app: A,
     window: Option<Arc<Window>>,
-    terminal: Option<Term>,
+    screen: Option<Screen>,
+    render: Render,
+    /// When a CPU-drawn window is next due.
+    next_frame: Instant,
     start: Instant,
     last: Instant,
     shared: Arc<Shared>,
@@ -135,6 +191,12 @@ impl<A: App> Shell<A> {
     }
 }
 
+/// Whole cells that fit a window, at least one each way.
+fn grid_size(cell: (f32, f32), size: (u32, u32)) -> (u16, u16) {
+    let fit = |px: u32, cell: f32| ((px as f32 / cell.max(1.0)) as u32).clamp(1, 1000) as u16;
+    (fit(size.0, cell.0), fit(size.1, cell.1))
+}
+
 /// Ask the system to keep this window out of the taskbar, where there is a way.
 fn skip_taskbar(attrs: WindowAttributes, skip: bool) -> WindowAttributes {
     if !skip {
@@ -160,6 +222,15 @@ impl<A: App> ApplicationHandler for Shell<A> {
         if !self.visible {
             self.watch(0.1);
             event_loop.set_control_flow(winit::event_loop::ControlFlow::WaitUntil(Instant::now() + std::time::Duration::from_millis(100)));
+        } else if matches!(self.screen, Some(Screen::Cpu(_))) {
+            // pace the CPU renderer instead of redrawing as fast as it can
+            if Instant::now() >= self.next_frame {
+                if let Some(w) = &self.window {
+                    w.request_redraw();
+                }
+            } else {
+                event_loop.set_control_flow(winit::event_loop::ControlFlow::WaitUntil(self.next_frame));
+            }
         }
     }
 
@@ -191,31 +262,8 @@ impl<A: App> ApplicationHandler for Shell<A> {
                 Err(e) => eprintln!("vexlo: no tray icon: {e}"),
             }
         }
-        let size = window.inner_size();
-
-        let mut builder = Builder::<OverlayProcessor>::from_font_and_user_data(
-            Font::new(self.cfg.regular).expect("regular font"),
-            self.shared.clone(),
-        );
-        if let Some(bold) = self.cfg.bold {
-            // Bold text is drawn with a different font family.
-            builder = builder.with_bold_fonts([Font::new(bold).expect("bold font")]);
-        }
-        builder = builder
-            .with_font_size_px(self.cfg.font_px)
-            .with_bg_color(self.cfg.bg)
-            .with_fg_color(self.cfg.fg)
-            .with_width_and_height(Dimensions {
-                width: NonZeroU32::new(size.width.max(1)).unwrap(),
-                height: NonZeroU32::new(size.height.max(1)).unwrap(),
-            });
-        let backend = if style.transparent {
-            pollster::block_on(build_transparent(builder, window.clone()))
-        } else {
-            pollster::block_on(builder.build_with_target(window.clone())).expect("build wgpu backend")
-        };
-
-        self.terminal = Some(Terminal::new(backend).expect("create terminal"));
+        let screen = self.open_screen(window.clone(), style.transparent);
+        self.screen = Some(screen);
         window.request_redraw();
         self.window = Some(window);
     }
@@ -235,12 +283,60 @@ impl<A: App> ApplicationHandler for Shell<A> {
 }
 
 impl<A: App> Shell<A> {
+    fn open_screen(&self, window: Arc<Window>, transparent: bool) -> Screen {
+        if self.render != Render::Cpu {
+            match self.open_gpu(window.clone(), transparent) {
+                Ok(t) => return Screen::Gpu(Box::new(t)),
+                Err(e) if self.render == Render::Gpu => panic!("vexlo: the graphics card could not be used: {e}"),
+                Err(e) => eprintln!("vexlo: the graphics card could not be used ({e}); drawing on the CPU instead"),
+            }
+        }
+        let see_through = transparent && present::can_be_transparent(&window);
+        if transparent && !see_through {
+            eprintln!("vexlo: CPU drawing cannot make a see-through window on this system; the window will be opaque");
+        }
+        let s = window.inner_size();
+        let (cols, rows) = grid_size(self.cell, (s.width, s.height));
+        Screen::Cpu(Box::new(CpuScreen {
+            term: Terminal::new(TestBackend::new(cols, rows)).expect("create terminal"),
+            renderer: CpuRenderer::new(self.cfg.regular, self.cfg.bold),
+            presenter: present::Presenter::new(window).expect("vexlo: could not draw to this window"),
+            transparent: see_through,
+        }))
+    }
+
+    fn open_gpu(&self, window: Arc<Window>, transparent: bool) -> Result<Term, String> {
+        let size = window.inner_size();
+        let mut builder = Builder::<OverlayProcessor>::from_font_and_user_data(Font::new(self.cfg.regular).ok_or("bad regular font")?, self.shared.clone());
+        if let Some(bold) = self.cfg.bold {
+            // Bold text is drawn with a different font family.
+            builder = builder.with_bold_fonts([Font::new(bold).ok_or("bad bold font")?]);
+        }
+        builder = builder
+            .with_font_size_px(self.cfg.font_px)
+            .with_bg_color(self.cfg.bg)
+            .with_fg_color(self.cfg.fg)
+            .with_width_and_height(Dimensions { width: NonZeroU32::new(size.width.max(1)).unwrap(), height: NonZeroU32::new(size.height.max(1)).unwrap() });
+        let backend = if transparent {
+            pollster::block_on(build_transparent(builder, window))?
+        } else {
+            pollster::block_on(builder.build_with_target(window)).map_err(|e| e.to_string())?
+        };
+        Terminal::new(backend).map_err(|e| e.to_string())
+    }
+
     fn window_event_inner(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
             WindowEvent::Resized(size) => {
-                if let Some(t) = self.terminal.as_mut() {
-                    t.backend_mut().resize(size.width.max(1), size.height.max(1));
+                match self.screen.as_mut() {
+                    Some(Screen::Gpu(t)) => t.backend_mut().resize(size.width.max(1), size.height.max(1)),
+                    Some(Screen::Cpu(c)) => {
+                        let (cols, rows) = grid_size(self.cell, (size.width, size.height));
+                        c.term.backend_mut().resize(cols, rows);
+                        c.presenter.invalidate();
+                    }
+                    None => {}
                 }
             }
             WindowEvent::ModifiersChanged(m) => self.mods = m.state(),
@@ -306,6 +402,11 @@ impl<A: App> Shell<A> {
                 }
             }
             WindowEvent::Focused(false) => self.app.focus_lost(),
+            WindowEvent::Occluded(false) => {
+                if let Some(Screen::Cpu(c)) = self.screen.as_mut() {
+                    c.presenter.invalidate();
+                }
+            }
             WindowEvent::RedrawRequested => {
                 let now = Instant::now();
                 let dt = now.duration_since(self.last).as_secs_f32();
@@ -320,26 +421,33 @@ impl<A: App> Shell<A> {
                     self.app.window_info(WindowInfo { pos: w.outer_position().ok().map(|p| (p.x, p.y)), size: (s.width, s.height), screen_pos, screen_size });
                 }
                 self.app.tick(dt);
-                if let Some(term) = self.terminal.as_mut() {
-                    let t = self.start.elapsed().as_secs_f32();
+                let t = self.start.elapsed().as_secs_f32();
+                if let (Some(screen), Some(w)) = (self.screen.as_mut(), &self.window) {
                     // the grid is stretched over the window: place overlays on the stretched cells
-                    let cell = match &self.window {
-                        Some(w) => {
-                            let s = w.inner_size();
-                            crate::app::fit_cell(self.cell, (s.width, s.height))
+                    let s = w.inner_size();
+                    let cell = crate::app::fit_cell(self.cell, (s.width, s.height));
+                    match screen {
+                        Screen::Gpu(term) => render_frame(&mut self.app, term, &self.shared, cell, self.cfg.regular, t).expect("draw"),
+                        Screen::Cpu(c) => {
+                            render_frame(&mut self.app, &mut c.term, &self.shared, cell, self.cfg.regular, t).expect("draw");
+                            let look = Look { bg: self.cfg.bg, fg: self.cfg.fg, transparent: c.transparent };
+                            let canvas = c.renderer.render(c.term.backend().buffer(), &self.shared, (s.width, s.height), look, t);
+                            if let Err(e) = c.presenter.present(canvas) {
+                                eprintln!("vexlo: could not show the frame: {e}");
+                            }
                         }
-                        None => self.cell,
-                    };
-                    render_frame(&mut self.app, term, &self.shared, cell, self.cfg.regular, t)
-                        .expect("draw");
+                    }
                 }
                 self.flush_app_requests();
                 if self.app.should_quit() {
                     event_loop.exit();
                     return;
                 }
-                // Continuous redraw (an `animating()` hook would save battery later).
-                if let Some(w) = &self.window {
+                // Continuous redraw (an `animating()` hook would save battery later). The CPU renderer is
+                // paced by `about_to_wait` instead.
+                if matches!(self.screen, Some(Screen::Cpu(_))) {
+                    self.next_frame = now + CPU_FRAME;
+                } else if let Some(w) = &self.window {
                     w.request_redraw();
                 }
             }
@@ -350,14 +458,14 @@ impl<A: App> Shell<A> {
 
 /// Build the backend for a see-through window: ask the GPU which alpha modes the surface can do and use one that
 /// blends with the desktop. Falls back to the ordinary (opaque) backend, with a note on stderr, if none does.
-async fn build_transparent(builder: Builder<'static, OverlayProcessor>, window: Arc<Window>) -> WgpuBackend<'static, 'static, OverlayProcessor> {
+async fn build_transparent(builder: Builder<'static, OverlayProcessor>, window: Arc<Window>) -> Result<WgpuBackend<'static, 'static, OverlayProcessor>, String> {
     use ratatui_wgpu::wgpu::{self, CompositeAlphaMode};
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor { backends: wgpu::Backends::default(), flags: wgpu::InstanceFlags::default(), ..wgpu::InstanceDescriptor::new_without_display_handle() });
-    let surface = instance.create_surface(window).expect("create surface");
+    let surface = instance.create_surface(window).map_err(|e| e.to_string())?;
     let adapter = instance
         .request_adapter(&wgpu::RequestAdapterOptions { compatible_surface: Some(&surface), ..Default::default() })
         .await
-        .expect("find a graphics adapter");
+        .map_err(|e| e.to_string())?;
     let modes = surface.get_capabilities(&adapter).alpha_modes;
     let pick = [CompositeAlphaMode::PreMultiplied, CompositeAlphaMode::PostMultiplied].into_iter().find(|m| modes.contains(m));
     let mut builder = builder.with_instance(instance);
@@ -365,7 +473,7 @@ async fn build_transparent(builder: Builder<'static, OverlayProcessor>, window: 
         Some(mode) => builder = builder.with_alpha_mode(mode).with_transparent_background(true),
         None => eprintln!("vexlo: this graphics setup cannot make a see-through window (alpha modes: {modes:?}); the window will be opaque"),
     }
-    builder.build_with_surface(surface).await.expect("build wgpu backend")
+    builder.build_with_surface(surface).await.map_err(|e| e.to_string())
 }
 
 /// Ctrl+V, Cmd+V (and Ctrl+Shift+V) or Shift+Insert.
@@ -442,8 +550,13 @@ fn map_key(key: &Key, mods: ModifiersState) -> Option<KeyEvent> {
     Some(KeyEvent::new(code, m))
 }
 
-/// Open a window and run `app` until it asks to quit or the window closes.
+/// Open a window and run `app` until it asks to quit or the window closes. `VEXLO_RENDER` picks the renderer.
 pub fn run<A: App>(cfg: Config, app: A) {
+    run_with(cfg, app, Render::from_env());
+}
+
+/// [`run`] with the renderer chosen by the program.
+pub fn run_with<A: App>(cfg: Config, app: A, render: Render) {
     let mut builder = EventLoop::builder();
     #[cfg(target_os = "macos")]
     if app.window_style().skip_taskbar {
@@ -457,7 +570,9 @@ pub fn run<A: App>(cfg: Config, app: A) {
         cfg,
         app,
         window: None,
-        terminal: None,
+        screen: None,
+        render,
+        next_frame: Instant::now(),
         start: Instant::now(),
         last: Instant::now(),
         shared: Shared::new(),

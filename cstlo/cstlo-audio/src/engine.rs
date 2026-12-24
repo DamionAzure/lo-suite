@@ -82,6 +82,8 @@ pub struct Engine {
     scratch: Vec<f32>,
     /// A track asked for before the music had finished loading; started as soon as it arrives.
     deferred: Option<String>,
+    /// Peak of the latest mixed audio, decaying (for level meters).
+    level: f32,
 }
 
 impl Engine {
@@ -101,6 +103,7 @@ impl Engine {
             volume: 0.8,
             scratch: vec![0.0; CHUNK * 2],
             deferred: None,
+            level: 0.0,
         }
     }
 
@@ -266,6 +269,11 @@ impl Engine {
     /// Length of one pass of a track, in seconds.
     pub fn track_loop_seconds(&self, name: &str) -> Option<f32> {
         self.tracks.get(name).map(|t| t.frames as f32 / self.rate as f32)
+    }
+
+    /// How loud the latest output was, 0..1: its peak, falling away slowly. For level meters.
+    pub fn level(&self) -> f32 {
+        self.level.min(1.0)
     }
 
     pub fn voice_count(&self) -> usize {
@@ -451,9 +459,12 @@ impl Engine {
             v.pos += take;
         }
         self.voices.retain(|v| v.pos < v.sample.frames());
+        let mut peak = 0.0f32;
         for x in out.iter_mut() {
             *x = soft_clip(*x * self.volume);
+            peak = peak.max(x.abs());
         }
+        self.level = peak.max(self.level * 0.9);
         self.scratch = scratch;
     }
 }

@@ -1,7 +1,7 @@
 //! The timer widget: a pomodoro cycle (focus, short break, focus ... a long break every few sessions) and a plain
 //! countdown. The timing is plain code (`Pomodoro`, `Countdown`) that is told how much time passed; the pets hear
 //! about what happens through board messages (see `Ev::kind`).
-use crate::frame::{ACCENT, BODY_ID, BUTTON, Body, GOOD, Io, Painter, TEXT, WARM, with_alpha};
+use crate::frame::{ACCENT, BODY_ID, BUTTON, Body, DIM, GOOD, Io, Painter, TEXT, WARM, with_alpha};
 use vexlo::settings::Settings;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -217,6 +217,62 @@ impl Countdown {
     }
 }
 
+/// Days since 1970-01-01 (Howard Hinnant's method), to tell how long ago a date was.
+pub fn day_number(y: i32, m: u32, d: u32) -> i64 {
+    let y = if m <= 2 { y as i64 - 1 } else { y as i64 };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = (m as i64 + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + d as i64 - 1;
+    era * 146_097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719_468
+}
+
+/// Focus stretches finished on each of the last days.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct History {
+    /// (day number, stretches, minutes), oldest first.
+    pub days: Vec<(i64, u32, u32)>,
+}
+
+impl History {
+    pub fn add(&mut self, day: i64, minutes: u32) {
+        match self.days.iter_mut().find(|d| d.0 == day) {
+            Some(d) => {
+                d.1 += 1;
+                d.2 += minutes;
+            }
+            None => self.days.push((day, 1, minutes)),
+        }
+        self.days.sort_unstable();
+        self.days.retain(|d| d.0 > day - 7);
+    }
+
+    pub fn today(&self, day: i64) -> (u32, u32) {
+        self.days.iter().find(|d| d.0 == day).map_or((0, 0), |d| (d.1, d.2))
+    }
+
+    /// Stretches and minutes in the seven days ending today.
+    pub fn week(&self, day: i64) -> (u32, u32) {
+        self.days.iter().filter(|d| d.0 > day - 7 && d.0 <= day).fold((0, 0), |a, d| (a.0 + d.1, a.1 + d.2))
+    }
+
+    pub fn to_text(&self) -> String {
+        self.days.iter().map(|d| format!("{}:{}:{}", d.0, d.1, d.2)).collect::<Vec<_>>().join(",")
+    }
+
+    pub fn parse(text: &str) -> History {
+        let one = |s: &str| {
+            let mut it = s.split(':');
+            Some((it.next()?.parse().ok()?, it.next()?.parse().ok()?, it.next()?.parse().ok()?))
+        };
+        History { days: text.split(',').filter_map(one).take(7).collect() }
+    }
+}
+
+fn hours_text(minutes: u32) -> String {
+    if minutes >= 60 { format!("{}h {:02}m", minutes / 60, minutes % 60) } else { format!("{minutes}m") }
+}
+
 /// "24:07" (or "1:02:03" past an hour), rounding the seconds up so it reads 0:01 until it is over.
 pub fn clock_text(seconds: f32) -> String {
     let s = seconds.max(0.0).ceil() as u64;
@@ -238,11 +294,14 @@ pub struct TimerBody {
     /// Play the `focus` track while focusing and the `break` track during breaks.
     pub soundtrack: bool,
     music_loading: bool,
+    pub history: History,
+    day: i64,
+    unsaved: bool,
 }
 
 impl Default for TimerBody {
     fn default() -> Self {
-        TimerBody { mode: Mode::Pomodoro, pomo: Pomodoro::default(), count: Countdown::default(), music: cstlo_audio::Music::silent(), soundtrack: false, music_loading: false }
+        TimerBody { mode: Mode::Pomodoro, pomo: Pomodoro::default(), count: Countdown::default(), music: cstlo_audio::Music::silent(), soundtrack: false, music_loading: false, history: History::default(), day: 0, unsaved: false }
     }
 }
 
@@ -255,6 +314,10 @@ const MINUS5: u32 = BODY_ID + 5;
 const MINUS1: u32 = BODY_ID + 6;
 const PLUS1: u32 = BODY_ID + 7;
 const PLUS5: u32 = BODY_ID + 8;
+const FOCUS_LESS: u32 = BODY_ID + 9;
+const FOCUS_MORE: u32 = BODY_ID + 10;
+const BREAK_LESS: u32 = BODY_ID + 11;
+const BREAK_MORE: u32 = BODY_ID + 12;
 const T_GO: u32 = 100;
 const T_RESET: u32 = 101;
 const T_SKIP: u32 = 102;
@@ -299,8 +362,17 @@ impl TimerBody {
 
     fn emit(&mut self, io: &mut Io, events: Vec<Ev>) {
         self.sounds(&events);
+        if events.contains(&Ev::FocusDone) {
+            self.day = day_number(io.now.year, io.now.month, io.now.day);
+            self.history.add(self.day, (self.pomo.focus / 60.0).round() as u32);
+            self.unsaved = true;
+        }
         let pomo = &self.pomo;
         for e in events {
+            // tells the music widget not to play over the timer's own soundtrack
+            if self.soundtrack && matches!(e, Ev::FocusStart | Ev::FocusPause | Ev::BreakStart | Ev::BreakOver) {
+                io.send("timer-soundtrack", "on");
+            }
             let text = match e {
                 Ev::FocusStart | Ev::FocusPause => format!("{} min focus", (pomo.focus / 60.0).round()),
                 Ev::FocusDone => format!("session {} done", pomo.done),
@@ -331,6 +403,20 @@ impl TimerBody {
         }
     }
 
+    /// Change the focus (by 5) or short break (by 1) length, in minutes. Not while the timer is running.
+    fn adjust_length(&mut self, phase: Phase, steps: i32) {
+        if self.pomo.running {
+            return;
+        }
+        let untouched = self.pomo.left >= self.pomo.total();
+        match phase {
+            Phase::Focus => self.pomo.focus = ((self.pomo.focus / 60.0).round() + steps as f32 * 5.0).clamp(5.0, 90.0) * 60.0,
+            _ => self.pomo.short = ((self.pomo.short / 60.0).round() + steps as f32).clamp(1.0, 30.0) * 60.0,
+        }
+        // a phase that is part way through keeps what is left of it
+        self.pomo.left = if untouched { self.pomo.total() } else { self.pomo.left.min(self.pomo.total()) };
+    }
+
     fn skip(&mut self, io: &mut Io) {
         if self.mode == Mode::Pomodoro {
             let ev = self.pomo.skip();
@@ -345,7 +431,7 @@ impl Body for TimerBody {
     }
 
     fn size(&self) -> (u32, u32) {
-        (W as u32, 200)
+        (W as u32, 244)
     }
 
     fn default_pos(&self) -> (i32, i32) {
@@ -354,6 +440,7 @@ impl Body for TimerBody {
 
     fn tick(&mut self, dt: f32, io: &mut Io) {
         let dt = dt.min(5.0);
+        self.day = day_number(io.now.year, io.now.month, io.now.day);
         let ev = self.pomo.tick(dt);
         self.emit(io, ev);
         for e in self.count.tick(dt) {
@@ -405,6 +492,13 @@ impl Body for TimerBody {
                     let x = W * 0.5 - (every as f32 * 14.0) * 0.5 + i as f32 * 14.0 + 3.0;
                     p.rect(x, 178.0, 8.0, 8.0, 4.0, if i < shown { WARM } else { [1.0, 1.0, 1.0, 0.15] });
                 }
+                if !running {
+                    for (x, label, secs, less, more) in [(14.0, "focus", self.pomo.focus, FOCUS_LESS, FOCUS_MORE), (134.0, "break", self.pomo.short, BREAK_LESS, BREAK_MORE)] {
+                        p.button(less, x, 192.0, 24.0, 20.0, "-", BUTTON);
+                        p.dyn_centered(x + 56.0, 193.0, &format!("{label} {}", (secs / 60.0).round()), 13.0, DIM);
+                        p.button(more, x + 88.0, 192.0, 24.0, 20.0, "+", BUTTON);
+                    }
+                }
             }
             Mode::Countdown => {
                 p.button(GO, 14.0, 138.0, 96.0, 30.0, if running { "Pause" } else { "Start" }, with_alpha(ACCENT, 0.7));
@@ -416,6 +510,14 @@ impl Body for TimerBody {
                 }
             }
         }
+        let (n, minutes) = self.history.today(self.day);
+        let (week, _) = self.history.week(self.day);
+        let tally = format!("today {n} done, {}   7 days: {week}", hours_text(minutes));
+        p.dyn_centered(W * 0.5, 220.0, &tally, 13.0, if n > 0 { TEXT } else { DIM });
+    }
+
+    fn take_unsaved(&mut self) -> bool {
+        std::mem::take(&mut self.unsaved)
     }
 
     fn click(&mut self, id: u32, io: &mut Io) {
@@ -429,6 +531,10 @@ impl Body for TimerBody {
             MINUS1 => self.count.adjust(-1),
             PLUS1 => self.count.adjust(1),
             PLUS5 => self.count.adjust(5),
+            FOCUS_LESS => self.adjust_length(Phase::Focus, -1),
+            FOCUS_MORE => self.adjust_length(Phase::Focus, 1),
+            BREAK_LESS => self.adjust_length(Phase::Short, -1),
+            BREAK_MORE => self.adjust_length(Phase::Short, 1),
             _ => {}
         }
     }
@@ -451,6 +557,7 @@ impl Body for TimerBody {
                         (true, _) => self.music.play("break"),
                         _ => {}
                     }
+                    io.send("timer-soundtrack", "on");
                 } else {
                     self.music.stop(2.0);
                 }
@@ -473,6 +580,7 @@ impl Body for TimerBody {
             self.count.left = self.count.set;
         }
         self.soundtrack = s.get_bool("soundtrack").unwrap_or(false);
+        self.history = s.get("history").map(History::parse).unwrap_or_default();
         if s.get("mode") == Some("countdown") {
             self.mode = Mode::Countdown;
         }
@@ -485,6 +593,7 @@ impl Body for TimerBody {
         s.set("every", self.pomo.every);
         s.set("countdown_min", (self.count.set / 60.0).round());
         s.set("soundtrack", self.soundtrack);
+        s.set("history", self.history.to_text());
         s.set("mode", if self.mode == Mode::Countdown { "countdown" } else { "pomodoro" });
     }
 }
@@ -692,5 +801,55 @@ mod tests {
         assert_eq!(music.playing().as_deref(), Some("break"));
         b.tray_selected(T_MUSIC, &mut io);
         assert!(!b.soundtrack);
+    }
+
+    #[test]
+    fn finished_stretches_are_tallied_by_day_saved_and_forgotten_after_a_week() {
+        assert_eq!(day_number(1970, 1, 1), 0);
+        assert_eq!(day_number(2024, 3, 1) - day_number(2024, 2, 28), 2);
+        assert_eq!(day_number(2027, 1, 1) - day_number(2026, 12, 31), 1);
+        let mut b = TimerBody::default();
+        b.pomo.focus = 60.0;
+        b.pomo.left = 60.0;
+        let mut io = new_io();
+        b.go(&mut io);
+        for _ in 0..70 {
+            b.tick(1.0, &mut io);
+        }
+        let day = day_number(2026, 12, 14);
+        assert_eq!(b.history.today(day), (1, 1));
+        assert!(b.take_unsaved() && !b.take_unsaved());
+        b.history.add(day - 6, 25);
+        b.history.add(day, 25);
+        assert_eq!(b.history.week(day), (3, 51));
+        let mut s = Settings::in_memory();
+        b.store(&mut s);
+        let mut c = TimerBody::default();
+        c.load(&s);
+        assert_eq!(c.history, b.history);
+        c.history.add(day + 1, 25);
+        assert_eq!(c.history.days.len(), 2, "the day a week back has dropped off");
+        assert!(History::parse("junk,1:2,").days.is_empty());
+    }
+
+    #[test]
+    fn lengths_change_only_while_stopped_and_stay_sensible() {
+        let mut b = TimerBody::default();
+        let mut io = new_io();
+        b.click(FOCUS_MORE, &mut io);
+        b.click(BREAK_LESS, &mut io);
+        assert_eq!((b.pomo.focus, b.pomo.short, b.pomo.left), (1800.0, 240.0, 1800.0));
+        for _ in 0..40 {
+            b.click(FOCUS_LESS, &mut io);
+            b.click(BREAK_LESS, &mut io);
+        }
+        assert_eq!((b.pomo.focus, b.pomo.short), (300.0, 60.0));
+        b.click(GO, &mut io);
+        b.click(FOCUS_MORE, &mut io);
+        assert_eq!(b.pomo.focus, 300.0, "locked while running");
+        b.tick(5.0, &mut io);
+        b.click(GO, &mut io);
+        b.click(FOCUS_MORE, &mut io);
+        assert_eq!((b.pomo.focus, b.pomo.left), (600.0, 295.0), "a paused stretch keeps what is left");
     }
 }

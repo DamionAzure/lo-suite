@@ -182,25 +182,21 @@ Small see-through, always-on-top windows built like the companion: drag to move 
 faint x to close, a tray icon (hide/show, the widget's own choices, start at login, quit all), `--scale`, `--no-tray`
 and `--autostart on|off|status`.
 
-- `vexlo-widgets clock`: time, date and a month calendar (click it to open or close the calendar; `<` and `>` browse,
-  clicking the month name comes back to today). 12/24 hour, Monday/Sunday week start and seconds are tray choices.
-- `vexlo-widgets timer`: a pomodoro cycle (25 / 5, a 15 minute break after every fourth stretch; lengths can be
-  changed in `widget-timer.cfg`) and a plain countdown set by the minute. Focus starts and ends are posted on the
-  shared board for the pets.
-- `vexlo-widgets meters`: CPU (with a minute of history), memory, load and uptime, read from `/proc`. **Linux only
-  for now**; elsewhere the widget says so rather than showing made-up numbers.
-- `vexlo-widgets all` starts the three, each in its own process.
+- `vexlo-widgets clock`: time, date and a month calendar (click it). Opened, it also has a daily alarm (snooze or stop
+  when it rings; it rings only while the widget is running) and a second time zone set in half-hour steps from UTC (no
+  daylight-saving rules).
+- `vexlo-widgets timer`: a pomodoro cycle and a countdown. While stopped, `-` and `+` change the focus and break
+  lengths. It keeps a tally of finished sessions for today and the last seven days.
+- `vexlo-widgets meters`: CPU and each core, memory, disk, network, battery, load and uptime. **Linux only for now.**
+- `vexlo-widgets music`: play, stop, previous and next for the built-in focus, break, explore and battle tracks, with
+  volume, "energy" (how many layers play) and a level meter. It can follow the timer. It plays only this built-in
+  music; it does not control other players.
+- `vexlo-widgets all` starts the four, each in its own process. `--cpu` draws without the graphics card.
 
-How they are put together: `src/settings.rs` (a `key=value` file per program, written by renaming a temporary file),
-`src/bus.rs` (a text file every program appends a line to and reads from where it stopped; `vexlo::bus`), and in
-`apps/widgets` a `Body` trait (size, draw, click) that `WidgetApp` wraps into an `App`. The date maths, the timer and
-the `/proc` parsers are plain code with tests.
+## Drawing without a graphics card
 
-**Things to know.** The overlay keeps every distinct text string it has ever drawn, so the widgets draw changing text
-(the time, counters) one character at a time instead of as whole strings; whole-string `label` calls with changing
-text would grow memory for as long as the program runs. The board is a plain file, so a message can be lost if two
-programs start a fresh file in the same instant; it is for pet chatter, not for anything important.
-
-**Untested caveat:** all of this has been compiled and unit-tested on Linux only, and drawn headlessly (a small CPU copy
-of the overlay shader, in `examples/widget_shots.rs`). Nobody has seen it on a real desktop, a real GPU window,
-Windows or macOS.
+`VEXLO_RENDER=cpu` (or `--cpu` on the widgets and the companion) draws with the processor and `softbuffer`; `gpu`
+insists on the graphics card; the default, `auto`, falls back to the processor if the graphics card cannot be set up.
+In CPU mode see-through windows work on Linux/X11 only (they are opaque on Windows, macOS and Wayland), text is drawn
+one character at a time (no ligatures or complex shaping) and box lines are one pixel wide. `wgpu` is still compiled
+in. Tried only on a virtual X display, not on real hardware.

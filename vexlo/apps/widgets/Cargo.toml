@@ -14,6 +14,9 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 # with the `sound` feature, which is on by default; build with --no-default-features for a silent timer).
 cstlo-audio = { path = "../../../cstlo/cstlo-audio" }
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2" # disk space for the meters
+
 [features]
 default = ["sound"]
 sound = ["cstlo-audio/output"]

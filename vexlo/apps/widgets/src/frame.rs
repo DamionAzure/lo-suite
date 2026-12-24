@@ -66,6 +66,12 @@ pub trait Body {
     fn draw(&mut self, p: &mut Painter);
     /// A click on region `id` (1 is a click on the panel itself).
     fn click(&mut self, _id: u32, _io: &mut Io) {}
+    /// A message another program (or widget) put on the board.
+    fn heard(&mut self, _kind: &str, _text: &str, _io: &mut Io) {}
+    /// True once after the body changed something worth saving without being clicked (a finished session, say).
+    fn take_unsaved(&mut self) -> bool {
+        false
+    }
     /// Extra tray menu items; ids from 100.
     fn tray_items(&self) -> Vec<(u32, String)> {
         vec![]
@@ -366,10 +372,15 @@ impl App for WidgetApp {
             for m in l.poll() {
                 if m.kind == "quit-all" {
                     self.quit = true;
+                } else {
+                    self.body.heard(&m.kind, &m.text, &mut self.io);
                 }
             }
         }
         self.flush();
+        if self.body.take_unsaved() {
+            self.save();
+        }
     }
 
     fn tray(&self) -> Option<TraySpec> {

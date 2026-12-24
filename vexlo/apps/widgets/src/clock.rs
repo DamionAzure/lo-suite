@@ -2,6 +2,7 @@
 //! asked for the local time right now).
 use crate::frame::{ACCENT, BODY_ID, BUTTON, Body, DIM, Io, Painter, TEXT, WARM, with_alpha};
 use chrono::{Datelike, Local, Timelike};
+use cstlo_audio::Music;
 use vexlo::settings::Settings;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -90,24 +91,124 @@ pub struct ClockBody {
     pub h24: bool,
     pub monday_first: bool,
     pub seconds: bool,
+    pub alarm: Alarm,
+    /// Plays the alarm (silent unless the program gives it a sound card).
+    pub music: Music,
+    /// Seconds the alarm has been ringing.
+    ringing: Option<f32>,
+    /// A second time zone, as minutes ahead of UTC.
+    pub zone: i32,
+    pub show_zone: bool,
+    /// This computer's minutes ahead of UTC (replaced in tests).
+    pub local_offset: fn() -> i32,
+}
+
+/// An alarm that rings every day at the same time while it is on and the clock widget is running.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Alarm {
+    pub on: bool,
+    /// Minutes after midnight.
+    pub at: u32,
+    snooze: Option<u32>,
+    /// (year, month, day, minute) it last went off, so it rings once.
+    fired: Option<(i32, u32, u32, u32)>,
+}
+
+impl Default for Alarm {
+    fn default() -> Self {
+        Alarm { on: false, at: 7 * 60 + 30, snooze: None, fired: None }
+    }
+}
+
+impl Alarm {
+    /// True once when its time (or a snooze) arrives.
+    pub fn due(&mut self, now: &Now) -> bool {
+        if !self.on {
+            return false;
+        }
+        let minute = now.hour * 60 + now.minute;
+        let key = (now.year, now.month, now.day, minute);
+        if (minute != self.at && self.snooze != Some(minute)) || self.fired == Some(key) {
+            return false;
+        }
+        self.fired = Some(key);
+        self.snooze = None;
+        true
+    }
+
+    pub fn adjust(&mut self, minutes: i32) {
+        self.at = (self.at as i32 + minutes).rem_euclid(24 * 60) as u32;
+        self.snooze = None;
+    }
+
+    pub fn text(&self) -> String {
+        format!("{:02}:{:02}", self.at / 60, self.at % 60)
+    }
+}
+
+/// "UTC+05:30" for 330.
+pub fn zone_name(offset: i32) -> String {
+    let sign = if offset < 0 { '-' } else { '+' };
+    format!("UTC{sign}{:02}:{:02}", offset.abs() / 60, offset.abs() % 60)
+}
+
+/// The time of day (hour, minute) in a zone, from the local time and both zones' offsets.
+pub fn zone_time(now: &Now, local_offset: i32, offset: i32) -> (u32, u32) {
+    let m = (now.hour as i32 * 60 + now.minute as i32 - local_offset + offset).rem_euclid(24 * 60) as u32;
+    (m / 60, m % 60)
+}
+
+fn system_offset() -> i32 {
+    Local::now().offset().local_minus_utc() / 60
 }
 
 impl Default for ClockBody {
     fn default() -> Self {
         let now = Now::local();
-        ClockBody { now, expanded: false, view: (now.year, now.month), h24: true, monday_first: true, seconds: true }
+        ClockBody { now, expanded: false, view: (now.year, now.month), h24: true, monday_first: true, seconds: true, alarm: Alarm::default(), music: Music::silent(), ringing: None, zone: 0, show_zone: false, local_offset: system_offset }
     }
 }
 
 const W: u32 = 250;
 const COLLAPSED: u32 = 112;
-const EXPANDED: u32 = 286;
+const EXPANDED: u32 = 348;
+const STATUS: u32 = 20;
+const RINGING: u32 = 38;
 const PREV: u32 = BODY_ID;
 const NEXT: u32 = BODY_ID + 1;
 const THIS_MONTH: u32 = BODY_ID + 2;
+const HOUR_LESS: u32 = BODY_ID + 3;
+const HOUR_MORE: u32 = BODY_ID + 4;
+const MIN_LESS: u32 = BODY_ID + 5;
+const MIN_MORE: u32 = BODY_ID + 6;
+const ALARM_ON: u32 = BODY_ID + 7;
+const ZONE_LESS: u32 = BODY_ID + 8;
+const ZONE_MORE: u32 = BODY_ID + 9;
+const ZONE_ON: u32 = BODY_ID + 10;
+const SNOOZE: u32 = BODY_ID + 11;
+const DISMISS: u32 = BODY_ID + 12;
 const T_24H: u32 = 100;
 const T_WEEK: u32 = 101;
 const T_SECONDS: u32 = 102;
+
+impl ClockBody {
+    /// A clock whose alarm sounds through `music`.
+    pub fn with_music(music: Music) -> ClockBody {
+        ClockBody { music, ..ClockBody::default() }
+    }
+
+    fn base_height(&self) -> u32 {
+        match (self.expanded, self.show_zone || self.alarm.on) {
+            (true, _) => EXPANDED,
+            (false, true) => COLLAPSED + STATUS,
+            (false, false) => COLLAPSED,
+        }
+    }
+
+    pub fn is_ringing(&self) -> bool {
+        self.ringing.is_some()
+    }
+}
 
 impl Body for ClockBody {
     fn name(&self) -> &'static str {
@@ -115,19 +216,34 @@ impl Body for ClockBody {
     }
 
     fn size(&self) -> (u32, u32) {
-        (W, if self.expanded { EXPANDED } else { COLLAPSED })
+        (W, self.base_height() + if self.ringing.is_some() { RINGING } else { 0 })
     }
 
     fn default_pos(&self) -> (i32, i32) {
         (60, 60)
     }
 
-    fn tick(&mut self, _dt: f32, io: &mut Io) {
+    fn tick(&mut self, dt: f32, io: &mut Io) {
         let day_changed = (io.now.year, io.now.month, io.now.day) != (self.now.year, self.now.month, self.now.day);
         if day_changed && self.view == (self.now.year, self.now.month) {
             self.view = (io.now.year, io.now.month);
         }
         self.now = io.now;
+        if let Some(t) = &mut self.ringing {
+            let before = (*t / 3.0) as u32;
+            *t += dt;
+            if *t > 60.0 {
+                self.ringing = None; // nobody is there
+            } else if (*t / 3.0) as u32 != before {
+                self.music.sfx("alarm");
+            }
+        }
+        if self.alarm.due(&self.now) {
+            self.ringing = Some(0.0);
+            self.music.sfx("alarm");
+            let at = format!("{:02}:{:02}", self.now.hour, self.now.minute);
+            io.send("alarm", &at);
+        }
     }
 
     fn draw(&mut self, p: &mut Painter) {
@@ -147,9 +263,37 @@ impl Body for ClockBody {
         }
         let date = format!("{} {} {}", WEEKDAYS[self.now.weekday() as usize], self.now.day, MONTHS[(self.now.month as usize - 1).min(11)]);
         p.dyn_centered(W as f32 * 0.5, 72.0, &date, 17.0, with_alpha(TEXT, 0.9));
+        if self.ringing.is_some() {
+            let y = self.base_height() as f32;
+            p.button(SNOOZE, 14.0, y - 2.0, 108.0, 28.0, "Snooze 5 min", BUTTON);
+            p.button(DISMISS, 128.0, y - 2.0, 108.0, 28.0, "Stop alarm", WARM);
+        }
+        let zone = {
+            let (h, m) = zone_time(&self.now, (self.local_offset)(), self.zone);
+            let (t, suffix) = format_time(&Now { hour: h, minute: m, ..self.now }, self.h24);
+            format!("{} {t} {suffix}", zone_name(self.zone))
+        };
         if !self.expanded {
+            if self.show_zone {
+                p.dyn_text(16.0, 98.0, &zone, 13.0, DIM);
+            }
+            if self.alarm.on {
+                let text = format!("alarm {}", self.alarm.text());
+                let w = p.dyn_width(&text, 13.0);
+                p.dyn_text(W as f32 - 16.0 - w, 98.0, &text, 13.0, ACCENT);
+            }
             return;
         }
+        // alarm and second zone, under the calendar
+        p.dyn_text(14.0, 294.0, &self.alarm.text(), 17.0, if self.alarm.on { ACCENT } else { DIM });
+        for (i, (id, label)) in [(HOUR_LESS, "-h"), (HOUR_MORE, "+h"), (MIN_LESS, "-5"), (MIN_MORE, "+5")].into_iter().enumerate() {
+            p.button(id, 66.0 + i as f32 * 30.0, 292.0, 28.0, 24.0, label, BUTTON);
+        }
+        p.button(ALARM_ON, 190.0, 292.0, 46.0, 24.0, if self.alarm.on { "On" } else { "Off" }, if self.alarm.on { with_alpha(ACCENT, 0.6) } else { BUTTON });
+        p.dyn_text(14.0, 324.0, &zone, 13.0, if self.show_zone { TEXT } else { DIM });
+        p.button(ZONE_LESS, 156.0, 320.0, 16.0, 22.0, "-", BUTTON);
+        p.button(ZONE_MORE, 174.0, 320.0, 16.0, 22.0, "+", BUTTON);
+        p.button(ZONE_ON, 192.0, 320.0, 44.0, 22.0, if self.show_zone { "On" } else { "Off" }, if self.show_zone { with_alpha(ACCENT, 0.6) } else { BUTTON });
         // calendar
         let (y, m) = self.view;
         p.button(PREV, 14.0, 104.0, 30.0, 26.0, "<", BUTTON);
@@ -190,6 +334,26 @@ impl Body for ClockBody {
             PREV => self.view = shift_month(self.view.0, self.view.1, -1),
             NEXT => self.view = shift_month(self.view.0, self.view.1, 1),
             THIS_MONTH => self.view = (self.now.year, self.now.month),
+            HOUR_LESS => self.alarm.adjust(-60),
+            HOUR_MORE => self.alarm.adjust(60),
+            MIN_LESS => self.alarm.adjust(-5),
+            MIN_MORE => self.alarm.adjust(5),
+            ALARM_ON => {
+                self.alarm.on = !self.alarm.on;
+                self.alarm.snooze = None;
+                if !self.alarm.on {
+                    self.ringing = None;
+                }
+            }
+            // half-hour steps, from UTC-12 to UTC+14
+            ZONE_LESS => self.zone = (self.zone - 30).max(-12 * 60),
+            ZONE_MORE => self.zone = (self.zone + 30).min(14 * 60),
+            ZONE_ON => self.show_zone = !self.show_zone,
+            SNOOZE => {
+                self.alarm.snooze = Some((self.now.hour * 60 + self.now.minute + 5) % (24 * 60));
+                self.ringing = None;
+            }
+            DISMISS => self.ringing = None,
             _ => {}
         }
     }
@@ -212,6 +376,10 @@ impl Body for ClockBody {
         self.monday_first = s.get_bool("monday_first").unwrap_or(self.monday_first);
         self.seconds = s.get_bool("seconds").unwrap_or(self.seconds);
         self.expanded = s.get_bool("expanded").unwrap_or(self.expanded);
+        self.alarm.on = s.get_bool("alarm_on").unwrap_or(false);
+        self.alarm.at = s.get_i64("alarm_at").filter(|m| (0..24 * 60).contains(m)).map_or(self.alarm.at, |m| m as u32);
+        self.zone = s.get_i64("zone").filter(|m| (-12 * 60..=14 * 60).contains(m)).map_or(0, |m| m as i32);
+        self.show_zone = s.get_bool("show_zone").unwrap_or(false);
     }
 
     fn store(&self, s: &mut Settings) {
@@ -219,6 +387,10 @@ impl Body for ClockBody {
         s.set("monday_first", self.monday_first);
         s.set("seconds", self.seconds);
         s.set("expanded", self.expanded);
+        s.set("alarm_on", self.alarm.on);
+        s.set("alarm_at", self.alarm.at);
+        s.set("zone", self.zone);
+        s.set("show_zone", self.show_zone);
     }
 }
 
@@ -344,5 +516,57 @@ mod tests {
         let mut c = ClockBody::default();
         c.load(&s);
         assert!(!c.h24 && !c.monday_first && !c.seconds);
+    }
+
+    #[test]
+    fn the_alarm_rings_once_at_its_time_can_snooze_and_gives_up() {
+        let mut b = ClockBody::default();
+        let mut io = Io { now: at(2026, 3, 3, 7, 29), out: vec![] };
+        b.click(ALARM_ON, &mut io);
+        b.tick(1.0, &mut io);
+        assert!(!b.is_ringing() && io.out.is_empty());
+        io.now = at(2026, 3, 3, 7, 30);
+        b.tick(1.0, &mut io);
+        assert!(b.is_ringing());
+        assert_eq!(io.out, vec![("alarm".to_string(), "07:30".to_string())]);
+        assert_eq!(b.size().1, COLLAPSED + STATUS + RINGING);
+        b.click(SNOOZE, &mut io);
+        b.tick(1.0, &mut io);
+        assert!(!b.is_ringing(), "the same minute does not ring twice");
+        io.now = at(2026, 3, 3, 7, 35);
+        b.tick(1.0, &mut io);
+        assert!(b.is_ringing(), "the snooze");
+        for _ in 0..61 {
+            b.tick(1.0, &mut io);
+        }
+        assert!(!b.is_ringing(), "it stops by itself");
+        io.now = at(2026, 3, 4, 7, 30);
+        b.tick(1.0, &mut io);
+        assert!(b.is_ringing(), "and rings again the next day");
+        b.click(DISMISS, &mut io);
+        assert!(!b.is_ringing());
+    }
+
+    #[test]
+    fn the_second_zone_is_worked_out_from_both_offsets_and_saved() {
+        assert_eq!(zone_name(330), "UTC+05:30");
+        assert_eq!(zone_name(-480), "UTC-08:00");
+        assert_eq!(zone_time(&at(2026, 1, 1, 23, 45), 60, 330), (4, 15), "over midnight");
+        assert_eq!(zone_time(&at(2026, 1, 1, 1, 0), 0, -480), (17, 0));
+        let mut b = ClockBody::default();
+        let mut io = Io { now: at(2026, 1, 1, 0, 0), out: vec![] };
+        for _ in 0..40 {
+            b.click(ZONE_MORE, &mut io);
+        }
+        assert_eq!(b.zone, 14 * 60);
+        b.click(ZONE_ON, &mut io);
+        b.click(HOUR_LESS, &mut io);
+        b.click(MIN_LESS, &mut io);
+        let mut s = Settings::in_memory();
+        b.store(&mut s);
+        let mut c = ClockBody::default();
+        c.load(&s);
+        assert_eq!((c.zone, c.show_zone, c.alarm.text()), (14 * 60, true, "06:25".to_string()));
+        assert_eq!(c.size().1, COLLAPSED + STATUS);
     }
 }
