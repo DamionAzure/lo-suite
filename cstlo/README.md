@@ -825,3 +825,5 @@ In the Vexlo app, `--scene FILE` runs a scene file and **watches it**: save the 
 Prism is an imperative, retained-mode scene graph: a `Scene` holds nodes, meshes, materials and lights; you change it by hand; the renderer is a pure function of the scene; physics, animators and water are separate objects you update. It is not an ECS. Scene files are the declarative layer on top.
 
 (The desktop companion, which uses the prism renderer for a see-through pet window with a tray icon, start-at-login and pointer/idle reactions, lives in `vexlo/apps/cstlo`; see `vexlo/README.md`. Not run on a real desktop.)
+
+`cstlo-audio` is the music and sound engine (synthesized instruments, a text score format, layers that follow the game, stems). See its README; try `cargo run -p cstlo-audio --release --bin lo-audio -- demo`.

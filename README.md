@@ -26,6 +26,7 @@ cd cstlo && cargo run --release -p cstlo-prism --example tactics_demo   # hex ta
 cd vexlo && cargo run --release -p cstlo-vexlo --bin cstlo-tactics-vexlo # the tactics game in a window
 cd vexlo && cargo run --release -p cstlo-vexlo --bin cstlo-companion-vexlo -- --pets 2 --look cat,mint,bow
 cd vexlo && cargo run --release -p widgets-vexlo --bin vexlo-widgets -- all
+cd cstlo && cargo run --release -p cstlo-audio --bin lo-audio -- demo -o demo   # music as WAV files
 ```
 
 - **Tactics game** (`cstlo/cstlo-prism`, played from `vexlo/apps/cstlo`): flat-top hex columns with heights, one
@@ -38,8 +39,16 @@ cd vexlo && cargo run --release -p widgets-vexlo --bin vexlo-widgets -- all
 - **Widgets** (`vexlo/apps/widgets`): see-through desktop widgets: a clock with a month calendar, a pomodoro and
   countdown timer (the pets cheer you on through focus sessions), and CPU/memory meters (Linux only for now).
   `cargo run --release -p widgets-vexlo --bin vexlo-widgets -- all`.
+- **Music and sound** (`cstlo/cstlo-audio`): our own pure-Rust audio engine. Synthesized instruments, a small text
+  format for scores, layers that fade in and out with game intensity, track changes and jingles that wait for the
+  beat, and your own recorded stems. The tactics game uses it (explore and battle music, jingles, effects), the
+  companion pops when poked, the timer chimes and can play focus/break music; all take `--mute`. Never listened to
+  by its author: only timing and levels are tested. It has backends for rodio, cpal, SDL2, miniaudio, OpenAL, JACK
+  and PipeWire, adapters for Kira and Bevy, a web build (`cstlo/cstlo-audio-wasm`) and a CLAP/VST3 instrument
+  (`cstlo/cstlo-audio-clap`). It reads MIDI, SoundFonts, tracker modules and FLAC/MP3/Ogg/Opus/AAC, and writes
+  FLAC and Ogg. None has been heard on real hardware; its README says how far each one was tested.
 
-Honest limits: the window, tray and desktop-watching code has only been compiled and unit-tested on Linux in a
+Honest limits: nobody has heard the music yet (see above). The window, tray and desktop-watching code has only been compiled and unit-tested on Linux in a
 sandbox with no display. The Windows and macOS paths have not been compiled, and none of it has been run on a real
 desktop. Wayland gives no pointer or idle information and no taskbar control, and GNOME needs the AppIndicator
 extension for tray icons. Details are in `vexlo/README.md`.

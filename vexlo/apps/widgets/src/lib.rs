@@ -7,6 +7,7 @@
 pub mod clock;
 pub mod frame;
 pub mod meters;
+pub mod sound;
 pub mod timer;
 
 pub use frame::{Body, WidgetApp, config};

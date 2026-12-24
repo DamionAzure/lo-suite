@@ -1,0 +1,52 @@
+# Fighting: faster, D minor, drums and bass from the start; the lead joins when things get desperate.
+track battle
+  tempo 128
+  bars 8
+  quantize bar
+  fade 2
+  crossfade 2
+
+  layer drive
+    instrument bass
+    style root
+    chords Dm Bb F C Dm Bb A A
+    gain 0.9
+
+  layer pad
+    instrument pad
+    chords Dm Bb F C Dm Bb A A
+    reverb 0.2
+    gain 0.6
+
+  layer drums
+    kick x.x.x.x.
+    snare ..x...x.
+    hat xxxxxxxx|xxxxxxxX
+    reverb 0.08
+
+  layer stabs
+    from 0.4
+    instrument lead
+    style stab
+    octave 4
+    chords Dm Bb F C Dm Bb A A
+    pan 0.25
+    gain 0.45
+
+  layer arp
+    from 0.6
+    instrument pluck
+    style arp
+    octave 5
+    chords Dm Bb F C Dm Bb A A
+    reverb 0.2
+    pan -0.3
+    gain 0.7
+
+  layer lead
+    from 0.8
+    instrument lead
+    octave 5
+    notes D5:0.5 F5:0.5 A5:1 G5:0.5 F5:0.5 E5:1 D5:0.5 F5:0.5 A5:0.5 C6:0.5 Bb5:2 A5:1 r:1
+    reverb 0.3
+    gain 0.65

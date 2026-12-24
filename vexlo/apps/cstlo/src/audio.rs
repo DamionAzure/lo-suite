@@ -2,10 +2,12 @@
 //!
 //! Every effect is synthesized in code by default; a folder of `wav`, `flac` or `mp3` files named after the
 //! effects (`gun.wav`, `boom.flac`, `win.mp3` ... see [`cstlo::air::Sfx::name`]) replaces any of them.
-//! Playback goes through the [`Output`] trait: rodio when built with the `sound` feature (the default),
-//! nothing otherwise, and a recorder in the tests.
+//! Playback goes through the [`Output`] trait: the music engine's sound effects ([`EngineOut`], which uses
+//! whatever backend the engine has; with the `sound` feature that is rodio), nothing otherwise, and a recorder
+//! in the tests.
 
 use cstlo::air::{SAMPLE_RATE, Sfx, find_sound_file, synth};
+use cstlo_audio::{Music, backend::Audio, sample::Sample};
 use std::{
     collections::HashMap,
     path::{Path, PathBuf},
@@ -74,19 +76,22 @@ impl Sound {
         s
     }
 
-    /// Open the default audio device (rodio) and load the effects. Falls back to silence with a message.
+    /// Open the default audio device through the music engine and load the effects. Falls back to silence, with
+    /// a message saying why.
     pub fn open(dir: Option<&Path>) -> Sound {
-        #[cfg(feature = "sound")]
-        {
-            match RodioOut::new() {
-                Ok(o) => return Sound::with_output(Box::new(o), dir),
-                Err(e) => eprintln!("sound: no audio device ({e}); playing silently"),
-            }
+        match cstlo_audio::backend::open_sfx_or_silent(false) {
+            (Some(audio), _) => Sound::with_output(Box::new(EngineOut::with_audio(audio)), dir),
+            (None, _) => Sound::silent(),
         }
-        #[cfg(not(feature = "sound"))]
-        eprintln!("sound: built without the `sound` feature; playing silently");
-        let _ = dir;
-        Sound::silent()
+    }
+
+    /// Play through an engine that the program already has open (its music, say), so there is only one
+    /// connection to the sound card.
+    pub fn with_music(music: Music, dir: Option<&Path>) -> Sound {
+        if !music.is_active() {
+            return Sound::silent();
+        }
+        Sound::with_output(Box::new(EngineOut::new(music)), dir)
     }
 
     pub fn is_active(&self) -> bool {
@@ -146,68 +151,39 @@ fn decode(_path: &Path) -> Result<Clip, String> {
     Err("built without the `sound` feature".into())
 }
 
-#[cfg(feature = "sound")]
-struct RodioOut {
-    _stream: rodio::OutputStream,
-    handle: rodio::OutputStreamHandle,
+/// Plays clips through the music engine (`cstlo-audio`), so this game shares one sound system, one device and
+/// one volume with the music and with every other program that uses the engine. Each distinct clip is handed to
+/// the engine the first time it is played.
+pub struct EngineOut {
+    music: Music,
+    names: HashMap<usize, String>,
+    /// The open backend, when this output opened one itself (rather than sharing a [`Music`]).
+    _audio: Option<Audio>,
 }
 
-#[cfg(feature = "sound")]
-impl RodioOut {
-    fn new() -> Result<RodioOut, String> {
-        let (_stream, handle) = rodio::OutputStream::try_default().map_err(|e| e.to_string())?;
-        Ok(RodioOut { _stream, handle })
+impl EngineOut {
+    /// Share an engine that something else keeps open.
+    pub fn new(music: Music) -> EngineOut {
+        EngineOut { music, names: HashMap::new(), _audio: None }
+    }
+
+    /// Own a backend that was opened for this.
+    pub fn with_audio(audio: Audio) -> EngineOut {
+        EngineOut { music: audio.music(), names: HashMap::new(), _audio: Some(audio) }
     }
 }
 
-#[cfg(feature = "sound")]
-impl Output for RodioOut {
+impl Output for EngineOut {
     fn play(&mut self, clip: &Clip, volume: f32) {
-        let _ = self.handle.play_raw(ClipSource {
-            samples: clip.samples.clone(),
-            pos: 0,
-            channels: clip.channels,
-            rate: clip.rate,
-            gain: volume,
+        let id = std::sync::Arc::as_ptr(&clip.samples) as usize;
+        let music = &self.music;
+        let name = self.names.entry(id).or_insert_with(|| {
+            let name = format!("air-{id}");
+            let sample = Sample::from_interleaved(clip.rate, clip.channels as usize, &clip.samples);
+            music.with(|e| e.add_sfx(&name, sample));
+            name
         });
-    }
-}
-
-/// Plays a clip straight out of its shared buffer, so playing an effect copies nothing.
-#[cfg(feature = "sound")]
-struct ClipSource {
-    samples: std::sync::Arc<Vec<f32>>,
-    pos: usize,
-    channels: u16,
-    rate: u32,
-    gain: f32,
-}
-
-#[cfg(feature = "sound")]
-impl Iterator for ClipSource {
-    type Item = f32;
-    fn next(&mut self) -> Option<f32> {
-        let s = self.samples.get(self.pos)?;
-        self.pos += 1;
-        Some(s * self.gain)
-    }
-}
-
-#[cfg(feature = "sound")]
-impl rodio::Source for ClipSource {
-    fn current_frame_len(&self) -> Option<usize> {
-        None
-    }
-    fn channels(&self) -> u16 {
-        self.channels
-    }
-    fn sample_rate(&self) -> u32 {
-        self.rate
-    }
-    fn total_duration(&self) -> Option<std::time::Duration> {
-        Some(std::time::Duration::from_secs_f64(
-            self.samples.len() as f64 / (self.rate as f64 * self.channels as f64),
-        ))
+        self.music.sfx_at(name, volume);
     }
 }
 
@@ -241,6 +217,28 @@ pub mod tests {
         let mut silent = Sound::silent();
         silent.play(vec![Sfx::Win], 1.0);
         assert!(!silent.is_active());
+    }
+
+    #[test]
+    fn the_air_game_plays_through_the_music_engine_and_shares_it() {
+        use cstlo_audio::{Engine, backend::{Audio, Manual}};
+        let manual = Manual::new();
+        let audio = Audio::start_with(&manual, Engine::with_sfx(cstlo_audio::backend::RATE)).unwrap();
+        let music = audio.music();
+        // the program's own music engine is shared: the air game opens nothing of its own
+        let mut s = Sound::with_music(music.clone(), None);
+        assert!(s.is_active());
+        assert!(manual.pump(512).unwrap().iter().all(|x| *x == 0.0), "quiet before anything happens");
+        s.play(vec![Sfx::Boom], 0.016);
+        let heard = manual.pump(4000).unwrap();
+        assert!(heard.iter().any(|x| x.abs() > 0.05), "the boom comes out of the engine");
+        assert_eq!(music.with(|e| e.voice_count()), Some(1), "still ringing");
+        s.play(vec![Sfx::Boom], 0.016);
+        assert_eq!(music.with(|e| e.voice_count()), Some(1), "rate limit still applies");
+        s.muted = true;
+        s.play(vec![Sfx::Win], 5.0);
+        assert_eq!(music.with(|e| e.voice_count()), Some(1), "muted");
+        assert!(!Sound::with_music(Music::silent(), None).is_active());
     }
 
     #[cfg(feature = "sound")]

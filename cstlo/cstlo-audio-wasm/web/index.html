@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cstlo-audio in the browser</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; }
+  button { font: inherit; padding: .4rem .9rem; margin: .2rem .2rem .2rem 0; }
+  #log { color: #666; min-height: 1.5em; }
+</style>
+<h1>cstlo-audio in the browser</h1>
+<p>The same engine as the native one, compiled to WebAssembly and running in an AudioWorklet. Serve this folder over
+HTTP (modules do not load from <code>file://</code>), then press Start.</p>
+<p><button id="start">Start</button></p>
+<div id="controls" hidden>
+  <p>Music:
+    <button data-play="explore">explore</button>
+    <button data-play="battle">battle</button>
+    <button data-play="focus">focus</button>
+    <button data-play="break">break</button>
+    <button id="stop">stop</button></p>
+  <p><label>Intensity <input id="intensity" type="range" min="0" max="1" step="0.05" value="0.5"></label></p>
+  <p>Stingers: <button data-stinger="win">win</button> <button data-stinger="lose">lose</button> <button data-stinger="chime">chime</button></p>
+  <p>Effects: <button data-sfx="hit">hit</button> <button data-sfx="pop">pop</button> <button data-sfx="alarm">alarm</button></p>
+</div>
+<p id="log"></p>
+<script type="module">
+  import { LoAudio } from './lo-audio.js';
+  const log = (t) => (document.getElementById('log').textContent = t);
+  let music;
+  document.getElementById('start').onclick = async (ev) => {
+    ev.target.disabled = true;
+    log('Building the built-in sounds…');
+    music = await LoAudio.start();
+    music.onerror = log;
+    await music.resume();
+    document.getElementById('controls').hidden = false;
+    log('Ready.');
+  };
+  document.addEventListener('click', (ev) => {
+    const d = ev.target.dataset;
+    if (!music) return;
+    if (d.play) music.play(d.play);
+    if (d.stinger) music.stinger(d.stinger);
+    if (d.sfx) music.sfx(d.sfx);
+    if (ev.target.id === 'stop') music.stop();
+  });
+  document.getElementById('intensity').oninput = (ev) => music && music.intensity(Number(ev.target.value));
+</script>

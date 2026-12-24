@@ -33,6 +33,7 @@ pub mod audio;
 pub mod gpu;
 pub mod prism;
 pub mod companion;
+pub mod music;
 pub mod pet_look;
 pub mod pet_memory;
 pub mod rpg;

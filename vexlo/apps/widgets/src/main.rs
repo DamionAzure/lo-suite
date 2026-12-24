@@ -14,6 +14,7 @@ the widget's own choices, start-at-login and 'quit all'.
 Options:
   --scale S   size, 0.5 to 3 (default 1)
   --no-tray   no tray icon
+  --mute      no sound (the timer chimes when a session ends and can play focus and break music)
   --autostart on|off|status   start it when you log in (writes/removes one small startup entry), then exit
   -h, --help  this text
 
@@ -28,7 +29,7 @@ fn die(msg: &str) -> ! {
 
 fn main() {
     let mut args = std::env::args().skip(1);
-    let (mut which, mut scale, mut tray) = (None::<String>, 1.0f32, true);
+    let (mut which, mut scale, mut tray, mut mute) = (None::<String>, 1.0f32, true, false);
     let mut autostart_cmd = None;
     let mut kept: Vec<String> = vec![];
     while let Some(a) = args.next() {
@@ -43,6 +44,10 @@ fn main() {
             }
             "--no-tray" => {
                 tray = false;
+                kept.push(a);
+            }
+            "--mute" => {
+                mute = true;
                 kept.push(a);
             }
             "--autostart" => autostart_cmd = Some(args.next().unwrap_or_else(|| die("--autostart expects on, off or status"))),
@@ -86,9 +91,14 @@ fn main() {
     }
 
     use widgets_vexlo::{WidgetApp, clock::ClockBody, meters::MetersBody, timer::TimerBody};
+    let mut _keep = None;
     let body: Box<dyn widgets_vexlo::Body> = match which.as_str() {
         "clock" => Box::new(ClockBody::default()),
-        "timer" => Box::new(TimerBody::default()),
+        "timer" => {
+            let (keep, music) = widgets_vexlo::sound::open(mute);
+            _keep = Some(keep);
+            Box::new(TimerBody::with_music(music))
+        }
         _ => Box::new(MetersBody::system()),
     };
     let mut app = WidgetApp::standard(body, scale).with_tray(tray);

@@ -1,0 +1,45 @@
+# A break: brighter and lighter, C major.
+track break
+  tempo 100
+  bars 8
+  quantize bar
+  fade 4
+  crossfade 4
+
+  layer chords
+    instrument organ
+    chords C G Am F C G F G
+    reverb 0.25
+    gain 0.6
+
+  layer pluck
+    instrument pluck
+    style arp
+    octave 4
+    chords C G Am F C G F G
+    reverb 0.2
+    pan -0.2
+    gain 0.7
+
+  layer bass
+    from 0.2
+    instrument sub
+    style root
+    chords C G Am F C G F G
+    gain 0.8
+
+  layer beat
+    from 0.4
+    rim ..x...x.
+    hat x.x.x.x.
+    kick x.......|x...x...
+    gain 0.7
+
+  layer tune
+    from 0.5
+    instrument chime
+    octave 5
+    notes G5:1 E5:1 C5:2 D5:1 E5:1 G5:2 A5:1 G5:1 E5:2 D5:4
+    reverb 0.4
+    pan 0.25
+    gain 0.6

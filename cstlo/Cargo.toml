@@ -1,5 +1,5 @@
 [workspace]
-members = ["cstlo", "cstlo-sprite-maker", "cstlo-build", "cstlo-fps", "cstlo-tps", "cstlo-ring", "cstlo-air", "cstlo-rpg", "cstlo-prism"]
+members = ["cstlo", "cstlo-sprite-maker", "cstlo-build", "cstlo-fps", "cstlo-tps", "cstlo-ring", "cstlo-air", "cstlo-rpg", "cstlo-prism", "cstlo-audio"]
 resolver = "2"
 
 [profile.dev]

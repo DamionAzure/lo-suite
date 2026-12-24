@@ -1,0 +1,52 @@
+# Exploring: a calm A minor walk that opens up as the intensity rises.
+#   0.00  pad                     (always)
+#   0.15  bass follows the chords
+#   0.30  plucked arpeggio
+#   0.50  soft drums
+#   0.60  bell melody
+track explore
+  tempo 84
+  bars 8
+  quantize bar
+  fade 4
+  crossfade 4
+
+  layer pad
+    instrument pad
+    chords Am F C G Am F Dm E
+    reverb 0.35
+    gain 0.8
+
+  layer bass
+    from 0.15
+    instrument sub
+    style root
+    chords Am F C G Am F Dm E
+    gain 0.9
+
+  layer pluck
+    from 0.3
+    instrument pluck
+    style arp
+    octave 4
+    chords Am F C G Am F Dm E
+    reverb 0.25
+    pan -0.25
+    gain 0.7
+
+  layer drums
+    from 0.5
+    kick x...|x...|x...|x.x.
+    rim ..x...x.
+    hat x.x.x.x.|x.x.x.xx
+    reverb 0.1
+    gain 0.8
+
+  layer melody
+    from 0.6
+    instrument bell
+    octave 5
+    notes E5:1.5 D5:0.5 C5:1 r:1 A4:1.5 B4:0.5 C5:2 E5:1 G5:1 E5:1 D5:1 C5:3 r:1
+    reverb 0.45
+    pan 0.2
+    gain 0.7

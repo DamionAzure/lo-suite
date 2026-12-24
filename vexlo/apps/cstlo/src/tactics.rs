@@ -9,6 +9,7 @@
 //! Outside a fight you walk freely and enemies stand still until one sees you; then the same map becomes the
 //! battlefield, and you can walk away from it (see `cstlo_prism::tactics`).
 use cstlo::render::Framebuffer;
+use cstlo_audio::Music;
 use cstlo_prism::hex::*;
 use cstlo_prism::tactics::*;
 use cstlo_prism::{Bloom, Renderer, Scene, Ssao, Vec3, v3};
@@ -79,6 +80,8 @@ pub struct TacticsApp {
     message: Option<(String, f32)>,
     reach: Option<((usize, Hex, i32, bool), Reach)>,
     quit: bool,
+    /// Music and sound effects (silent unless the program gives it a sound card).
+    pub music: Music,
 }
 
 /// A free hex that is not water, nearest to `want`.
@@ -147,6 +150,7 @@ impl TacticsApp {
             message: None,
             reach: None,
             quit: false,
+            music: Music::silent(),
             game,
         };
         a.sync_visuals(true);
@@ -167,6 +171,47 @@ impl TacticsApp {
                 v.pos = top;
                 v.trail.clear();
             }
+        }
+    }
+
+    /// Give the game music and sound effects. The music follows the game from now on.
+    pub fn set_music(&mut self, music: Music) {
+        self.music = music;
+        self.sync_music();
+    }
+
+    /// Which track the game wants and how intense it should be: exploring gets busier as an enemy gets closer,
+    /// fighting gets busier the worse things are going (for either side), and a lost game goes quiet.
+    pub fn music_plan(game: &Game) -> (Option<&'static str>, f32) {
+        let players = game.living(Team::Player);
+        if players.is_empty() {
+            return (None, 0.0);
+        }
+        let foes = game.living(Team::Enemy);
+        if game.in_battle() {
+            let frac = |team: Team| {
+                let (hp, max) = game.units.iter().filter(|u| u.team == team).fold((0, 0), |(h, m), u| (h + u.hp.max(0), m + u.max_hp));
+                hp as f32 / max.max(1) as f32
+            };
+            let danger = 1.0 - frac(Team::Player);
+            (Some("battle"), (0.3 + 0.5 * frac(Team::Enemy) + 0.5 * danger).clamp(0.0, 1.0))
+        } else {
+            let nearest = players.iter().flat_map(|&p| foes.iter().map(move |&f| game.unit(p).hex.distance(game.unit(f).hex))).min();
+            let closeness = nearest.map_or(0.0, |d| (1.0 - d as f32 / 16.0).clamp(0.0, 1.0));
+            (Some("explore"), 0.1 + 0.55 * closeness)
+        }
+    }
+
+    fn sync_music(&self) {
+        if !self.music.is_active() {
+            return;
+        }
+        match Self::music_plan(&self.game) {
+            (Some(track), intensity) => {
+                self.music.intensity(intensity);
+                self.music.play(track);
+            }
+            (None, _) => self.music.stop(6.0),
         }
     }
 
@@ -232,6 +277,7 @@ impl TacticsApp {
             Ok(ev) => self.react(&ev, &before),
             Err(e) => self.say(&e),
         }
+        self.sync_music();
         if !self.game.unit(self.selected).alive() {
             if let Some(&p) = self.game.living(Team::Player).first() {
                 self.selected = p;
@@ -244,6 +290,7 @@ impl TacticsApp {
         for e in events {
             match *e {
                 Event::Moved { unit, from, to, cost } => {
+                    self.music.sfx("step");
                     let path = self.game.world.reachable(from, cost + 1, &HashSet::new()).path_to(to).unwrap_or_else(|| vec![to]);
                     let v = self.visuals.entry(unit).or_default();
                     for h in path {
@@ -251,6 +298,7 @@ impl TacticsApp {
                     }
                 }
                 Event::Attacked { target, damage, killed, .. } => {
+                    self.music.sfx(if killed { "thud" } else { "hit" });
                     let p = self.game.world.top(self.game.unit(target).hex) + v3(0.0, 1.4, 0.0);
                     self.floaters.push(Floater { pos: p, text: format!("-{damage}"), age: 0.0, colour: [1.0, 0.35, 0.3] });
                     if killed {
@@ -258,12 +306,22 @@ impl TacticsApp {
                     }
                 }
                 Event::BattleStarted { by } => {
+                    self.music.sfx("alarm");
                     let name = self.game.unit(by).name.clone();
                     self.say(&format!("A {name} has spotted you: battle! Fight, or run (more than 12 hexes away ends it)."));
                 }
-                Event::Escaped => self.say("You got away."),
-                Event::Victory => self.say("Victory."),
-                Event::Defeat => self.say("Your party has fallen. Press R to start over."),
+                Event::Escaped => {
+                    self.music.stinger("escaped");
+                    self.say("You got away.")
+                }
+                Event::Victory => {
+                    self.music.stinger("win");
+                    self.say("Victory.")
+                }
+                Event::Defeat => {
+                    self.music.stinger("lose");
+                    self.say("Your party has fallen. Press R to start over.")
+                }
                 Event::PhaseStarted { team: Team::Player, round } => self.say(&format!("Round {round}: your phase")),
                 _ => {}
             }
@@ -277,7 +335,12 @@ impl TacticsApp {
         }
         let sel = self.selected;
         match self.game.unit_at(h) {
-            Some(id) if self.game.unit(id).team == Team::Player => self.selected = id,
+            Some(id) if self.game.unit(id).team == Team::Player => {
+                if id != self.selected {
+                    self.music.sfx("select");
+                }
+                self.selected = id
+            }
             Some(id) => {
                 if self.can_command() {
                     self.act(|g| g.attack_or_approach(sel, id));
@@ -311,10 +374,11 @@ impl TacticsApp {
     }
 
     fn restart(&mut self) {
-        let (aspect_fb, renderer) = (std::mem::replace(&mut self.fb, Framebuffer::new(1, 1)), self.renderer.clone());
+        let (aspect_fb, renderer, music) = (std::mem::replace(&mut self.fb, Framebuffer::new(1, 1)), self.renderer.clone(), self.music.clone());
         *self = TacticsApp::new(self.seed);
         self.fb = aspect_fb;
         self.renderer = renderer;
+        self.set_music(music);
     }
 
     // -------------------------------------------------------------------------------- the picture
@@ -773,5 +837,46 @@ mod tests {
         }
         press(&mut a, 'r');
         assert_eq!(a.game.living(Team::Player).len(), 2);
+    }
+
+    #[test]
+    fn the_music_plan_follows_the_game() {
+        let mut g = populate(5);
+        let (track, calm) = TacticsApp::music_plan(&g);
+        assert_eq!(track, Some("explore"));
+        // an enemy close by makes the exploring music busier
+        let foe = g.living(Team::Enemy)[0];
+        let me = g.unit(0).hex;
+        g.units[foe].hex = me.neighbor(0).neighbor(0);
+        let (_, near) = TacticsApp::music_plan(&g);
+        assert!(near > calm && near <= 0.66, "{calm} -> {near}");
+        // a fight switches track, and gets busier as the party gets hurt
+        g.mode = Mode::Battle { phase: Team::Player, round: 1 };
+        let (track, fine) = TacticsApp::music_plan(&g);
+        assert_eq!(track, Some("battle"));
+        assert!((0.3..=1.0).contains(&fine));
+        for u in g.units.iter_mut().filter(|u| u.team == Team::Player) {
+            u.hp = 1;
+        }
+        assert!(TacticsApp::music_plan(&g).1 > fine);
+        for u in g.units.iter_mut().filter(|u| u.team == Team::Player) {
+            u.hp = 0;
+        }
+        assert_eq!(TacticsApp::music_plan(&g).0, None, "a lost game goes quiet");
+    }
+
+    #[test]
+    fn the_game_starts_its_music_and_events_make_sounds() {
+        let music = Music::from_engine(cstlo_audio::Engine::with_builtin(8000));
+        let mut a = TacticsApp::new(5);
+        a.set_music(music.clone());
+        a.react(&[Event::Victory], &[]);
+        a.react(&[Event::BattleStarted { by: a.game.living(Team::Enemy)[0] }], &[]);
+        music.with(|e| e.render(&mut vec![0.0; 2 * 4000]));
+        assert_eq!(music.playing().as_deref(), Some("explore"));
+        assert!(music.with(|e| e.voice_count()).unwrap() >= 2, "the jingle and the alarm");
+        // starting over keeps the music
+        a.restart();
+        assert!(a.music.is_active());
     }
 }

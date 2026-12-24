@@ -16,12 +16,13 @@ more than one level cannot be climbed, high ground hits harder and forest cover 
 
 Options:
   --seed N    the world seed (default 2024)
+  --mute      no music or sound effects (also used if there is no sound card)
   --ao        ambient occlusion      --bloom   glow      --ssaa   smoother edges, slower
   -h, --help  this text";
 
 fn main() {
     let mut seed = 2024u32;
-    let (mut ao, mut bloom, mut ssaa) = (false, false, false);
+    let (mut ao, mut bloom, mut ssaa, mut mute) = (false, false, false, false);
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
@@ -32,6 +33,7 @@ fn main() {
                     std::process::exit(2);
                 }
             },
+            "--mute" => mute = true,
             "--ao" => ao = true,
             "--bloom" => bloom = true,
             "--ssaa" => ssaa = true,
@@ -47,5 +49,7 @@ fn main() {
     }
     let mut app = cstlo_vexlo::tactics::TacticsApp::new(seed);
     app.set_look(ao, bloom, ssaa);
+    let (_keep, music) = cstlo_vexlo::music::open(mute);
+    app.set_music(music);
     vexlo::shell::run(cstlo_vexlo::tactics::config(), app);
 }

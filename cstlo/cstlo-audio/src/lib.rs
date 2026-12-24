@@ -1,0 +1,37 @@
+//! cstlo-audio: interactive music and sound for games, in plain Rust.
+pub mod backend;
+pub mod builtin;
+#[cfg(feature = "cpal")]
+pub mod cpal_backend;
+pub mod dsp;
+pub mod engine;
+pub mod handle;
+#[cfg(feature = "jack")]
+pub mod jack_backend;
+#[cfg(feature = "formats")]
+pub mod formats;
+#[cfg(feature = "tracker")]
+pub mod tracker;
+#[cfg(feature = "midi")]
+pub mod midi;
+#[cfg(feature = "kira")]
+pub mod kira_adapter;
+#[cfg(feature = "miniaudio")]
+pub mod miniaudio_backend;
+#[cfg(feature = "openal")]
+pub mod openal_backend;
+#[cfg(feature = "pipewire")]
+pub mod pipewire_backend;
+#[cfg(feature = "output")]
+pub mod output;
+pub mod render;
+pub mod sample;
+#[cfg(feature = "sdl2")]
+pub mod sdl_backend;
+pub mod score;
+#[cfg(feature = "soundfont")]
+pub mod soundfont;
+pub mod synth;
+
+pub use engine::Engine;
+pub use handle::Music;

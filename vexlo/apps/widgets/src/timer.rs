@@ -233,11 +233,16 @@ pub struct TimerBody {
     pub mode: Mode,
     pub pomo: Pomodoro,
     pub count: Countdown,
+    /// Chimes, and the soundtrack when it is on (silent unless the program gives it a sound card).
+    pub music: cstlo_audio::Music,
+    /// Play the `focus` track while focusing and the `break` track during breaks.
+    pub soundtrack: bool,
+    music_loading: bool,
 }
 
 impl Default for TimerBody {
     fn default() -> Self {
-        TimerBody { mode: Mode::Pomodoro, pomo: Pomodoro::default(), count: Countdown::default() }
+        TimerBody { mode: Mode::Pomodoro, pomo: Pomodoro::default(), count: Countdown::default(), music: cstlo_audio::Music::silent(), soundtrack: false, music_loading: false }
     }
 }
 
@@ -253,10 +258,48 @@ const PLUS5: u32 = BODY_ID + 8;
 const T_GO: u32 = 100;
 const T_RESET: u32 = 101;
 const T_SKIP: u32 = 102;
+const T_MUSIC: u32 = 103;
 const W: f32 = 260.0;
 
 impl TimerBody {
-    fn emit(io: &mut Io, events: Vec<Ev>, pomo: &Pomodoro) {
+    /// A timer that chimes (and can play the soundtrack) through `music`.
+    pub fn with_music(music: cstlo_audio::Music) -> TimerBody {
+        TimerBody { music, ..TimerBody::default() }
+    }
+
+    /// Sounds for what just happened: a chime when a session ends, an alarm for the countdown, and (if wanted) the
+    /// focus music while focusing and the break music during breaks.
+    fn sounds(&mut self, events: &[Ev]) {
+        for e in events {
+            match e {
+                Ev::FocusDone => self.music.sfx("chime"),
+                Ev::TimerDone => self.music.sfx("alarm"),
+                Ev::BreakOver => self.music.stinger("ping"),
+                _ => {}
+            }
+            if self.soundtrack {
+                self.start_music_if_needed();
+                match e {
+                    Ev::FocusStart => self.music.play("focus"),
+                    Ev::BreakStart => self.music.play("break"),
+                    Ev::FocusPause | Ev::BreakOver => self.music.stop(4.0),
+                    _ => {}
+                }
+            }
+        }
+    }
+
+    /// The music is a couple of seconds of work, so it is only prepared once someone asks for the soundtrack.
+    fn start_music_if_needed(&mut self) {
+        if !self.music_loading {
+            self.music_loading = true;
+            self.music.load_builtin_in_background();
+        }
+    }
+
+    fn emit(&mut self, io: &mut Io, events: Vec<Ev>) {
+        self.sounds(&events);
+        let pomo = &self.pomo;
         for e in events {
             let text = match e {
                 Ev::FocusStart | Ev::FocusPause => format!("{} min focus", (pomo.focus / 60.0).round()),
@@ -272,7 +315,7 @@ impl TimerBody {
         match self.mode {
             Mode::Pomodoro => {
                 let ev = self.pomo.start_pause();
-                Self::emit(io, ev, &self.pomo);
+                self.emit(io, ev);
             }
             Mode::Countdown => self.count.start_pause(),
         }
@@ -282,7 +325,7 @@ impl TimerBody {
         match self.mode {
             Mode::Pomodoro => {
                 let ev = self.pomo.reset();
-                Self::emit(io, ev, &self.pomo);
+                self.emit(io, ev);
             }
             Mode::Countdown => self.count.reset(),
         }
@@ -291,7 +334,7 @@ impl TimerBody {
     fn skip(&mut self, io: &mut Io) {
         if self.mode == Mode::Pomodoro {
             let ev = self.pomo.skip();
-            Self::emit(io, ev, &self.pomo);
+            self.emit(io, ev);
         }
     }
 }
@@ -312,8 +355,9 @@ impl Body for TimerBody {
     fn tick(&mut self, dt: f32, io: &mut Io) {
         let dt = dt.min(5.0);
         let ev = self.pomo.tick(dt);
-        Self::emit(io, ev, &self.pomo);
+        self.emit(io, ev);
         for e in self.count.tick(dt) {
+            self.sounds(&[e]);
             io.send(e.kind(), "");
         }
     }
@@ -390,7 +434,7 @@ impl Body for TimerBody {
     }
 
     fn tray_items(&self) -> Vec<(u32, String)> {
-        vec![(T_GO, "Start / pause".into()), (T_RESET, "Reset".into()), (T_SKIP, "Skip to the next phase".into())]
+        vec![(T_GO, "Start / pause".into()), (T_RESET, "Reset".into()), (T_SKIP, "Skip to the next phase".into()), (T_MUSIC, "Focus and break music on / off".into())]
     }
 
     fn tray_selected(&mut self, id: u32, io: &mut Io) {
@@ -398,6 +442,19 @@ impl Body for TimerBody {
             T_GO => self.go(io),
             T_RESET => self.reset(io),
             T_SKIP => self.skip(io),
+            T_MUSIC => {
+                self.soundtrack = !self.soundtrack;
+                if self.soundtrack {
+                    self.start_music_if_needed();
+                    match (self.pomo.running, self.pomo.phase) {
+                        (true, Phase::Focus) => self.music.play("focus"),
+                        (true, _) => self.music.play("break"),
+                        _ => {}
+                    }
+                } else {
+                    self.music.stop(2.0);
+                }
+            }
             _ => {}
         }
     }
@@ -415,6 +472,7 @@ impl Body for TimerBody {
             self.count.set = m.round() * 60.0;
             self.count.left = self.count.set;
         }
+        self.soundtrack = s.get_bool("soundtrack").unwrap_or(false);
         if s.get("mode") == Some("countdown") {
             self.mode = Mode::Countdown;
         }
@@ -426,6 +484,7 @@ impl Body for TimerBody {
         s.set("long_min", self.pomo.long / 60.0);
         s.set("every", self.pomo.every);
         s.set("countdown_min", (self.count.set / 60.0).round());
+        s.set("soundtrack", self.soundtrack);
         s.set("mode", if self.mode == Mode::Countdown { "countdown" } else { "pomodoro" });
     }
 }
@@ -561,5 +620,77 @@ mod tests {
         b.store(&mut t);
         assert_eq!(t.get_f32("focus_min"), Some(50.0));
         assert_eq!(t.get("mode"), Some("countdown"));
+    }
+
+    fn new_io() -> Io {
+        Io { now: Now { year: 2026, month: 12, day: 14, hour: 9, minute: 0, second: 0 }, out: vec![] }
+    }
+
+    fn voices(m: &cstlo_audio::Music) -> usize {
+        m.with(|e| {
+            e.render(&mut vec![0.0; 2 * 400]);
+            e.voice_count()
+        })
+        .unwrap()
+    }
+
+    #[test]
+    fn it_chimes_when_a_session_ends_and_rings_the_countdown_and_is_quiet_when_silent() {
+        let music = cstlo_audio::Music::from_engine(cstlo_audio::Engine::with_sfx(8000));
+        let mut b = TimerBody { music: music.clone(), ..TimerBody::default() };
+        b.pomo.focus = 2.0;
+        b.pomo.left = 2.0;
+        let mut io = new_io();
+        b.go(&mut io);
+        b.tick(1.0, &mut io);
+        assert_eq!(voices(&music), 0, "nothing mid-session");
+        b.tick(1.5, &mut io);
+        assert_eq!(voices(&music), 1, "the chime");
+        b.mode = Mode::Countdown;
+        b.count.set = 3.0;
+        b.count.left = 3.0;
+        b.count.start_pause();
+        b.tick(3.5, &mut io);
+        assert!(voices(&music) >= 1, "the alarm");
+        // a timer without a sound card behaves the same, silently
+        let mut q = TimerBody::default();
+        q.pomo.focus = 1.0;
+        q.pomo.left = 1.0;
+        let mut io2 = new_io();
+        q.go(&mut io2);
+        q.tick(1.5, &mut io2);
+        assert!(io2.out.iter().any(|m| m.0 == "focus-done"));
+    }
+
+    #[test]
+    fn the_soundtrack_is_off_until_asked_for_then_follows_focus_and_breaks_and_is_remembered() {
+        let mut b = TimerBody::default();
+        let mut s = Settings::in_memory();
+        b.load(&s);
+        assert!(!b.soundtrack);
+        let mut io = new_io();
+        b.tray_selected(T_MUSIC, &mut io);
+        assert!(b.soundtrack);
+        b.store(&mut s);
+        let mut again = TimerBody::default();
+        again.load(&s);
+        assert!(again.soundtrack);
+        // with music loaded: starting a session plays the focus track
+        let mut m = cstlo_audio::Engine::with_builtin(8000);
+        m.set_volume(0.5);
+        let music = cstlo_audio::Music::from_engine(m);
+        let mut c = TimerBody { music: music.clone(), soundtrack: true, music_loading: true, ..TimerBody::default() };
+        c.go(&mut io);
+        voices(&music);
+        assert_eq!(music.playing().as_deref(), Some("focus"));
+        c.skip(&mut io); // pauses, then starts a break
+        voices(&music);
+        for _ in 0..40 {
+            voices(&music);
+            music.with(|e| e.render(&mut vec![0.0; 2 * 8000]));
+        }
+        assert_eq!(music.playing().as_deref(), Some("break"));
+        b.tray_selected(T_MUSIC, &mut io);
+        assert!(!b.soundtrack);
     }
 }

@@ -1,0 +1,30 @@
+# Studying or working: slow, spacious, nothing that asks for attention. Made for the timer widget.
+track focus
+  tempo 60
+  bars 8
+  quantize bar
+  fade 8
+  crossfade 8
+
+  layer pad
+    instrument pad
+    chords Cmaj7 Am7 Fmaj7 G Cmaj7 Am7 Dm7 G
+    reverb 0.5
+    gain 0.8
+
+  layer sub
+    from 0.2
+    instrument sub
+    style root
+    chords Cmaj7 Am7 Fmaj7 G Cmaj7 Am7 Dm7 G
+    octave 2
+    gain 0.5
+
+  layer drops
+    from 0.4
+    instrument bell
+    octave 5
+    notes E5:3 r:3 G5:2 r:4 D5:3 r:5 C5:2 r:2 B4:3 r:5
+    reverb 0.6
+    pan 0.3
+    gain 0.45

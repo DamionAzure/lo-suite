@@ -29,6 +29,7 @@ Options:
   --no-watch  do not look at the mouse pointer or input idleness at all
   --no-tray   no tray icon
   --no-memory do not read or write the memory file
+  --mute      no sound (a small pop when poked; also silent if there is no sound card)
   --autostart on|off|status   start it when you log in (writes/removes one small startup entry), then exit
   -h, --help  this text
 
@@ -65,6 +66,7 @@ fn main() {
     let (mut scale, mut seed, mut wander, mut sleepy, mut watch, mut tray) = (1.0f32, 1u32, true, 5.0f32, true, true);
     let (mut name, mut pets, mut index, mut look_text, mut memory) = (None::<String>, 1usize, 0usize, None::<String>, true);
     let mut autostart_cmd: Option<String> = None;
+    let mut mute = false;
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut num = |what: &str| -> f64 { args.next().and_then(|v| v.parse().ok()).unwrap_or_else(|| die(&format!("{what} expects a number"))) };
@@ -76,6 +78,7 @@ fn main() {
             "--no-watch" => watch = false,
             "--no-tray" => tray = false,
             "--no-memory" => memory = false,
+            "--mute" => mute = true,
             "--pets" => pets = (num("--pets") as usize).clamp(1, 5),
             "--pet-index" => index = (num("--pet-index") as usize).min(4),
             "--name" => name = Some(args.next().unwrap_or_else(|| die("--name expects a name"))),
@@ -171,6 +174,8 @@ fn main() {
         }
     }
     let _ = Look::default();
+    let (_keep, music) = cstlo_vexlo::music::open_sfx(mute);
+    app.music = music;
     app.login_args = Some(kept);
     vexlo::shell::run(cstlo_vexlo::companion::config(), app);
 }

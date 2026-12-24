@@ -10,6 +10,14 @@ ratatui = "0.30.2"
 # only for the local time zone (`Local::now`); everything else about dates is plain code in src/clock.rs
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 
+# Chimes and an optional focus/break soundtrack for the timer (pure-Rust engine; plays through the sound card
+# with the `sound` feature, which is on by default; build with --no-default-features for a silent timer).
+cstlo-audio = { path = "../../../cstlo/cstlo-audio" }
+
+[features]
+default = ["sound"]
+sound = ["cstlo-audio/output"]
+
 [lib]
 name = "widgets_vexlo"
 path = "src/lib.rs"

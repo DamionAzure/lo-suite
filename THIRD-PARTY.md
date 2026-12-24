@@ -27,6 +27,33 @@ licence text travel with them. Keep the `*OFL.txt` / `*-LICENSE.txt` files next 
   [`asefile`](https://github.com/alpine-alpaca/asefile) project, © 2020 Alpine Alpaca Games, MIT licence
   (`LICENSE-asefile.txt` in the same folder).
 
+## Optional audio dependencies (`cstlo/cstlo-audio`)
+
+Fetched by Cargo only when the matching feature is on. Licences are as the crates declare them; check `Cargo.lock`
+and each crate before redistributing a build.
+
+| Feature | Crates | Licence |
+|---|---|---|
+| `formats` | `symphonia` | MPL-2.0 |
+| `formats` | `flacenc` | Apache-2.0 |
+| `formats` | `opus-decoder` | MIT or Apache-2.0 |
+| `miniaudio` | `maudio` (builds miniaudio's C source, public domain or MIT-0) | MIT |
+| `tracker` | links the system libopenmpt (BSD-3-Clause) | no code included |
+| `formats` | `vorbis_rs` (bundles libvorbis/aoTuV and libogg) | BSD-3-Clause |
+| `midi` | `midly` | Unlicense (public domain) |
+| `soundfont` | `rustysynth` | MIT |
+| `jack` / `pipewire` / `sdl2` | `jack`, `pipewire`, `sdl2` | MIT |
+| `cpal` | `cpal` | Apache-2.0 |
+| `kira` | `kira` | MIT or Apache-2.0 |
+| `output` | `rodio` | MIT or Apache-2.0 |
+| `openal` | links the system OpenAL (OpenAL Soft is LGPL-2.1) | no code included |
+
+The plugin crate `cstlo/cstlo-audio-clap` also uses `clap-sys` and `vst3` (with `com-scrape-types`), all MIT or
+Apache-2.0.
+
+The small audio files in `cstlo/cstlo-audio/tests/fixtures/` are a synthetic 440 Hz sine tone, made with ffmpeg for
+testing the decoders; they are not recordings of anything.
+
 ## Everything else
 
 All other source, art, models and sample pages (including `cstlo/cstlo-prism/assets/` and the files in

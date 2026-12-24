@@ -1,0 +1,17 @@
+[package]
+name = "cstlo-audio-bevy"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/DamionAzure/lo-suite"
+description = "Play the cstlo-audio music engine through Bevy's audio"
+
+# Kept out of the main cstlo workspace on purpose: Bevy is a large dependency, and nothing else needs it.
+[workspace]
+
+[dependencies]
+cstlo-audio = { path = "../cstlo-audio" }
+bevy_audio = "0.20"
+bevy_asset = "0.20"
+bevy_reflect = "0.20"
+rodio = { version = "0.22", default-features = false }

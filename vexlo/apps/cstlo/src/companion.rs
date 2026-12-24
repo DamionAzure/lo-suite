@@ -526,6 +526,8 @@ pub struct CompanionApp {
     /// Name, look, counts: kept between runs.
     pub memory: Memory,
     listener: Option<bus::Listener>,
+    /// A small pop when it is poked (silent unless the program gives it a sound card).
+    pub music: cstlo_audio::Music,
     bus_dir: Option<PathBuf>,
     save_in: f32,
     /// Which of several pets this is (0 for the first): decides where its window opens.
@@ -556,6 +558,7 @@ impl CompanionApp {
             login_args: None,
             memory: Memory::load(Settings::in_memory(), "Mochi", Look::variety(0), 0),
             listener: None,
+            music: cstlo_audio::Music::silent(),
             bus_dir: None,
             save_in: 5.0,
             index: 0,
@@ -597,6 +600,7 @@ impl CompanionApp {
     }
 
     fn poked(&mut self) {
+        self.music.sfx_at("pop", 0.6);
         self.memory.poked();
         if self.memory.pokes % 25 == 0 {
             let say = format!("That's poke number {}.", self.memory.pokes);
