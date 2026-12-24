@@ -1,0 +1,11 @@
+[package]
+name = "lo-finder"
+version = "0.1.0"
+edition = "2024"
+description = "Finds a sibling project's shared library (ADS, VarLed) without being told where it is"
+
+[dependencies]
+
+[lib]
+name = "lo_finder"
+path = "src/lib.rs"

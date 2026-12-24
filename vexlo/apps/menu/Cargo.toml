@@ -1,0 +1,19 @@
+[package]
+name = "menu-vexlo"
+version = "0.1.0"
+edition = "2024"
+description = "One Vexlo window with a menu for Countant (VarLed viewer) and Wakebouy (ADS observer)"
+
+[lib]
+name = "menu_vexlo"
+path = "src/lib.rs"
+
+[dependencies]
+vexlo = { path = "../.." }
+ratatui = "0.30.2"
+lo-finder = { path = "../finder" }
+countant-vexlo = { path = "../countant" }
+wakebouy-vexlo = { path = "../wakebouy" }
+
+[dev-dependencies]
+ab_glyph = "0.2.32"

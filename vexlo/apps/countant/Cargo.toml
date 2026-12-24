@@ -1,0 +1,22 @@
+[package]
+name = "countant-vexlo"
+version = "0.1.0"
+edition = "2024"
+description = "Countant: a native Vexlo window onto a live VarLed region (every variable, its type, its value, and what just changed)"
+
+[dependencies]
+lo-finder = { path = "../finder" }
+vexlo = { path = "../.." }
+ratatui = "0.30.2"
+libloading = "0.8"
+
+[lib]
+name = "countant_vexlo"
+path = "src/lib.rs"
+
+[[bin]]
+name = "countant-vexlo"
+path = "src/main.rs"
+
+[dev-dependencies]
+ab_glyph = "0.2.32"

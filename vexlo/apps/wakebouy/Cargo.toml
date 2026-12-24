@@ -1,0 +1,22 @@
+[package]
+name = "wakebouy-vexlo"
+version = "0.1.0"
+edition = "2024"
+description = "Wakebouy for Vexlo: a native live view of ADS observer events (SEND / CONSUMED / RECLAIMED), with an event-rate graph and a stamp log"
+
+[dependencies]
+lo-finder = { path = "../finder" }
+vexlo = { path = "../.." }
+ratatui = "0.30.2"
+libloading = "0.8"
+
+[lib]
+name = "wakebouy_vexlo"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wakebouy-vexlo"
+path = "src/main.rs"
+
+[dev-dependencies]
+ab_glyph = "0.2.32"

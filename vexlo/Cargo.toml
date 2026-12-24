@@ -24,7 +24,7 @@ x11rb = { version = "0.13", default-features = false, features = ["screensaver"]
 tray-icon = { version = "0.28", default-features = false, optional = true }
 
 [workspace]
-members = ["apps/weblo-view", "apps/gridlab", "apps/inputlab", "apps/textlab", "apps/spritelab", "apps/widgets", "apps/cstlo"]
+members = ["apps/weblo-view", "apps/gridlab", "apps/inputlab", "apps/textlab", "apps/spritelab", "apps/widgets", "apps/cstlo", "apps/countant", "apps/wakebouy", "apps/finder", "apps/menu"]
 resolver = "3"
 
 # ratatui-wgpu with two additions for see-through windows: `with_alpha_mode` and `with_transparent_background`
