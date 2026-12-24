@@ -751,6 +751,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "countant-vexlo"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "libloading",
+ "lo-finder",
+ "ratatui",
+ "vexlo",
+]
+
+[[package]]
 name = "cpal"
 version = "0.15.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1911,6 +1922,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4744e383959f0db86ede514b809b1c53251889093803c05267acc7d4e7030d70"
 
 [[package]]
+name = "lo-finder"
+version = "0.1.0"
+
+[[package]]
 name = "lock_api"
 version = "0.4.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1992,6 +2007,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a"
 dependencies = [
  "autocfg",
+]
+
+[[package]]
+name = "menu-vexlo"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "countant-vexlo",
+ "lo-finder",
+ "ratatui",
+ "vexlo",
+ "wakebouy-vexlo",
 ]
 
 [[package]]
@@ -4299,6 +4326,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6d9b2acfb050df409c972a37d3b8e08cdea3bddb0c09db9d53137e504cfabed0"
 dependencies = [
  "utf8parse",
+]
+
+[[package]]
+name = "wakebouy-vexlo"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "libloading",
+ "lo-finder",
+ "ratatui",
+ "vexlo",
 ]
 
 [[package]]
