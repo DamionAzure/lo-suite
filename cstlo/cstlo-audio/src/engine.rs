@@ -47,6 +47,44 @@ impl Playing {
     }
 }
 
+/// Sound from outside the engine (a music file, say) played through it: see [`Engine::play_source`].
+///
+/// It is called from the sound card's thread, so it must not wait for anything.
+pub trait Source: Send {
+    /// Fill the start of `out`, interleaved stereo at the engine's rate, and say how many frames were written.
+    /// Fewer than asked for (none, even) means the rest is not ready yet, or that there is no more.
+    fn read(&mut self, out: &mut [f32]) -> usize;
+
+    /// Has everything been read?
+    fn finished(&self) -> bool;
+}
+
+/// A source being played, faded in and out so that starting and stopping do not click.
+struct Deck {
+    source: Box<dyn Source>,
+    paused: bool,
+    level: f32,
+}
+
+impl Deck {
+    /// Add this source to `out`. `step` is how far the fade moves in one frame.
+    fn mix(&mut self, out: &mut [f32], scratch: &mut [f32], gain: f32, step: f32, target: f32) {
+        if target == 0.0 && self.level <= 0.0 {
+            return;
+        }
+        let frames = self.source.read(&mut scratch[..out.len()]).min(out.len() / 2);
+        for (to, from) in out.chunks_exact_mut(2).zip(scratch.chunks_exact(2)).take(frames) {
+            self.level = if self.level < target { (self.level + step).min(target) } else { (self.level - step).max(target) };
+            to[0] += from[0] * self.level * gain;
+            to[1] += from[1] * self.level * gain;
+        }
+        // nothing to read (the end, or not ready): there is nothing to fade out either
+        if frames == 0 && target == 0.0 {
+            self.level = 0.0;
+        }
+    }
+}
+
 struct Voice {
     sample: Arc<Sample>,
     pos: usize,
@@ -84,6 +122,9 @@ pub struct Engine {
     deferred: Option<String>,
     /// Peak of the latest mixed audio, decaying (for level meters).
     level: f32,
+    /// The outside source being played, and ones still fading away.
+    deck: Option<Deck>,
+    ending: Vec<Deck>,
 }
 
 impl Engine {
@@ -104,6 +145,8 @@ impl Engine {
             scratch: vec![0.0; CHUNK * 2],
             deferred: None,
             level: 0.0,
+            deck: None,
+            ending: Vec::new(),
         }
     }
 
@@ -244,6 +287,33 @@ impl Engine {
     }
 
     // ---- what is going on
+
+    // ---- sound from outside
+
+    /// Play this along with whatever else is going on, in place of any source playing now. The master volume
+    /// applies to it; it is not otherwise changed.
+    pub fn play_source(&mut self, source: Box<dyn Source>) {
+        self.stop_source();
+        self.deck = Some(Deck { source, paused: false, level: 0.0 });
+    }
+
+    /// Hold the source where it is, or carry on.
+    pub fn pause_source(&mut self, paused: bool) {
+        if let Some(d) = &mut self.deck {
+            d.paused = paused;
+        }
+    }
+
+    /// Fade the source out and drop it.
+    pub fn stop_source(&mut self) {
+        // one that was never heard can go at once
+        self.ending.extend(self.deck.take().filter(|d| d.level > 0.0));
+    }
+
+    /// Is there a source (playing, paused or at its end)?
+    pub fn has_source(&self) -> bool {
+        self.deck.is_some()
+    }
 
     /// The track that is playing now (not one that is only queued).
     pub fn playing(&self) -> Option<&str> {
@@ -459,9 +529,24 @@ impl Engine {
             v.pos += take;
         }
         self.voices.retain(|v| v.pos < v.sample.frames());
-        let mut peak = 0.0f32;
         for x in out.iter_mut() {
             *x = soft_clip(*x * self.volume);
+        }
+        // outside sound is mixed in after the soft clip, which would dull a loudly mastered song
+        if self.deck.is_some() || !self.ending.is_empty() {
+            let step = 1.0 / (self.rate as f32 * 0.015).max(1.0);
+            if let Some(d) = &mut self.deck {
+                let target = if d.paused { 0.0 } else { 1.0 };
+                d.mix(out, &mut scratch, self.volume, step, target);
+            }
+            for d in &mut self.ending {
+                d.mix(out, &mut scratch, self.volume, step, 0.0);
+            }
+            self.ending.retain(|d| d.level > 0.0);
+        }
+        let mut peak = 0.0f32;
+        for x in out.iter_mut() {
+            *x = x.clamp(-1.0, 1.0);
             peak = peak.max(x.abs());
         }
         self.level = peak.max(self.level * 0.9);
@@ -473,6 +558,48 @@ impl Engine {
 mod tests {
     use super::*;
     use crate::render::NoFiles;
+
+    /// A source that gives a steady value for a given number of frames.
+    struct Steady {
+        value: f32,
+        left: usize,
+    }
+
+    impl Source for Steady {
+        fn read(&mut self, out: &mut [f32]) -> usize {
+            let n = (out.len() / 2).min(self.left);
+            out[..n * 2].fill(self.value);
+            self.left -= n;
+            n
+        }
+        fn finished(&self) -> bool {
+            self.left == 0
+        }
+    }
+
+    #[test]
+    fn a_source_is_faded_in_and_out_follows_the_volume_and_holds_when_paused() {
+        let mut e = Engine::new(RATE);
+        e.set_volume(0.5);
+        e.play_source(Box::new(Steady { value: 0.9, left: 4000 }));
+        assert!(e.has_source());
+        let a = render(&mut e, 1000);
+        assert!(a[0] < 0.01 && (a[1999] - 0.45).abs() < 1e-6, "faded in to half of 0.9, not squashed");
+        e.pause_source(true);
+        let b = render(&mut e, 1000);
+        assert!(b[0] > 0.4 && b[1999] == 0.0);
+        assert!(render(&mut e, 1000).iter().all(|x| *x == 0.0));
+        e.pause_source(false);
+        let c = render(&mut e, 3000);
+        assert!(c[1999] > 0.4);
+        assert_eq!(c[5999], 0.0, "4000 frames in all: the pause cost none of them");
+        e.play_source(Box::new(Steady { value: 0.2, left: 4000 }));
+        render(&mut e, 500);
+        e.stop_source();
+        assert!(!e.has_source());
+        let d = render(&mut e, 1000);
+        assert!(d[0] > 0.05 && d[1999] == 0.0 && e.ending.is_empty());
+    }
 
     const RATE: u32 = 8000;
 

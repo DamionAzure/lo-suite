@@ -37,7 +37,10 @@ cd cstlo && cargo run --release -p cstlo-audio --bin lo-audio -- demo -o demo   
   to being idle. It never sees which keys you press or which windows you use. Pets come in five kinds, six colours
   and five accessories, remember their name and look between runs, and can be run several at a time (`--pets 3`).
 - **Widgets** (`vexlo/apps/widgets`): see-through desktop widgets: a clock with a month calendar, a pomodoro and
-  countdown timer (the pets cheer you on through focus sessions), and CPU/memory meters (Linux only for now).
+  countdown timer (the pets cheer you on through focus sessions), CPU/memory meters (Linux only for now), and a music
+  player for your own files (MP3, FLAC, WAV, M4A, the sound of MP4 videos and more) or the built-in tracks, in three
+  looks: a flat panel (`music`), a CD jewel case with buttons (`case`), or the case alone (`jewel`). Right-click any of
+  them, or a pet, for a menu.
   `cargo run --release -p widgets-vexlo --bin vexlo-widgets -- all`.
 - **Music and sound** (`cstlo/cstlo-audio`): our own pure-Rust audio engine. Synthesized instruments, a small text
   format for scores, layers that fade in and out with game intensity, track changes and jingles that wait for the
@@ -49,8 +52,8 @@ cd cstlo && cargo run --release -p cstlo-audio --bin lo-audio -- demo -o demo   
   FLAC and Ogg. None has been heard on real hardware; its README says how far each one was tested.
 
 Honest limits: nobody has heard the music yet (see above). The window, tray and desktop-watching code has only been compiled and unit-tested on Linux in a
-sandbox with no display. The Windows and macOS paths have not been compiled, and none of it has been run on a real
-desktop. Wayland gives no pointer or idle information and no taskbar control, and GNOME needs the AppIndicator
+sandbox with no display. The Vexlo apps' Windows code has been type-checked but never linked or run; the macOS
+paths have not been compiled. None of it has been run on a real desktop. Wayland gives no pointer or idle information and no taskbar control, and GNOME needs the AppIndicator
 extension for tray icons. Details are in `vexlo/README.md`.
 
 ## Building

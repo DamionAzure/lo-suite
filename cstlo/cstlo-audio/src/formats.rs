@@ -83,19 +83,10 @@ pub fn decode(bytes: &[u8], extension: Option<&str>) -> Result<Sample, String> {
 
 /// Ogg Opus, through the pure-Rust `opus-decoder`. symphonia reads the container; Opus always decodes at 48 kHz.
 fn decode_opus(mut format: Box<dyn FormatReader>, id: u32, head: &[u8]) -> Result<Sample, String> {
-    // the OpusHead packet: "OpusHead", version, channel count, pre-skip, input rate, output gain, mapping family
-    if head.len() < 19 || &head[..8] != b"OpusHead" {
-        return Err("the Opus header is damaged".into());
-    }
-    let channels = head[9] as usize;
-    if head[18] != 0 || !(1..=2).contains(&channels) {
-        return Err(format!("only mono and stereo Opus is supported, this file has {channels} channels"));
-    }
-    let pre_skip = u16::from_le_bytes([head[10], head[11]]) as usize;
+    let (channels, pre_skip, gain) = crate::stream::opus_head(head)?;
     let mut skip = pre_skip * channels;
     // the final page's position says where the sound really ends (it counts the lead-in too)
     let total = format.tracks().iter().find(|t| t.id == id).and_then(|t| t.codec_params.n_frames);
-    let gain = 10f32.powf(i16::from_le_bytes([head[16], head[17]]) as f32 / (20.0 * 256.0));
     let mut decoder = opus_decoder::OpusDecoder::new(48_000, channels).map_err(|e| format!("Opus: {e}"))?;
     let mut pcm = vec![0.0f32; decoder.max_frame_size_per_channel() * channels];
     let mut data: Vec<f32> = Vec::new();

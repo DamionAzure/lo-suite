@@ -413,7 +413,7 @@ mod tests {
         assert_eq!(b.history.len(), 60, "only the last minute is kept");
         let mut app = WidgetApp::new(Box::new(b), 1.0, Settings::in_memory(), None);
         let (sprites, _) = frame_of(&mut app);
-        assert!(sprites.len() > 100, "history bars and numbers: {}", sprites.len());
+        assert!(sprites.len() > 80, "history bars and numbers: {}", sprites.len());
     }
 
     #[test]

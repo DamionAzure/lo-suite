@@ -22,6 +22,8 @@ struct MyApp { .. }
 impl App for MyApp {
     fn ui(&mut self, frame: &mut Frame, ov: &mut Overlay, t: f32) { /* ratatui widgets + overlay */ }
     fn event(&mut self, ev: UiEvent) { /* hover / click / drag on ov.hit(..) regions */ }
+    fn input(&mut self, input: &Input) {} // everything else: see "Input" below
+    fn wants_text_input(&self) -> bool { false } // turns the input method (IME) on
     fn key(&mut self, key: KeyEvent) { /* crossterm KeyEvent, synthesized by the shell */ }
     fn tick(&mut self, dt: f32) {}
     fn paste(&mut self, text: &str) {} // Ctrl+V / Cmd+V / Shift+Insert; use vexlo::app::paste_keys
@@ -80,10 +82,30 @@ if let Some(ev) = pointer.down(&shared, pos) { state.handle(ev); }
 Desktop mouse and single-finger touch are wired in `main.rs`; the demo has a
 hover/click button and a draggable knob. `cargo test` covers the logic headlessly.
 
+## Input
+
+`App::event` carries the left button (or one finger) as before. `App::input` adds the rest, as `vexlo::input::Input`:
+
+| What | Events |
+|---|---|
+| Any mouse button (left, right, middle, back, forward, others) | `ButtonDown`, `ButtonUp`, `ButtonClick`, with position, hit region, held modifiers and the click count (2 is a double click) |
+| Wheel and touchpad, both directions | `Scroll` |
+| Shift, Ctrl, Alt, Super | `Modifiers`, and inside the mouse events |
+| Typed text and input methods | `Text` (IME composition only while `wants_text_input` returns true) |
+| Files dragged over the window | `FileHover`, `FileHoverEnd`, `FileDrop` |
+| Every finger | `Touch`, and `LongPress` (hold for half a second; a touch screen's right click) |
+| Other | `Focus`, `Pinch` and `Rotate` (macOS touchpads) |
+
+Keys now include F13 to F24, the lock keys, PrintScreen, Pause, the Menu key and the media keys (only while the window
+has the keyboard). `cargo run --release -p inputlab-vexlo` lists each event as it arrives, which is the quickest way
+to see what your machine sends. Game controllers are not read. File drag and drop does not work on Wayland (a
+limitation of the windowing library). Tried with simulated input on a virtual X display only.
+
 ## Known limitations
 - Text is one run per image (no wrapping/shaping); distinct strings stay cached
   (a ticking counter would grow memory until eviction is added).
-- Touch is single-finger only (multi-touch ignored); no keyboard/IME text input.
+- The built-in gestures are click, drag and long press with one finger; further fingers arrive as raw `Touch` events.
+- No game controllers.
 - Mixed sizes/alpha exist only in the overlay; the cell grid is one font size.
 
 ## Other platforms (not built or tested here)
@@ -127,9 +149,16 @@ To make the surface see-through, `vendor/ratatui-wgpu` is `ratatui-wgpu 0.6.0` w
 post-multiplied; if neither exists it says so on stderr and opens an opaque window. Cells whose background is
 `Color::Reset` are then transparent, and anything the overlay draws blends with the desktop.
 
+**Windows is different.** Some drivers report a see-through surface and Windows still paints white behind it. So a
+borderless see-through window on Windows is drawn by the processor and shown as a *layered window*
+(`UpdateLayeredWindow`, `src/cpu/layered.rs`), which does not depend on the driver. Fully clear pixels also let
+clicks through. It uses more processor time than the graphics card would, most of all for the jewel case player.
+`VEXLO_RENDER=gpu` forces the graphics card path. The Windows code has been type-checked, never run.
+
 `apps/cstlo/src/companion.rs` is a working example: a 3D pet that wanders along the bottom of the screen, blinks,
 naps, hops when clicked (with a small sleep/bye menu), can be dragged and falls when dropped. Its picture is a
 real-alpha render from the software engine (rendered on black and on white, alpha from the difference).
+Right-click a pet, or hold a finger on it, for its menu with kind, colour, hat and help.
 Run it with `cargo run -p cstlo-vexlo --bin cstlo-companion-vexlo --release` (`--scale`, `--seed`, `--still`).
 
 **Not tested on a real desktop.** The behaviour, drag/move commands and the alpha picture are tested headlessly, but
@@ -179,7 +208,7 @@ Added for companions (all optional; an app opts in through `App` methods):
 ### Widgets (`apps/widgets`, binary `vexlo-widgets`)
 
 Small see-through, always-on-top windows built like the companion: drag to move (they reopen where you left them), a
-faint x to close, a tray icon (hide/show, the widget's own choices, start at login, quit all), `--scale`, `--no-tray`
+faint x to close, a right-click menu (or hold a finger, the Menu key or Shift+F10) with everything the tray offers, a tray icon (hide/show, the widget's own choices, start at login, quit all), `--scale`, `--no-tray`
 and `--autostart on|off|status`.
 
 - `vexlo-widgets clock`: time, date and a month calendar (click it). Opened, it also has a daily alarm (snooze or stop
@@ -188,15 +217,39 @@ and `--autostart on|off|status`.
 - `vexlo-widgets timer`: a pomodoro cycle and a countdown. While stopped, `-` and `+` change the focus and break
   lengths. It keeps a tally of finished sessions for today and the last seven days.
 - `vexlo-widgets meters`: CPU and each core, memory, disk, network, battery, load and uptime. **Linux only for now.**
-- `vexlo-widgets music`: play, stop, previous and next for the built-in focus, break, explore and battle tracks, with
-  volume, "energy" (how many layers play) and a level meter. It can follow the timer. It plays only this built-in
-  music; it does not control other players.
-- `vexlo-widgets all` starts the four, each in its own process. `--cpu` draws without the graphics card.
+- `vexlo-widgets music`: a player for your own music files and for the built-in focus, break, explore and battle
+  tracks, with volume and a level meter. The built-in tracks also have "energy" (how many layers play) and can follow
+  the timer. It does not control other players. See "Your own music" below.
+- `vexlo-widgets case`: the music player as a CD jewel case. Press play (or click the case) and the lid opens on a
+  spinning disc; "Back" turns it over to the track list; the tray menu switches between the thin and thick case. Use it
+  instead of `music`, not alongside it. It is drawn by the processor and uses noticeably more of it than the flat player.
+- `vexlo-widgets jewel`: the case alone, with no panel, and the case is the player. Click it to open and play, click
+  the disc to stop, the page inside the lid for the next track, and the hinge (the left edge when shut) to turn it over
+  and pick from the track list. The mouse wheel sets the volume, dragging the case moves it, and pointing at it shows
+  what a click would do, plus the close mark. The tray menu has everything else (previous, energy, follow the timer,
+  thin or thick case). `music`, `case` and `jewel` are three looks of one player: run one of them.
+- `vexlo-widgets all` starts the first four, each in its own process. `--cpu` draws without the graphics card.
+
+**Your own music** (`music`, `case` and `jewel`):
+
+- Give it files or folders by dropping them on the player, naming them after the command
+  (`vexlo-widgets jewel ~/Music/album`), or choosing "Open music files..." / "Open a folder..." from its menu. Folders
+  are read with their subfolders, in name order; `.m3u` and `.m3u8` lists work too.
+- MP3, FLAC, WAV, AIFF, CAF, Ogg Vorbis, Opus, M4A (AAC, ALAC), and the sound of MP4 and WebM/MKV videos. No video
+  picture, and no WMA.
+- The title, artist and cover come from the file's tags. In `case` and `jewel` the cover is printed on the case and
+  the track list on the back.
+- Shuffle, repeat (all, one, off) and a bar to jump about in the song. Space plays or pauses, `n` / `p` change track,
+  left and right jump 5 seconds, up and down set the volume, `o` opens files, and the media keys work while the player
+  has the keyboard.
+- It remembers your list and settings. It never starts playing by itself.
+- The "open files" window is the system's own. On Linux it needs `zenity` or `kdialog`; without them, drop the files.
 
 ## Drawing without a graphics card
 
 `VEXLO_RENDER=cpu` (or `--cpu` on the widgets and the companion) draws with the processor and `softbuffer`; `gpu`
 insists on the graphics card; the default, `auto`, falls back to the processor if the graphics card cannot be set up.
-In CPU mode see-through windows work on Linux/X11 only (they are opaque on Windows, macOS and Wayland), text is drawn
+In CPU mode see-through windows work on Linux/X11, and on Windows for borderless windows (see above; with `auto`,
+Windows uses this for every such window). They are opaque on macOS and Wayland. Text is drawn
 one character at a time (no ligatures or complex shaping) and box lines are one pixel wide. `wgpu` is still compiled
 in. Tried only on a virtual X display, not on real hardware.

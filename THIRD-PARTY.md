@@ -34,9 +34,9 @@ and each crate before redistributing a build.
 
 | Feature | Crates | Licence |
 |---|---|---|
-| `formats` | `symphonia` | MPL-2.0 |
+| `decode`, `formats` | `symphonia` | MPL-2.0 |
 | `formats` | `flacenc` | Apache-2.0 |
-| `formats` | `opus-decoder` | MIT or Apache-2.0 |
+| `decode`, `formats` | `opus-decoder` | MIT or Apache-2.0 |
 | `miniaudio` | `maudio` (builds miniaudio's C source, public domain or MIT-0) | MIT |
 | `tracker` | links the system libopenmpt (BSD-3-Clause) | no code included |
 | `formats` | `vorbis_rs` (bundles libvorbis/aoTuV and libogg) | BSD-3-Clause |
@@ -51,12 +51,24 @@ and each crate before redistributing a build.
 The plugin crate `cstlo/cstlo-audio-clap` also uses `clap-sys` and `vst3` (with `com-scrape-types`), all MIT or
 Apache-2.0.
 
-The small audio files in `cstlo/cstlo-audio/tests/fixtures/` are a synthetic 440 Hz sine tone, made with ffmpeg for
-testing the decoders; they are not recordings of anything.
+The small audio files in `cstlo/cstlo-audio/tests/fixtures/` are synthetic sine tones (some with made-up tags, a plain
+gradient as cover, or a plain blue video track), made with ffmpeg for testing the decoders; they are not recordings of
+anything.
 
 ## CPU drawing and widgets (`vexlo`)
 
-`softbuffer` (MIT or Apache-2.0) puts CPU-drawn pictures on screen. The meters widget uses `libc` (MIT or Apache-2.0).
+`softbuffer` (MIT or Apache-2.0) puts CPU-drawn pictures on screen. The meters widget uses `libc` (MIT or Apache-2.0). On Windows, see-through windows and the widgets'
+"open files" window use `windows-sys` (MIT or Apache-2.0).
+
+The widgets turn on `cstlo-audio`'s `decode` feature, so a built `vexlo-widgets` contains `symphonia`, which is under
+the MPL-2.0 (its source is on crates.io; pass that notice on with any build you distribute). Cover pictures are read
+with `image` (MIT or Apache-2.0).
+
+## Jewel case models (`vexlo/apps/widgets/assets/`)
+
+`psx_case_NTSC.obj` and `psx_case_PAL.obj` were supplied by the repository owner. Their author and licence are not
+recorded here, so they are **not** covered by this repository's Apache-2.0 licence until that is confirmed; check it
+before publishing them. The artwork on the case is painted by `case_art.rs` and uses no console maker's marks.
 
 ## Everything else
 

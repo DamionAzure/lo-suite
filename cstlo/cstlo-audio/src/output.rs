@@ -52,6 +52,14 @@ impl Source for EngineSource {
     }
 }
 
+/// The sample rate the default output runs at. An engine started at this rate is not converted again on the way to
+/// the speakers.
+pub fn device_rate() -> Option<u32> {
+    use rodio::cpal::traits::HostTrait;
+    let device = rodio::cpal::default_host().default_output_device()?;
+    rodio::DeviceTrait::default_output_config(&device).ok().map(|c| c.sample_rate().0)
+}
+
 /// The rodio backend: plays the engine through the system's default output.
 pub struct RodioBackend;
 

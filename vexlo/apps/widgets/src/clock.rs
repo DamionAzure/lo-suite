@@ -171,7 +171,9 @@ impl Default for ClockBody {
 
 const W: u32 = 250;
 const COLLAPSED: u32 = 112;
-const EXPANDED: u32 = 348;
+const EXPANDED: u32 = 368;
+/// Where the calendar starts: clear of the date above it.
+const CAL: f32 = 124.0;
 const STATUS: u32 = 20;
 const RINGING: u32 = 38;
 const PREV: u32 = BODY_ID;
@@ -285,35 +287,35 @@ impl Body for ClockBody {
             return;
         }
         // alarm and second zone, under the calendar
-        p.dyn_text(14.0, 294.0, &self.alarm.text(), 17.0, if self.alarm.on { ACCENT } else { DIM });
+        p.dyn_text(14.0, CAL + 190.0, &self.alarm.text(), 17.0, if self.alarm.on { ACCENT } else { DIM });
         for (i, (id, label)) in [(HOUR_LESS, "-h"), (HOUR_MORE, "+h"), (MIN_LESS, "-5"), (MIN_MORE, "+5")].into_iter().enumerate() {
-            p.button(id, 66.0 + i as f32 * 30.0, 292.0, 28.0, 24.0, label, BUTTON);
+            p.button(id, 66.0 + i as f32 * 30.0, CAL + 188.0, 28.0, 24.0, label, BUTTON);
         }
-        p.button(ALARM_ON, 190.0, 292.0, 46.0, 24.0, if self.alarm.on { "On" } else { "Off" }, if self.alarm.on { with_alpha(ACCENT, 0.6) } else { BUTTON });
-        p.dyn_text(14.0, 324.0, &zone, 13.0, if self.show_zone { TEXT } else { DIM });
-        p.button(ZONE_LESS, 156.0, 320.0, 16.0, 22.0, "-", BUTTON);
-        p.button(ZONE_MORE, 174.0, 320.0, 16.0, 22.0, "+", BUTTON);
-        p.button(ZONE_ON, 192.0, 320.0, 44.0, 22.0, if self.show_zone { "On" } else { "Off" }, if self.show_zone { with_alpha(ACCENT, 0.6) } else { BUTTON });
+        p.button(ALARM_ON, 190.0, CAL + 188.0, 46.0, 24.0, if self.alarm.on { "On" } else { "Off" }, if self.alarm.on { with_alpha(ACCENT, 0.6) } else { BUTTON });
+        p.dyn_text(14.0, CAL + 220.0, &zone, 13.0, if self.show_zone { TEXT } else { DIM });
+        p.button(ZONE_LESS, 156.0, CAL + 216.0, 16.0, 22.0, "-", BUTTON);
+        p.button(ZONE_MORE, 174.0, CAL + 216.0, 16.0, 22.0, "+", BUTTON);
+        p.button(ZONE_ON, 192.0, CAL + 216.0, 44.0, 22.0, if self.show_zone { "On" } else { "Off" }, if self.show_zone { with_alpha(ACCENT, 0.6) } else { BUTTON });
         // calendar
         let (y, m) = self.view;
-        p.button(PREV, 14.0, 104.0, 30.0, 26.0, "<", BUTTON);
-        p.button(NEXT, W as f32 - 44.0, 104.0, 30.0, 26.0, ">", BUTTON);
+        p.button(PREV, 14.0, CAL, 30.0, 26.0, "<", BUTTON);
+        p.button(NEXT, W as f32 - 44.0, CAL, 30.0, 26.0, ">", BUTTON);
         let title = format!("{} {}", MONTHS[(m as usize - 1).min(11)], y);
-        p.dyn_centered(W as f32 * 0.5, 106.0, &title, 17.0, ACCENT);
+        p.dyn_centered(W as f32 * 0.5, CAL + 2.0, &title, 17.0, ACCENT);
         let s = p.s;
         let tw = p.dyn_width(&title, 17.0);
-        p.ov.hit(THIS_MONTH, ((W as f32 * 0.5 - tw * 0.5) * s, 104.0 * s), (tw * s, 26.0 * s));
+        p.ov.hit(THIS_MONTH, ((W as f32 * 0.5 - tw * 0.5) * s, CAL * s), (tw * s, 26.0 * s));
         let cw = (W as f32 - 28.0) / 7.0;
         let names: [&str; 7] = if self.monday_first { ["M", "T", "W", "T", "F", "S", "S"] } else { ["S", "M", "T", "W", "T", "F", "S"] };
         for (i, n) in names.iter().enumerate() {
             let tw = p.text_width(n, 13.0);
-            p.text(14.0 + cw * i as f32 + (cw - tw) * 0.5, 138.0, n, 13.0, with_alpha(DIM, 0.8));
+            p.text(14.0 + cw * i as f32 + (cw - tw) * 0.5, CAL + 34.0, n, 13.0, with_alpha(DIM, 0.8));
         }
         let today = (self.now.year, self.now.month);
         for (r, row) in month_grid(y, m, self.monday_first).iter().enumerate() {
             for (c, d) in row.iter().enumerate() {
                 let Some(d) = d else { continue };
-                let (cx, cy) = (14.0 + cw * c as f32, 160.0 + 20.0 * r as f32);
+                let (cx, cy) = (14.0 + cw * c as f32, CAL + 56.0 + 20.0 * r as f32);
                 let is_today = (y, m) == today && *d == self.now.day;
                 let weekend = if self.monday_first { c >= 5 } else { c == 0 || c == 6 };
                 if is_today {
@@ -475,8 +477,8 @@ mod tests {
         assert_eq!(a.window_commands(), vec![vexlo::app::WindowCommand::Resize(W, EXPANDED)]);
         let (sprites, shared) = frame_of(&mut a);
         assert!(sprites.len() > 60, "the grid is drawn: {}", sprites.len());
-        assert_eq!(click_at(&shared, (30.0, 115.0)), Some(PREV));
-        assert_eq!(click_at(&shared, (W as f32 - 30.0, 115.0)), Some(NEXT));
+        assert_eq!(click_at(&shared, (30.0, CAL + 12.0)), Some(PREV));
+        assert_eq!(click_at(&shared, (W as f32 - 30.0, CAL + 12.0)), Some(NEXT));
         a.event(UiEvent::Click(NEXT));
         a.event(UiEvent::Click(NEXT));
         a.event(UiEvent::Click(PREV));

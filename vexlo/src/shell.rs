@@ -9,12 +9,12 @@ use std::{num::NonZeroU32, sync::Arc, time::Instant};
 use ratatui::{
     Terminal,
     backend::TestBackend,
-    crossterm::event::{KeyCode, KeyEvent, KeyModifiers},
+    crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MediaKeyCode},
 };
 use ratatui_wgpu::{Builder, Dimensions, Font, WgpuBackend};
 use winit::{
     application::ApplicationHandler,
-    event::{DeviceEvent, DeviceId, ElementState, MouseButton, TouchPhase, WindowEvent},
+    event::{DeviceEvent, DeviceId, ElementState, Force, Ime, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent},
     event_loop::{ActiveEventLoop, EventLoop},
     keyboard::{Key, ModifiersState, NamedKey},
     dpi::{PhysicalPosition, PhysicalSize},
@@ -24,7 +24,7 @@ use winit::{
 use crate::{
     app::{App, Config, WindowCommand, WindowInfo, render_frame},
     cpu::{CpuRenderer, Look, present},
-    input::{Pointer, UiEvent},
+    input::{Button, Input, Mods, Pointer, TouchKind, Tracker, UiEvent},
     overlay::{OverlayProcessor, Shared},
 };
 
@@ -90,6 +90,9 @@ struct Shell<A: App> {
     shared: Arc<Shared>,
     cell: (f32, f32),
     pointer: Pointer,
+    tracker: Tracker,
+    /// Are input methods switched on?
+    ime: bool,
     /// Last cursor position in pixels.
     cursor: (f32, f32),
     mods: ModifiersState,
@@ -110,6 +113,24 @@ impl<A: App> Shell<A> {
             self.app.event(ev);
         }
         self.flush_app_requests();
+    }
+
+    /// Tell the app about one thing on the full input stream.
+    fn input(&mut self, input: Input) {
+        self.app.input(&input);
+        self.flush_app_requests();
+    }
+
+    /// Switch input methods on or off to match what the app wants.
+    fn sync_ime(&mut self) {
+        let want = self.app.wants_text_input();
+        if want == self.ime {
+            return;
+        }
+        if let Some(w) = &self.window {
+            w.set_ime_allowed(want);
+            self.ime = want;
+        }
     }
 
     /// Grab or release the mouse to match what the app wants.
@@ -197,6 +218,12 @@ fn grid_size(cell: (f32, f32), size: (u32, u32)) -> (u16, u16) {
     (fit(size.0, cell.0), fit(size.1, cell.1))
 }
 
+/// Whether this window should be made see-through the Windows way: drawn on the CPU into a layered window. The
+/// graphics card's own see-through mode cannot be relied on there, so only `Render::Gpu` insists on it.
+fn wants_layered(windows: bool, render: Render, transparent: bool, decorations: bool) -> bool {
+    windows && transparent && !decorations && render != Render::Gpu
+}
+
 /// Ask the system to keep this window out of the taskbar, where there is a way.
 fn skip_taskbar(attrs: WindowAttributes, skip: bool) -> WindowAttributes {
     if !skip {
@@ -224,7 +251,14 @@ impl<A: App> ApplicationHandler for Shell<A> {
             event_loop.set_control_flow(winit::event_loop::ControlFlow::WaitUntil(Instant::now() + std::time::Duration::from_millis(100)));
         } else if matches!(self.screen, Some(Screen::Cpu(_))) {
             // pace the CPU renderer instead of redrawing as fast as it can
-            if Instant::now() >= self.next_frame {
+            if matches!(&self.screen, Some(Screen::Cpu(c)) if c.presenter.is_layered()) {
+                // Windows never asks a layered window to redraw: draw it from here
+                if Instant::now() >= self.next_frame {
+                    self.frame(event_loop);
+                    self.sync_mouse();
+                }
+                event_loop.set_control_flow(winit::event_loop::ControlFlow::WaitUntil(self.next_frame));
+            } else if Instant::now() >= self.next_frame {
                 if let Some(w) = &self.window {
                     w.request_redraw();
                 }
@@ -238,7 +272,8 @@ impl<A: App> ApplicationHandler for Shell<A> {
         let style = self.app.window_style();
         let mut attrs = WindowAttributes::default()
             .with_title(self.cfg.title)
-            .with_transparent(style.transparent)
+            // a layered window brings its own alpha; winit's transparency is for swapchains
+            .with_transparent(style.transparent && !wants_layered(cfg!(windows), self.render, style.transparent, style.decorations))
             .with_decorations(style.decorations)
             .with_resizable(style.resizable)
             .with_window_level(if style.always_on_top { WindowLevel::AlwaysOnTop } else { WindowLevel::Normal });
@@ -266,6 +301,7 @@ impl<A: App> ApplicationHandler for Shell<A> {
         self.screen = Some(screen);
         window.request_redraw();
         self.window = Some(window);
+        self.next_frame = Instant::now();
     }
 
     fn device_event(&mut self, _event_loop: &ActiveEventLoop, _id: DeviceId, event: DeviceEvent) {
@@ -279,12 +315,14 @@ impl<A: App> ApplicationHandler for Shell<A> {
     fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
         self.window_event_inner(event_loop, id, event);
         self.sync_mouse();
+        self.sync_ime();
     }
 }
 
 impl<A: App> Shell<A> {
     fn open_screen(&self, window: Arc<Window>, transparent: bool) -> Screen {
-        if self.render != Render::Cpu {
+        let layered = wants_layered(cfg!(windows), self.render, transparent, window.is_decorated());
+        if self.render != Render::Cpu && !layered {
             match self.open_gpu(window.clone(), transparent) {
                 Ok(t) => return Screen::Gpu(Box::new(t)),
                 Err(e) if self.render == Render::Gpu => panic!("vexlo: the graphics card could not be used: {e}"),
@@ -300,7 +338,7 @@ impl<A: App> Shell<A> {
         Screen::Cpu(Box::new(CpuScreen {
             term: Terminal::new(TestBackend::new(cols, rows)).expect("create terminal"),
             renderer: CpuRenderer::new(self.cfg.regular, self.cfg.bold),
-            presenter: present::Presenter::new(window).expect("vexlo: could not draw to this window"),
+            presenter: present::Presenter::new(window, see_through).expect("vexlo: could not draw to this window"),
             transparent: see_through,
         }))
     }
@@ -325,6 +363,55 @@ impl<A: App> Shell<A> {
         Terminal::new(backend).map_err(|e| e.to_string())
     }
 
+    /// One frame: tell the app where its window is, let time pass, draw.
+    fn frame(&mut self, event_loop: &ActiveEventLoop) {
+        let now = Instant::now();
+        let dt = now.duration_since(self.last).as_secs_f32();
+        self.last = now;
+        self.watch(dt);
+        if let Some(w) = &self.window {
+            let (screen_pos, screen_size) = match w.current_monitor() {
+                Some(m) => ((m.position().x, m.position().y), Some((m.size().width, m.size().height))),
+                None => ((0, 0), None),
+            };
+            let s = w.inner_size();
+            self.app.window_info(WindowInfo { pos: w.outer_position().ok().map(|p| (p.x, p.y)), size: (s.width, s.height), screen_pos, screen_size });
+        }
+        if let Some(held) = self.tracker.poll(&self.shared, now) {
+            self.input(held);
+        }
+        self.app.tick(dt);
+        let t = self.start.elapsed().as_secs_f32();
+        if let (Some(screen), Some(w)) = (self.screen.as_mut(), &self.window) {
+            // the grid is stretched over the window: place overlays on the stretched cells
+            let s = w.inner_size();
+            let cell = crate::app::fit_cell(self.cell, (s.width, s.height));
+            match screen {
+                Screen::Gpu(term) => render_frame(&mut self.app, term, &self.shared, cell, self.cfg.regular, t).expect("draw"),
+                Screen::Cpu(c) => {
+                    render_frame(&mut self.app, &mut c.term, &self.shared, cell, self.cfg.regular, t).expect("draw");
+                    let look = Look { bg: self.cfg.bg, fg: self.cfg.fg, transparent: c.transparent };
+                    let canvas = c.renderer.render(c.term.backend().buffer(), &self.shared, (s.width, s.height), look, t);
+                    if let Err(e) = c.presenter.present(canvas) {
+                        eprintln!("vexlo: could not show the frame: {e}");
+                    }
+                }
+            }
+        }
+        self.flush_app_requests();
+        if self.app.should_quit() {
+            event_loop.exit();
+            return;
+        }
+        // Continuous redraw (an `animating()` hook would save battery later). The CPU renderer is
+        // paced by `about_to_wait` instead.
+        if matches!(self.screen, Some(Screen::Cpu(_))) {
+            self.next_frame = now + CPU_FRAME;
+        } else if let Some(w) = &self.window {
+            w.request_redraw();
+        }
+    }
+
     fn window_event_inner(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
@@ -339,7 +426,12 @@ impl<A: App> Shell<A> {
                     None => {}
                 }
             }
-            WindowEvent::ModifiersChanged(m) => self.mods = m.state(),
+            WindowEvent::ModifiersChanged(m) => {
+                self.mods = m.state();
+                if let Some(changed) = self.tracker.modifiers(mods_of(self.mods)) {
+                    self.input(changed);
+                }
+            }
             WindowEvent::CursorMoved { position, .. } => {
                 self.cursor = (position.x as f32, position.y as f32);
                 let ev = self.pointer.moved(&self.shared, self.cursor);
@@ -347,35 +439,54 @@ impl<A: App> Shell<A> {
                 self.app.pointer_moved(Some(self.cursor));
             }
             WindowEvent::MouseWheel { delta, .. } => {
-                use winit::event::MouseScrollDelta;
                 // A wheel notch is three text rows; trackpads report pixels directly. Down = positive.
-                let dy = match delta {
-                    MouseScrollDelta::LineDelta(_, y) => -y * 3.0 * self.cell.1,
-                    MouseScrollDelta::PixelDelta(p) => -(p.y as f32),
+                let (dx, dy) = match delta {
+                    MouseScrollDelta::LineDelta(x, y) => (0.0 - x * 3.0 * self.cell.1, 0.0 - y * 3.0 * self.cell.1),
+                    MouseScrollDelta::PixelDelta(p) => (0.0 - p.x as f32, 0.0 - p.y as f32),
                 };
+                let scroll = self.tracker.scroll(&self.shared, dx, dy, self.cursor);
                 self.app.wheel(dy);
+                self.input(scroll);
             }
             WindowEvent::CursorLeft { .. } => {
                 let ev = self.pointer.leave();
                 self.dispatch(ev);
                 self.app.pointer_moved(None);
             }
-            WindowEvent::MouseInput { state, button: MouseButton::Left, .. } => {
-                let ev = match state {
-                    ElementState::Pressed => self.pointer.down(&self.shared, self.cursor),
-                    ElementState::Released => self.pointer.up(&self.shared, self.cursor),
+            WindowEvent::MouseInput { state, button, .. } => {
+                let button = button_of(button);
+                // `input` hears every button; `event` hears the left one, between the release and the click
+                let (first, click) = match state {
+                    ElementState::Pressed => (self.tracker.button_down(&self.shared, button, self.cursor, Instant::now()), None),
+                    ElementState::Released => self.tracker.button_up(&self.shared, button, self.cursor),
                 };
-                self.dispatch(ev);
+                self.input(first);
+                if button == Button::Left {
+                    let ev = match state {
+                        ElementState::Pressed => self.pointer.down(&self.shared, self.cursor),
+                        ElementState::Released => self.pointer.up(&self.shared, self.cursor),
+                    };
+                    self.dispatch(ev);
+                }
+                if let Some(click) = click {
+                    self.input(click);
+                }
             }
-            // Touch uses the same Pointer (single finger; multi-touch is ignored).
+            // `event` treats a finger as the pointer; `input` hears every finger.
             WindowEvent::Touch(touch) => {
                 let pos = (touch.location.x as f32, touch.location.y as f32);
-                let ev = match touch.phase {
-                    TouchPhase::Started => self.pointer.down(&self.shared, pos),
-                    TouchPhase::Moved => self.pointer.moved(&self.shared, pos),
-                    TouchPhase::Ended => self.pointer.up(&self.shared, pos),
-                    TouchPhase::Cancelled => self.pointer.cancel(),
+                let (kind, ev) = match touch.phase {
+                    TouchPhase::Started => (TouchKind::Started, self.pointer.down(&self.shared, pos)),
+                    TouchPhase::Moved => (TouchKind::Moved, self.pointer.moved(&self.shared, pos)),
+                    TouchPhase::Ended => (TouchKind::Ended, self.pointer.up(&self.shared, pos)),
+                    TouchPhase::Cancelled => (TouchKind::Cancelled, self.pointer.cancel()),
                 };
+                let force = touch.force.map(|f| match f {
+                    Force::Normalized(v) => v as f32,
+                    calibrated => calibrated.normalized() as f32,
+                });
+                let finger = self.tracker.touch(touch.id, kind, pos, force, Instant::now());
+                self.input(finger);
                 self.dispatch(ev);
                 if matches!(touch.phase, TouchPhase::Ended | TouchPhase::Cancelled) {
                     let ev = self.pointer.leave();
@@ -391,9 +502,14 @@ impl<A: App> Shell<A> {
                             self.flush_app_requests();
                         }
                     }
-                } else if let Some(key) = map_key(&event.logical_key, self.mods) {
-                    self.app.key(key);
-                    self.flush_app_requests();
+                } else {
+                    if let Some(key) = map_key(&event.logical_key, self.mods) {
+                        self.app.key(key);
+                        self.flush_app_requests();
+                    }
+                    if let Some(text) = event.text.as_ref().filter(|t| is_typing(t, self.mods)) {
+                        self.input(Input::Text(text.to_string()));
+                    }
                 }
             }
             WindowEvent::KeyboardInput { event, .. } => {
@@ -401,56 +517,25 @@ impl<A: App> Shell<A> {
                     self.app.key_up(key);
                 }
             }
-            WindowEvent::Focused(false) => self.app.focus_lost(),
+            WindowEvent::Ime(Ime::Commit(text)) => self.input(Input::Text(text)),
+            WindowEvent::HoveredFile(path) => self.input(Input::FileHover(path)),
+            WindowEvent::HoveredFileCancelled => self.input(Input::FileHoverEnd),
+            WindowEvent::DroppedFile(path) => self.input(Input::FileDrop(path)),
+            WindowEvent::PinchGesture { delta, .. } if delta.is_finite() => self.input(Input::Pinch(delta as f32)),
+            WindowEvent::RotationGesture { delta, .. } if delta.is_finite() => self.input(Input::Rotate(delta)),
+            WindowEvent::Focused(focused) => {
+                if !focused {
+                    self.tracker.reset();
+                    self.app.focus_lost();
+                }
+                self.input(Input::Focus(focused));
+            }
             WindowEvent::Occluded(false) => {
                 if let Some(Screen::Cpu(c)) = self.screen.as_mut() {
                     c.presenter.invalidate();
                 }
             }
-            WindowEvent::RedrawRequested => {
-                let now = Instant::now();
-                let dt = now.duration_since(self.last).as_secs_f32();
-                self.last = now;
-                self.watch(dt);
-                if let Some(w) = &self.window {
-                    let (screen_pos, screen_size) = match w.current_monitor() {
-                        Some(m) => ((m.position().x, m.position().y), Some((m.size().width, m.size().height))),
-                        None => ((0, 0), None),
-                    };
-                    let s = w.inner_size();
-                    self.app.window_info(WindowInfo { pos: w.outer_position().ok().map(|p| (p.x, p.y)), size: (s.width, s.height), screen_pos, screen_size });
-                }
-                self.app.tick(dt);
-                let t = self.start.elapsed().as_secs_f32();
-                if let (Some(screen), Some(w)) = (self.screen.as_mut(), &self.window) {
-                    // the grid is stretched over the window: place overlays on the stretched cells
-                    let s = w.inner_size();
-                    let cell = crate::app::fit_cell(self.cell, (s.width, s.height));
-                    match screen {
-                        Screen::Gpu(term) => render_frame(&mut self.app, term, &self.shared, cell, self.cfg.regular, t).expect("draw"),
-                        Screen::Cpu(c) => {
-                            render_frame(&mut self.app, &mut c.term, &self.shared, cell, self.cfg.regular, t).expect("draw");
-                            let look = Look { bg: self.cfg.bg, fg: self.cfg.fg, transparent: c.transparent };
-                            let canvas = c.renderer.render(c.term.backend().buffer(), &self.shared, (s.width, s.height), look, t);
-                            if let Err(e) = c.presenter.present(canvas) {
-                                eprintln!("vexlo: could not show the frame: {e}");
-                            }
-                        }
-                    }
-                }
-                self.flush_app_requests();
-                if self.app.should_quit() {
-                    event_loop.exit();
-                    return;
-                }
-                // Continuous redraw (an `animating()` hook would save battery later). The CPU renderer is
-                // paced by `about_to_wait` instead.
-                if matches!(self.screen, Some(Screen::Cpu(_))) {
-                    self.next_frame = now + CPU_FRAME;
-                } else if let Some(w) = &self.window {
-                    w.request_redraw();
-                }
-            }
+            WindowEvent::RedrawRequested => self.frame(event_loop),
             _ => {}
         }
     }
@@ -500,6 +585,26 @@ fn clipboard_text() -> Option<String> {
     arboard::Clipboard::new().ok()?.get_text().ok()
 }
 
+fn mods_of(m: ModifiersState) -> Mods {
+    Mods { shift: m.shift_key(), ctrl: m.control_key(), alt: m.alt_key(), logo: m.super_key() }
+}
+
+fn button_of(b: MouseButton) -> Button {
+    match b {
+        MouseButton::Left => Button::Left,
+        MouseButton::Right => Button::Right,
+        MouseButton::Middle => Button::Middle,
+        MouseButton::Back => Button::Back,
+        MouseButton::Forward => Button::Forward,
+        MouseButton::Other(n) => Button::Other(n),
+    }
+}
+
+/// Is what a key press produced something typed (not Enter, Tab, Ctrl+C or a shortcut)?
+fn is_typing(text: &str, mods: ModifiersState) -> bool {
+    !mods.super_key() && !text.is_empty() && !text.chars().any(char::is_control)
+}
+
 /// winit key -> the crossterm `KeyEvent` that terminal-style apps expect.
 fn map_key(key: &Key, mods: ModifiersState) -> Option<KeyEvent> {
     let mut m = KeyModifiers::empty();
@@ -543,6 +648,36 @@ fn map_key(key: &Key, mods: ModifiersState) -> Option<KeyEvent> {
             NamedKey::F10 => KeyCode::F(10),
             NamedKey::F11 => KeyCode::F(11),
             NamedKey::F12 => KeyCode::F(12),
+            NamedKey::F13 => KeyCode::F(13),
+            NamedKey::F14 => KeyCode::F(14),
+            NamedKey::F15 => KeyCode::F(15),
+            NamedKey::F16 => KeyCode::F(16),
+            NamedKey::F17 => KeyCode::F(17),
+            NamedKey::F18 => KeyCode::F(18),
+            NamedKey::F19 => KeyCode::F(19),
+            NamedKey::F20 => KeyCode::F(20),
+            NamedKey::F21 => KeyCode::F(21),
+            NamedKey::F22 => KeyCode::F(22),
+            NamedKey::F23 => KeyCode::F(23),
+            NamedKey::F24 => KeyCode::F(24),
+            NamedKey::CapsLock => KeyCode::CapsLock,
+            NamedKey::NumLock => KeyCode::NumLock,
+            NamedKey::ScrollLock => KeyCode::ScrollLock,
+            NamedKey::PrintScreen => KeyCode::PrintScreen,
+            NamedKey::Pause => KeyCode::Pause,
+            NamedKey::ContextMenu => KeyCode::Menu,
+            NamedKey::MediaPlayPause => KeyCode::Media(MediaKeyCode::PlayPause),
+            NamedKey::MediaPlay => KeyCode::Media(MediaKeyCode::Play),
+            NamedKey::MediaPause => KeyCode::Media(MediaKeyCode::Pause),
+            NamedKey::MediaStop => KeyCode::Media(MediaKeyCode::Stop),
+            NamedKey::MediaTrackNext => KeyCode::Media(MediaKeyCode::TrackNext),
+            NamedKey::MediaTrackPrevious => KeyCode::Media(MediaKeyCode::TrackPrevious),
+            NamedKey::MediaFastForward => KeyCode::Media(MediaKeyCode::FastForward),
+            NamedKey::MediaRewind => KeyCode::Media(MediaKeyCode::Rewind),
+            NamedKey::MediaRecord => KeyCode::Media(MediaKeyCode::Record),
+            NamedKey::AudioVolumeUp => KeyCode::Media(MediaKeyCode::RaiseVolume),
+            NamedKey::AudioVolumeDown => KeyCode::Media(MediaKeyCode::LowerVolume),
+            NamedKey::AudioVolumeMute => KeyCode::Media(MediaKeyCode::MuteVolume),
             _ => return None,
         },
         _ => return None,
@@ -578,6 +713,8 @@ pub fn run_with<A: App>(cfg: Config, app: A, render: Render) {
         shared: Shared::new(),
         cell,
         pointer: Pointer::default(),
+        tracker: Tracker::default(),
+        ime: false,
         cursor: (0.0, 0.0),
         mods: ModifiersState::default(),
         title: String::new(),
@@ -597,6 +734,36 @@ mod tests {
 
     fn ch(s: &str) -> Key {
         Key::Character(s.into())
+    }
+
+    #[test]
+    fn see_through_borderless_windows_on_windows_are_layered_unless_the_graphics_card_is_insisted_on() {
+        assert!(wants_layered(true, Render::Auto, true, false));
+        assert!(wants_layered(true, Render::Cpu, true, false));
+        assert!(!wants_layered(true, Render::Gpu, true, false));
+        assert!(!wants_layered(true, Render::Auto, false, false), "an ordinary window uses the graphics card");
+        assert!(!wants_layered(true, Render::Auto, true, true), "a window with a title bar cannot be layered this way");
+        assert!(!wants_layered(false, Render::Auto, true, false), "other systems are as before");
+    }
+
+    #[test]
+    fn the_extra_keys_reach_the_app() {
+        let code = |k| map_key(&Key::Named(k), ModifiersState::empty()).map(|e| e.code);
+        assert_eq!(code(NamedKey::F24), Some(KeyCode::F(24)));
+        assert_eq!(code(NamedKey::ContextMenu), Some(KeyCode::Menu));
+        assert_eq!(code(NamedKey::MediaPlayPause), Some(KeyCode::Media(MediaKeyCode::PlayPause)));
+        assert_eq!(code(NamedKey::AudioVolumeUp), Some(KeyCode::Media(MediaKeyCode::RaiseVolume)));
+        assert_eq!(code(NamedKey::Shift), None, "a modifier on its own is not a key press");
+    }
+
+    #[test]
+    fn typed_text_is_not_control_characters() {
+        let none = ModifiersState::empty();
+        assert!(is_typing("é", none));
+        assert!(is_typing("@", ModifiersState::CONTROL | ModifiersState::ALT), "AltGr on Windows");
+        assert!(!is_typing("\r", none));
+        assert!(!is_typing("\u{3}", ModifiersState::CONTROL));
+        assert!(!is_typing("v", ModifiersState::SUPER));
     }
 
     #[test]

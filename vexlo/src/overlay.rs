@@ -420,6 +420,23 @@ impl<'a> Overlay<'a> {
         self.hits.push(Hit { id, rect: [origin.0, origin.1, size.0, size.1] });
     }
 
+    /// How much has been drawn and registered so far, for [`shift_since`](Self::shift_since).
+    pub fn mark(&self) -> (usize, usize) {
+        (self.sprites.len(), self.hits.len())
+    }
+
+    /// Move everything drawn, and every region registered, since `mark` by `by` pixels.
+    pub fn shift_since(&mut self, mark: (usize, usize), by: (f32, f32)) {
+        for s in self.sprites.iter_mut().skip(mark.0) {
+            s.rect[0] += by.0;
+            s.rect[1] += by.1;
+        }
+        for h in self.hits.iter_mut().skip(mark.1) {
+            h.rect[0] += by.0;
+            h.rect[1] += by.1;
+        }
+    }
+
     /// Hand the frame (sprites + hit regions) to the renderer and input.
     pub fn finish(self) {
         self.shared.set_frame(self.sprites, self.hits);

@@ -4,10 +4,15 @@
 //!
 //! Everything that is decided (calendar maths, the timer's phases, parsing `/proc`) is plain code with tests; the
 //! windows themselves have only been run headlessly (see the README).
+pub mod case;
+pub mod case_art;
 pub mod clock;
+pub mod dialog;
 pub mod frame;
+mod menu;
 pub mod meters;
 pub mod music;
+pub mod playlist;
 pub mod sound;
 pub mod timer;
 

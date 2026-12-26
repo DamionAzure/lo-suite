@@ -35,8 +35,9 @@ spa_sys = { package = "libspa-sys", version = "0.10", optional = true }
 # Only for the `miniaudio` feature: builds miniaudio from source (needs a C compiler). MIT.
 maudio = { version = "0.1", optional = true }
 
-# Only for the `formats` feature: reading FLAC/MP3/Ogg/AAC/M4A (MPL-2.0) and writing FLAC (Apache-2.0) and Ogg Vorbis (BSD).
-symphonia = { version = "0.5", optional = true, default-features = false, features = ["wav", "flac", "mp3", "vorbis", "ogg", "aac", "isomp4", "alac", "adpcm", "pcm"] }
+# Only for the `decode` feature (reading music files, MPL-2.0) and `formats`, which adds writing FLAC (Apache-2.0)
+# and Ogg Vorbis (BSD).
+symphonia = { version = "0.5", optional = true, default-features = false, features = ["wav", "aiff", "caf", "flac", "mp3", "mpa", "vorbis", "ogg", "mkv", "aac", "isomp4", "alac", "adpcm", "pcm"] }
 flacenc = { version = "0.5", optional = true }
 vorbis_rs = { version = "0.5", optional = true }
 opus-decoder = { version = "0.1", optional = true }   # pure Rust, MIT or Apache-2.0
@@ -51,7 +52,8 @@ midi = ["dep:midly"]
 soundfont = ["dep:rustysynth"]
 openal = []
 tracker = []   # links the system libopenmpt
-formats = ["dep:symphonia", "dep:flacenc", "dep:vorbis_rs", "dep:opus-decoder"]
+decode = ["dep:symphonia", "dep:opus-decoder"]   # play music files as they are read (src/stream.rs)
+formats = ["decode", "dep:flacenc", "dep:vorbis_rs"]
 pipewire = ["dep:pipewire", "dep:spa_sys"]
 jack = ["dep:jack"]
 miniaudio = ["dep:maudio"]

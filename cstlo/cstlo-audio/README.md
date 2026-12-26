@@ -52,7 +52,8 @@ Sound formats:
 
 | Feature | What it does |
 |---|---|
-| `formats` | reads WAV, FLAC, MP3, Ogg Vorbis, AAC and M4A (pure-Rust symphonia) and mono or stereo Ogg Opus (opus-decoder); writes FLAC and Ogg Vorbis. `lo-audio convert in.m4a out.flac`, `-o x.ogg` on any render, `FormatLoader` for stems. |
+| `decode` | plays music files while they are being read, so long ones start at once: `stream::open` gives a source for `Engine::play_source` and a handle with the tags, cover picture, position and seeking. WAV, AIFF, CAF, FLAC, MP1/2/3, Ogg (Vorbis, Opus), AAC, MP4/M4A (AAC-LC, ALAC, Opus) and WebM/MKV, converted to the engine's rate with a windowed-sinc filter. Not WMA. HE-AAC plays without its upper range. |
+| `formats` | (includes `decode`) reads WAV, FLAC, MP3, Ogg Vorbis, AAC and M4A (pure-Rust symphonia) and mono or stereo Ogg Opus (opus-decoder); writes FLAC and Ogg Vorbis. `lo-audio convert in.m4a out.flac`, `-o x.ogg` on any render, `FormatLoader` for stems. |
 | `midi` | `lo-audio midi song.mid -o song.music` turns a MIDI file into a score (a layer per voice, drums on the sixteenth grid, General MIDI programs mapped to our instruments); `midi::load_into` adds it to an engine. First tempo only; no pitch bend. |
 | `soundfont` | `lo-audio soundfont song.mid font.sf2` plays MIDI through a SoundFont (rustysynth); `SoundFontLoader` lets a score use `file tune.mid` as a stem. |
 | `tracker` | reads MOD, XM, IT, S3M and other module files through the system's libopenmpt, as stems or with `convert` (needs `formats` for those two). Only a tiny hand-made MOD was tried. |

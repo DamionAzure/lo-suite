@@ -38,8 +38,8 @@ Options:
   --autostart on|off|status   start it when you log in (writes/removes one small startup entry), then exit
   -h, --help  this text
 
-Needs a platform and GPU that can make see-through windows (the program says on stderr if not, and then you get an
-opaque box). Where a program cannot move its own window (Wayland), the pet stays put. Not tested on a real desktop.";
+See-through needs Windows, or a platform and GPU that can make see-through windows (the program says on stderr if
+not, and then you get an opaque box). Where a program cannot move its own window (Wayland), the pet stays put. Not tested on a real desktop.";
 
 const NAMES: [&str; 5] = ["Mochi", "Pip", "Bean", "Nori", "Tofu"];
 

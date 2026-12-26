@@ -12,8 +12,8 @@ pollster = { version = "1.0.3", optional = true }
 ratatui = "0.30.2"
 ratatui-wgpu = "0.6.0"
 rustybuzz = "0.20.1"
-softbuffer = "0.4.8"
 winit = { version = "0.30.13", optional = true }
+softbuffer = { version = "0.4.8", optional = true } # CPU rendering: copies pixels to a window
 
 # See-through-window companions: ask the desktop what the user is doing (X11, no system libraries needed) and show a
 # tray icon (Linux: StatusNotifierItem over D-Bus, pure Rust; Windows and macOS: tray-icon).
@@ -33,10 +33,14 @@ resolver = "3"
 [patch.crates-io]
 ratatui-wgpu = { path = "vendor/ratatui-wgpu" }
 
+# see-through CPU-drawn windows on Windows (a "layered window")
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.52", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"] }
+
 [features]
 default = ["desktop"]
 # winit window shell (desktop). Android/web shells would be separate features.
-desktop = ["dep:winit", "dep:pollster", "dep:arboard"]
+desktop = ["dep:winit", "dep:pollster", "dep:arboard", "dep:softbuffer"]
 # A tray icon with a menu (see src/tray.rs). On Linux it needs a desktop that shows StatusNotifier icons.
 tray = ["dep:ksni", "dep:tray-icon"]
 

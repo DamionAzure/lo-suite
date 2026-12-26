@@ -12,10 +12,22 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 
 # Chimes and an optional focus/break soundtrack for the timer (pure-Rust engine; plays through the sound card
 # with the `sound` feature, which is on by default; build with --no-default-features for a silent timer).
-cstlo-audio = { path = "../../../cstlo/cstlo-audio" }
+cstlo-audio = { path = "../../../cstlo/cstlo-audio", features = ["decode"] }
+# cover pictures embedded in music files
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+
+# the jewel-case music player is drawn in 3D, with its artwork painted by code
+cstlo = { path = "../../../cstlo/cstlo" }
+cstlo-prism = { path = "../../../cstlo/cstlo-prism" }
+ab_glyph = "0.2.32"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2" # disk space for the meters
+
+# the system's own "open files" window
+[target.'cfg(windows)'.dependencies]
+# (0.59, not 0.52: the folder window needs a feature that 0.52.0 lacks)
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Controls_Dialogs", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging"] }
 
 [features]
 default = ["sound"]

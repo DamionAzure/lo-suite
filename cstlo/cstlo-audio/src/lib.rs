@@ -10,6 +10,10 @@ pub mod handle;
 pub mod jack_backend;
 #[cfg(feature = "formats")]
 pub mod formats;
+#[cfg(feature = "decode")]
+pub mod resample;
+#[cfg(feature = "decode")]
+pub mod stream;
 #[cfg(feature = "tracker")]
 pub mod tracker;
 #[cfg(feature = "midi")]
@@ -33,5 +37,5 @@ pub mod score;
 pub mod soundfont;
 pub mod synth;
 
-pub use engine::Engine;
+pub use engine::{Engine, Source};
 pub use handle::Music;

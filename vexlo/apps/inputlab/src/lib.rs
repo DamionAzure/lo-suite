@@ -5,6 +5,8 @@
 //! * every **key** (code and modifiers) as the app's `key()` receives it,
 //! * every **paste** (length and a preview),
 //! * every **pointer event** (`Hover`, `Press`, `Drag`, `Click`, `Release`) with its region id,
+//! * everything on the **full input stream** (`input()`): all mouse buttons with double clicks and modifiers,
+//!   both wheel directions, typed text, dropped files, fingers, long presses, focus and trackpad gestures,
 //!
 //! next to a few widgets to poke at: a 3x3 pad of buttons (clicks and hover), a draggable slider
 //! (drag events keep arriving outside the track), and a counter driven by `tick`.
@@ -24,7 +26,7 @@ use ratatui::{
 use vexlo::{
     app::{App, Config},
     demo::{BOLD, REGULAR},
-    input::UiEvent,
+    input::{Input, Mods, Mouse, TouchKind, UiEvent},
     overlay::Overlay,
 };
 
@@ -43,6 +45,11 @@ pub fn config() -> Config {
         bg: Color::Rgb(0x12, 0x14, 0x1C),
         fg: Color::Rgb(0xD7, 0xDE, 0xEA),
     }
+}
+
+/// The last part of a dropped path, which is all that fits.
+fn file_name(p: &std::path::Path) -> String {
+    p.file_name().unwrap_or(p.as_os_str()).to_string_lossy().into_owned()
 }
 
 pub struct InputLab {
@@ -71,6 +78,45 @@ impl InputLab {
             self.log.pop_front();
         }
         self.log.push_back(s);
+    }
+
+    /// `Ctrl+Shift+` for whatever is held.
+    fn describe_mods(m: Mods) -> String {
+        [(m.ctrl, "Ctrl+"), (m.alt, "Alt+"), (m.shift, "Shift+"), (m.logo, "Super+")].iter().filter(|x| x.0).map(|x| x.1).collect()
+    }
+
+    fn describe_mouse(what: &str, m: &Mouse) -> String {
+        let times = match m.clicks {
+            2 => " (double)",
+            3 => " (triple)",
+            _ => "",
+        };
+        let on = m.region.map(|r| format!(" on {r}")).unwrap_or_default();
+        format!("{what} {}{:?}{times} at ({:.0},{:.0}){on}", Self::describe_mods(m.mods), m.button, m.pos.0, m.pos.1)
+    }
+
+    /// One line for one thing on the input stream.
+    pub fn describe_input(input: &Input) -> String {
+        match input {
+            Input::ButtonDown(m) => Self::describe_mouse("Down", m),
+            Input::ButtonUp(m) => Self::describe_mouse("Up", m),
+            Input::ButtonClick(m) => Self::describe_mouse("Clicked", m),
+            Input::Scroll { dx, dy, mods, .. } => format!("Scroll {}x {dx:.0} y {dy:.0}", Self::describe_mods(*mods)),
+            Input::Modifiers(m) => {
+                let held = Self::describe_mods(*m);
+                format!("Modifiers {}", if held.is_empty() { "none" } else { held.trim_end_matches('+') })
+            }
+            Input::Text(t) => format!("Text {t:?}"),
+            Input::FileHover(p) => format!("File over {}", file_name(p)),
+            Input::FileHoverEnd => "File drag left".into(),
+            Input::FileDrop(p) => format!("Dropped {}", file_name(p)),
+            Input::Touch { finger, phase, pos, .. } => format!("Finger {finger} {phase:?} at ({:.0},{:.0})", pos.0, pos.1),
+            Input::LongPress { pos, .. } => format!("Long press at ({:.0},{:.0})", pos.0, pos.1),
+            Input::Focus(on) => format!("Window {} focus", if *on { "gained" } else { "lost" }),
+            Input::Pinch(by) => format!("Pinch {by:+.3}"),
+            Input::Rotate(by) => format!("Rotate {by:+.1} degrees"),
+            other => format!("{other:?}"),
+        }
     }
 
     /// `Ctrl+Shift+F5`, `a`, `Enter`, ...
@@ -180,6 +226,14 @@ impl App for InputLab {
             return;
         }
         self.note(format!("Key {}", Self::describe_key(&key)));
+    }
+
+    fn input(&mut self, input: &Input) {
+        // a moving finger would bury everything else
+        if matches!(input, Input::Touch { phase: TouchKind::Moved, .. }) {
+            return;
+        }
+        self.note(Self::describe_input(input));
     }
 
     fn paste(&mut self, text: &str) {

@@ -10,7 +10,7 @@ use ratatui::{
 };
 
 use crate::{
-    input::UiEvent,
+    input::{Input, UiEvent},
     overlay::{Overlay, Shared},
 };
 
@@ -41,6 +41,17 @@ pub trait App {
     /// A key press. Shells synthesize crossterm `KeyEvent`s (desktop keyboard, or
     /// on-screen buttons on touch devices), so terminal-style apps work unchanged.
     fn key(&mut self, _key: KeyEvent) {}
+
+    /// Everything the shell hears: all the mouse buttons with double clicks and modifiers, both wheel
+    /// directions, typed text, dropped files, every finger, long presses, focus and trackpad gestures. See
+    /// [`Input`]. The simpler methods (`event`, `wheel`, `key`...) still get what they always did.
+    fn input(&mut self, _input: &Input) {}
+
+    /// Return true while a text field is being edited, so input methods (Chinese, Japanese, Korean...) are
+    /// switched on. Their text arrives as [`Input::Text`]. Polled by the shell like `mouse_captured`.
+    fn wants_text_input(&self) -> bool {
+        false
+    }
 
     /// The window lost focus: release anything held (key-up events will never arrive).
     fn focus_lost(&mut self) {}

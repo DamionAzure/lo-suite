@@ -1,6 +1,6 @@
 use inputlab_vexlo::{InputLab, LOG_LEN, PAD, SLIDER, config};
 use ratatui::{Terminal, backend::TestBackend, crossterm::event::{KeyCode, KeyEvent, KeyModifiers}};
-use vexlo::{app::{App, render_frame}, demo::REGULAR, input::{Pointer, UiEvent}, overlay::Shared};
+use vexlo::{app::{App, render_frame}, demo::REGULAR, input::{Button, Input, Mods, Mouse, Pointer, TouchKind, UiEvent}, overlay::Shared};
 
 fn frame(app: &mut InputLab, shared: &std::sync::Arc<Shared>) -> Terminal<TestBackend> {
     let mut term = Terminal::new(TestBackend::new(100, 30)).unwrap();
@@ -91,4 +91,18 @@ fn tick_accumulates_time() {
     app.tick(0.25);
     app.tick(0.25);
     assert_eq!((app.ticks, app.seconds), (2, 0.5));
+}
+
+#[test]
+fn the_full_input_stream_is_logged_in_plain_words() {
+    let mut app = InputLab::new();
+    let mods = Mods { ctrl: true, ..Mods::default() };
+    let m = Mouse { button: Button::Right, pos: (10.0, 20.0), region: Some(100), mods, clicks: 2 };
+    app.input(&Input::ButtonClick(m));
+    app.input(&Input::Scroll { dx: -51.0, dy: 0.0, pos: (0.0, 0.0), region: None, mods: Mods::default() });
+    app.input(&Input::Modifiers(Mods::default()));
+    app.input(&Input::FileDrop("/home/me/Music/song.flac".into()));
+    app.input(&Input::Touch { finger: 1, phase: TouchKind::Moved, pos: (1.0, 1.0), force: None });
+    let log: Vec<_> = app.log.iter().cloned().collect();
+    assert_eq!(log, ["Clicked Ctrl+Right (double) at (10,20) on 100", "Scroll x -51 y 0", "Modifiers none", "Dropped song.flac"]);
 }

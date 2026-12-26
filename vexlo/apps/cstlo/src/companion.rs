@@ -1,7 +1,8 @@
 //! A desktop companion: a small 3D pet that lives in a see-through, borderless window on top of your other windows.
 //!
 //! It wanders along the bottom of the screen, naps, blinks, and falls back down if you pick it up and drop it.
-//! Click it for a word and a small menu (sleep / quit); drag it to carry it. Esc also quits.
+//! Click it for a word and a small menu (sleep / quit); right-click it (or hold a finger on it) for the menu with
+//! its looks as well; drag it to carry it. Esc closes the menu, or quits.
 //!
 //! The pet is drawn by the `cstlo-prism` software renderer. To get a *see-through* picture out of a renderer that
 //! only outputs opaque colour, each frame is rendered twice, once on black and once on white; the difference gives
@@ -21,13 +22,13 @@ use crate::{
     social::{self, Plan, Social},
 };
 use cstlo_prism::{Light, Material, Mesh, Node, Quat, Renderer, Scene, Sky, Vec3, v3};
-use ratatui::{Frame, crossterm::event::{KeyCode, KeyEvent}, style::Color};
+use ratatui::{Frame, crossterm::event::{KeyCode, KeyEvent, KeyModifiers}, style::Color};
 use vexlo::{
     app::{App, Config, TraySpec, WindowCommand, WindowInfo, WindowStyle},
     autostart, bus,
     desktop::Activity,
     demo::{BOLD, REGULAR},
-    input::UiEvent,
+    input::{Button, Input, UiEvent},
     overlay::{Image, Overlay},
     settings::Settings,
 };
@@ -38,6 +39,8 @@ pub fn config() -> Config {
 
 /// Window size at scale 1, in pixels; the picture is the lower part, the speech bubble the upper.
 pub const WIN: (f32, f32) = (220.0, 270.0);
+/// Seconds a menu that was asked for stays up.
+const MENU_STAYS: f32 = 8.0;
 const PIC: (f32, f32) = (165.0, 195.0);
 const GROUND_MARGIN: f32 = 4.0;
 const WALK_SPEED: f32 = 55.0;
@@ -634,6 +637,10 @@ pub struct CompanionApp {
     pub game: Option<Game>,
     /// The menu is showing the choice of games.
     play_menu: bool,
+    /// The menu was asked for (right-click), so it has the row of looks too.
+    more_menu: bool,
+    /// A long press opened the menu: the finger's release is not a click.
+    swallow_click: bool,
     social: Social,
     /// Where it is walking to on account of another pet, and what to do on getting there.
     on_arrival: Option<Plan>,
@@ -685,6 +692,8 @@ impl CompanionApp {
             index: 0,
             game: None,
             play_menu: false,
+            more_menu: false,
+            swallow_click: false,
             social: Social::default(),
             on_arrival: None,
             reply: None,
@@ -765,6 +774,21 @@ impl CompanionApp {
     fn save_care(&mut self) {
         let care = self.memory.care;
         self.memory.set_care(care, self.now_unix as i64);
+    }
+
+    /// Right-click: open the menu (with the looks) or put it away, without bothering the pet. Not during a game.
+    fn toggle_menu(&mut self) {
+        if self.game.is_some() {
+            return;
+        }
+        if self.pet.menu > 0.0 && self.more_menu {
+            self.pet.menu = 0.0;
+        } else {
+            self.more_menu = true;
+            self.play_menu = false;
+            self.pet.menu = MENU_STAYS;
+            self.pet.goal = None;
+        }
     }
 
     fn how_are_you(&mut self) {
@@ -1146,6 +1170,11 @@ impl App for CompanionApp {
                     ov.fill_rounded(bar, ((32.0 * v / 100.0).max(6.0) * s, 6.0 * s), 3.0 * s, colour);
                 }
             }
+            if self.more_menu {
+                for (i, (label, id)) in [("kind", 27u32), ("colour", 28), ("hat", 29), ("how?", 31)].into_iter().enumerate() {
+                    button(ov, 5.0 + i as f32 * 53.0, 116.0, 50.0, label, id);
+                }
+            }
         }
         if self.pet.asleep() {
             let f = (self.pet.age * 0.8).fract();
@@ -1153,7 +1182,24 @@ impl App for CompanionApp {
         }
     }
 
+    fn input(&mut self, input: &Input) {
+        match input {
+            Input::ButtonClick(m) if m.button == Button::Right && m.region.is_some() => self.toggle_menu(),
+            Input::LongPress { region: Some(_), .. } => {
+                self.drag_from = None;
+                self.toggle_menu();
+                self.swallow_click = true;
+            }
+            _ => {}
+        }
+    }
+
     fn event(&mut self, ev: UiEvent) {
+        match ev {
+            UiEvent::Press { .. } => self.swallow_click = false,
+            UiEvent::Click(_) | UiEvent::Release if std::mem::take(&mut self.swallow_click) => return,
+            _ => {}
+        }
         match ev {
             UiEvent::Press { id: 1, pos } => self.drag_from = Some(pos),
             UiEvent::Drag { id: 1, pos } => {
@@ -1179,6 +1225,7 @@ impl App for CompanionApp {
                     self.pet.speak("Mm? I'm up.");
                 } else {
                     self.play_menu = false;
+                    self.more_menu = false;
                     self.pet.poke();
                     self.poked();
                 }
@@ -1191,6 +1238,15 @@ impl App for CompanionApp {
             UiEvent::Click(24) => self.start_game(Game::Catch(Catch::default())),
             UiEvent::Click(25) => self.start_game(Game::Chase(Chase::default())),
             UiEvent::Click(26) => self.start_game(Game::Hide(Hide::default())),
+            UiEvent::Click(id @ (27 | 28 | 29 | 31)) => {
+                self.tray_selected(match id {
+                    27 => 7,
+                    28 => 8,
+                    29 => 9,
+                    _ => 15,
+                });
+                self.pet.menu = MENU_STAYS;
+            }
             UiEvent::Click(30) => self.toss(),
             UiEvent::Click(20) => self.pet.sleep(),
             UiEvent::Click(21) => {
@@ -1203,8 +1259,14 @@ impl App for CompanionApp {
     }
 
     fn key(&mut self, key: KeyEvent) {
-        if key.code == KeyCode::Esc {
-            self.quit = true;
+        if key.code == KeyCode::Menu || (key.code == KeyCode::F(10) && key.modifiers.contains(KeyModifiers::SHIFT)) {
+            self.toggle_menu();
+        } else if key.code == KeyCode::Esc {
+            if self.pet.menu > 0.0 && self.game.is_none() {
+                self.pet.menu = 0.0;
+            } else {
+                self.quit = true;
+            }
         }
     }
 
@@ -1401,6 +1463,7 @@ impl App for CompanionApp {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use vexlo::input::Mouse;
 
     fn pet() -> Pet {
         let mut p = Pet::new(3, (220.0, 270.0));
@@ -1788,6 +1851,42 @@ mod tests {
         assert_eq!(said(&a), "No thanks, I'm full.");
         a.tray_selected(15);
         assert!(said(&a).starts_with("I'm "), "{}", said(&a));
+    }
+
+    #[test]
+    fn right_click_opens_the_menu_with_its_looks_without_poking_it() {
+        let mut a = placed(CompanionApp::new(1, 1.0, false));
+        let right = Input::ButtonClick(Mouse { button: Button::Right, pos: (110.0, 200.0), region: Some(1), mods: Default::default(), clicks: 1 });
+        a.input(&right);
+        assert!(a.pet.menu > 0.0 && a.pet.say.is_none(), "a menu, not a word");
+        let shared = frame(&mut a);
+        assert_eq!(shared.hit_test((30.0, 70.0)), Some(22), "feed");
+        assert_eq!(shared.hit_test((30.0, 128.0)), Some(27), "kind, on top of the pet");
+        let before = a.memory.look;
+        a.event(UiEvent::Click(27));
+        assert!(a.memory.look != before, "the next kind");
+        a.input(&right);
+        assert_eq!(a.pet.menu, 0.0, "right-click again puts it away");
+        // an ordinary click still pokes, and its menu is the small one
+        a.event(UiEvent::Click(1));
+        assert!(a.pet.say.is_some());
+        assert_ne!(frame(&mut a).hit_test((30.0, 128.0)), Some(27));
+    }
+
+    #[test]
+    fn a_long_press_opens_the_menu_and_esc_closes_it_before_it_quits() {
+        let mut a = placed(CompanionApp::new(1, 1.0, false));
+        a.event(UiEvent::Press { id: 1, pos: (110.0, 200.0) });
+        a.input(&Input::LongPress { pos: (110.0, 200.0), region: Some(1) });
+        a.event(UiEvent::Click(1));
+        assert!(a.more_menu && a.pet.menu > 0.0 && a.pet.say.is_none());
+        a.key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        assert!(a.pet.menu == 0.0 && !a.should_quit());
+        a.key(KeyEvent::new(KeyCode::Menu, KeyModifiers::NONE));
+        assert!(a.pet.menu > 0.0);
+        a.key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        a.key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        assert!(a.should_quit());
     }
 
     #[test]

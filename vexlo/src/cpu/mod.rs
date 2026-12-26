@@ -14,6 +14,8 @@ mod grid;
 mod scene;
 #[cfg(feature = "desktop")]
 pub mod present;
+#[cfg(all(feature = "desktop", windows))]
+mod layered;
 
 pub use canvas::Canvas;
 pub use grid::Fonts;
