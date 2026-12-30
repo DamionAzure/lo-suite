@@ -19,6 +19,12 @@ together because they depend on each other by relative path.
 
 Each folder has its own README with details.
 
+## Architecture
+
+### lo-suite: how the folders fit together
+
+![lo-suite: how the folders fit together](docs/diagrams/suite-map.svg)
+
 ## Newer things worth trying
 
 ```sh

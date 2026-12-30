@@ -19,3 +19,10 @@ storage, `getComputedStyle`, ...). No layout yet, so `offsetWidth` etc. are 0 an
 Debug a page's scripts: `cargo run --release --example probe -- page.html "document.title"` (prints console output, then each expression's value).
 
 Not there yet: `<link>`/`src` loading, real layout numbers, `MutationObserver`, `IndexedDB`, audio, canvas.
+
+## Architecture
+
+### weblo-js: scripts against the DOM
+
+![weblo-js: scripts against the DOM](docs/diagrams/bridge.svg)
+

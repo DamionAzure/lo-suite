@@ -11,6 +11,24 @@ Texlo is its own small program; plugins are separate programs that *use* it.
       networkspace (service)   your own plugin (service or screen)
 ```
 
+## Architecture
+
+### texlo: crates
+
+![texlo: crates](docs/diagrams/crates.svg)
+
+### texlo: one hub, many programs
+
+![texlo: one hub, many programs](docs/diagrams/hub.svg)
+
+### texlo: where a key is kept
+
+![texlo: where a key is kept](docs/diagrams/storage.svg)
+
+### texlo: a service plugin’s life
+
+![texlo: a service plugin’s life](docs/diagrams/plugin-life.svg)
+
 ## Try it
     cargo xtask install-plugins         # build every plugin into ./plugins.d
     cargo run --bin texlo               # start Texlo (this terminal hosts the hub)

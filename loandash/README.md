@@ -3,6 +3,12 @@ A Rust (Vexlo) dashboard that runs a Python + SQL analysis of loan defaults.
 
 Data: Kaggle "Give Me Some Credit", `cs-training.csv`.
 
+## Architecture
+
+### loandash: from CSV to dashboard
+
+![loandash: from CSV to dashboard](docs/diagrams/flow.svg)
+
 ## Run
 Copy this folder into your `lo-suite` checkout, next to `vexlo`. Needs Rust 1.85+, Python 3 and a GPU with Vulkan, Metal or DX12.
 

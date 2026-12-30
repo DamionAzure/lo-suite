@@ -14,6 +14,36 @@ Reach the exit (the green arch) of each level. Gold keys open gold doors; medkit
 
 Performance, quality and physics options (60/144 fps, anti-aliasing, fog, LOD, the frame-time governor) are in **[ENGINE.md](ENGINE.md)**.
 
+## Architecture
+
+### cstlo: crates
+
+![cstlo: crates](docs/diagrams/crates.svg)
+
+### cstlo: from level files to a running game
+
+![cstlo: from level files to a running game](docs/diagrams/build.svg)
+
+### cstlo: one frame
+
+![cstlo: one frame](docs/diagrams/frame.svg)
+
+### cstlo-prism: software 3D pipeline
+
+![cstlo-prism: software 3D pipeline](docs/diagrams/prism.svg)
+
+### cstlo-prism: chunk streaming
+
+![cstlo-prism: chunk streaming](docs/diagrams/chunks.svg)
+
+### cstlo-audio: from score to speakers
+
+![cstlo-audio: from score to speakers](docs/diagrams/audio.svg)
+
+### cstlo-audio: where the engine can run
+
+![cstlo-audio: where the engine can run](docs/diagrams/audio-hosts.svg)
+
 ## A game is three things
 
 ```

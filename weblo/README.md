@@ -18,6 +18,12 @@ Try it (from the `weblo/` folder; Weblo is a library, so plain `cargo run` has n
 Tests: `cargo test` (73: unit, integration, doc tests).
 To see it in a window, use `weblo-view` in the Vexlo workspace: `cargo run -p weblo-view --release`.
 
+## Architecture
+
+### weblo: from text to draw mode
+
+![weblo: from text to draw mode](docs/diagrams/pipeline.svg)
+
 ## Layout
 | Module | What it does |
 |---|---|

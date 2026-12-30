@@ -6,6 +6,32 @@ smooth motion.
 
 Run the desktop demo: `cargo run --release` (press `q` to quit).
 
+## Architecture
+
+### vexlo: how a frame is drawn
+
+![vexlo: how a frame is drawn](docs/diagrams/render.svg)
+
+### vexlo: input and the app loop
+
+![vexlo: input and the app loop](docs/diagrams/events.svg)
+
+### vexlo: GPU or CPU
+
+![vexlo: GPU or CPU](docs/diagrams/renderer-choice.svg)
+
+### vexlo: apps and library
+
+![vexlo: apps and library](docs/diagrams/crates.svg)
+
+### vexlo: the live viewers
+
+![vexlo: the live viewers](docs/diagrams/live-viewers.svg)
+
+### vexlo: weblo-view
+
+![vexlo: weblo-view](docs/diagrams/weblo-view.svg)
+
 ## Layout
 - `src/overlay.rs` : overlay renderer + `Overlay` API (no windowing code)
 - `src/app.rs`     : the `App` trait (ui / event / key / tick / should_quit) + `Config`

@@ -15,5 +15,13 @@ assert_eq!(saves.get("slot0").as_deref(), Some("{\"hp\":10}"));
 - **Damaged files** are moved aside as `.stolo.bad`; the area starts empty instead of failing.
 - **Quota** (default 16 MiB per area, `Stolo::with_quota`): `set` returns `Error::Quota`.
 
-Used by `weblo-js` (`JsPage::load_with(html, area)` backs `window.localStorage`) and `weblo-view`
-(`--save-dir DIR`, `--no-save`). Expected layout: next to `weblo`, `weblo-js` and `vexlo`.
+Used by `weblo-view` (`--save-dir DIR`, `--no-save`) to keep a page's `window.localStorage` between runs when
+running with `--js`. It loads the area into `weblo-js` through `LoadOptions::storage` and writes changes back.
+`weblo-js` itself does not depend on Stolo. Expected layout: next to `weblo`, `weblo-js` and `vexlo`.
+
+## Architecture
+
+### stolo: what happens on set
+
+![stolo: what happens on set](docs/diagrams/write.svg)
+
