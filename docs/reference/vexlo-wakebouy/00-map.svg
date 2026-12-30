@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 530" width="1160" height="530" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1160" height="530" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Wakebouy: an ADS traffic viewer: what is in it</text>
+<rect x="30" y="70" width="1100" height="136" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="92" text-anchor="start" font-size="14" font-weight="bold">App</text>
+<rect x="30" y="226" width="1100" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="248" text-anchor="start" font-size="14" font-weight="bold">Examples and tests</text>
+<rect x="50" y="104" width="250" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="114" width="246" height="68" rx="0" fill="#fff"/>
+<text x="175" y="145" text-anchor="middle" font-size="16" font-weight="bold">main.rs</text>
+<text x="175" y="163" text-anchor="middle" font-size="13">Opens a region</text>
+<rect x="320" y="104" width="250" height="80" rx="0" fill="#76A77B"/>
+<rect x="322" y="114" width="246" height="68" rx="0" fill="#fff"/>
+<text x="445" y="145" text-anchor="middle" font-size="16" font-weight="bold">lib.rs</text>
+<text x="445" y="163" text-anchor="middle" font-size="13">The window</text>
+<rect x="590" y="104" width="250" height="80" rx="0" fill="#76A77B"/>
+<rect x="592" y="114" width="246" height="68" rx="0" fill="#fff"/>
+<text x="715" y="145" text-anchor="middle" font-size="16" font-weight="bold">model.rs</text>
+<text x="715" y="163" text-anchor="middle" font-size="13">Traffic data, no window code</text>
+<rect x="860" y="104" width="250" height="80" rx="0" fill="#76A77B"/>
+<rect x="862" y="114" width="246" height="68" rx="0" fill="#fff"/>
+<text x="985" y="145" text-anchor="middle" font-size="16" font-weight="bold">ads.rs</text>
+<text x="985" y="163" text-anchor="middle" font-size="13">Loads the ADS observer API</text>
+<rect x="50" y="260" width="250" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="270" width="246" height="68" rx="0" fill="#fff"/>
+<text x="175" y="301" text-anchor="middle" font-size="16" font-weight="bold">wakebouy_shot/main.rs</text>
+<text x="175" y="319" text-anchor="middle" font-size="13">A picture, made-up data</text>
+<rect x="320" y="260" width="250" height="80" rx="0" fill="#76A77B"/>
+<rect x="322" y="270" width="246" height="68" rx="0" fill="#fff"/>
+<text x="445" y="301" text-anchor="middle" font-size="16" font-weight="bold">wakebouy_shot/render.rs</text>
+<text x="445" y="319" text-anchor="middle" font-size="13">CPU renderer for it</text>
+<rect x="590" y="260" width="250" height="80" rx="0" fill="#76A77B"/>
+<rect x="592" y="270" width="246" height="68" rx="0" fill="#fff"/>
+<text x="715" y="301" text-anchor="middle" font-size="16" font-weight="bold">ui.rs</text>
+<text x="715" y="319" text-anchor="middle" font-size="13">Window drawn headlessly</text>
+<rect x="860" y="260" width="250" height="80" rx="0" fill="#76A77B"/>
+<rect x="862" y="270" width="246" height="68" rx="0" fill="#fff"/>
+<text x="985" y="301" text-anchor="middle" font-size="16" font-weight="bold">load.rs</text>
+<text x="985" y="319" text-anchor="middle" font-size="13">Loading decisions</text>
+<rect x="50" y="360" width="250" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="370" width="246" height="68" rx="0" fill="#fff"/>
+<text x="175" y="401" text-anchor="middle" font-size="16" font-weight="bold">live.rs</text>
+<text x="175" y="419" text-anchor="middle" font-size="13">Against the real library</text>
+</svg>

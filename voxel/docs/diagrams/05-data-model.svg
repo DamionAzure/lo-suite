@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="640" fill="#F7F7F2"/>
+<text x="40" y="46" text-anchor="start" font-size="26" font-weight="bold">What a game holds, and what Physics holds</text>
+<rect x="230" y="80" width="440" height="500" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="242" y="102" text-anchor="start" font-size="14" font-weight="bold">Physics</text>
+<path d="M200 310 L230 310" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M115 360 L115 520 L360 520" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M115 260 L115 62 L785 62 L785 140" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M670 430 L700 430" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="156.7" y="501" width="146.6" height="16" fill="#F7F7F2"/>
+<text x="230" y="513" text-anchor="middle" font-size="13">reads after each step</text>
+<rect x="260" y="120" width="180" height="90" rx="0" fill="#506484"/>
+<rect x="262" y="134" width="176" height="74" rx="0" fill="#fff"/>
+<text x="350" y="169" text-anchor="middle" font-size="18" font-weight="bold">statics</text>
+<text x="350" y="188" text-anchor="middle" font-size="13">Terrain and walls</text>
+<rect x="460" y="120" width="180" height="90" rx="0" fill="#F5614F"/>
+<rect x="462" y="134" width="176" height="74" rx="0" fill="#fff"/>
+<text x="550" y="169" text-anchor="middle" font-size="18" font-weight="bold">bodies</text>
+<text x="550" y="188" text-anchor="middle" font-size="13">Voxels, pos, rot, vel</text>
+<rect x="260" y="240" width="180" height="90" rx="0" fill="#506484"/>
+<rect x="262" y="254" width="176" height="74" rx="0" fill="#fff"/>
+<text x="350" y="289" text-anchor="middle" font-size="18" font-weight="bold">ropes, joints</text>
+<text x="350" y="308" text-anchor="middle" font-size="13">gears</text>
+<rect x="460" y="240" width="180" height="90" rx="0" fill="#506484"/>
+<rect x="462" y="254" width="176" height="74" rx="0" fill="#fff"/>
+<text x="550" y="289" text-anchor="middle" font-size="18" font-weight="bold">materials</text>
+<text x="550" y="308" text-anchor="middle" font-size="13">number to Stuff</text>
+<rect x="260" y="360" width="180" height="90" rx="0" fill="#506484"/>
+<rect x="262" y="374" width="176" height="74" rx="0" fill="#fff"/>
+<text x="350" y="409" text-anchor="middle" font-size="18" font-weight="bold">water, shots</text>
+<text x="350" y="428" text-anchor="middle" font-size="13">smoke, chips, fire</text>
+<rect x="460" y="360" width="180" height="90" rx="0" fill="#506484"/>
+<rect x="462" y="374" width="176" height="74" rx="0" fill="#fff"/>
+<text x="550" y="409" text-anchor="middle" font-size="18" font-weight="bold">rain, fog</text>
+<text x="550" y="428" text-anchor="middle" font-size="13">boilers, wind</text>
+<rect x="360" y="475" width="180" height="85" rx="0" fill="#506484"/>
+<rect x="362" y="489" width="176" height="69" rx="0" fill="#fff"/>
+<text x="450" y="521.5" text-anchor="middle" font-size="18" font-weight="bold">hits</text>
+<text x="450" y="540.5" text-anchor="middle" font-size="13">What shots struck</text>
+<rect x="30" y="260" width="170" height="100" rx="0" fill="#4896BC"/>
+<rect x="32" y="274" width="166" height="84" rx="0" fill="#fff"/>
+<text x="115" y="314" text-anchor="middle" font-size="18" font-weight="bold">Your game</text>
+<text x="115" y="333" text-anchor="middle" font-size="13">Rules and input</text>
+<rect x="700" y="140" width="170" height="100" rx="0" fill="#76A77B"/>
+<rect x="702" y="154" width="166" height="84" rx="0" fill="#fff"/>
+<text x="785" y="185.5" text-anchor="middle" font-size="18" font-weight="bold">Ground</text>
+<text x="785" y="204.5" text-anchor="middle" font-size="13">Held by the game,</text>
+<text x="785" y="221.5" text-anchor="middle" font-size="13">updated after step</text>
+<rect x="700" y="380" width="170" height="100" rx="0" fill="#76A77B"/>
+<rect x="702" y="394" width="166" height="84" rx="0" fill="#fff"/>
+<text x="785" y="434" text-anchor="middle" font-size="18" font-weight="bold">Scene, Canvas</text>
+<text x="785" y="453" text-anchor="middle" font-size="13">Rebuilt each frame</text>
+<text x="785" y="505" text-anchor="middle" font-size="13">filled from Physics and Ground</text>
+<path d="M40 612h44" stroke="#22303C" stroke-width="2.5"/>
+<text x="92" y="617" text-anchor="start" font-size="13">Owns, reads or fills</text>
+<text x="250" y="617" text-anchor="start" font-size="13">Red: what moves. Navy: data.</text>
+</svg>

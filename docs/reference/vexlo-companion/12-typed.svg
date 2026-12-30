@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 410" width="830" height="410" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="830" height="410" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">What you type to a pet</text>
+<path d="M660 170 L660 230" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M260 130 L320 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M510 130 L570 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M570 270 L510 270" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M320 270 L260 270" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="70" y="90" width="190" height="80" rx="0" fill="#F5614F"/>
+<rect x="72" y="100" width="186" height="68" rx="0" fill="#fff"/>
+<text x="165" y="131" text-anchor="middle" font-size="16" font-weight="bold">Enter</text>
+<text x="165" y="149" text-anchor="middle" font-size="13">in the pet&#x27;s window</text>
+<rect x="320" y="90" width="190" height="80" rx="0" fill="#76A77B"/>
+<rect x="322" y="100" width="186" height="68" rx="0" fill="#fff"/>
+<text x="415" y="131" text-anchor="middle" font-size="16" font-weight="bold">Pending question?</text>
+<text x="415" y="149" text-anchor="middle" font-size="13">yes or no first</text>
+<rect x="570" y="90" width="190" height="80" rx="0" fill="#76A77B"/>
+<rect x="572" y="100" width="186" height="68" rx="0" fill="#fff"/>
+<text x="665" y="131" text-anchor="middle" font-size="16" font-weight="bold">A trick word?</text>
+<text x="665" y="149" text-anchor="middle" font-size="13">tricks::parse</text>
+<rect x="570" y="230" width="190" height="80" rx="0" fill="#76A77B"/>
+<rect x="572" y="240" width="186" height="68" rx="0" fill="#fff"/>
+<text x="665" y="271" text-anchor="middle" font-size="16" font-weight="bold">A listed command?</text>
+<text x="665" y="289" text-anchor="middle" font-size="13">commands.txt</text>
+<rect x="320" y="230" width="190" height="80" rx="0" fill="#76A77B"/>
+<rect x="322" y="240" width="186" height="68" rx="0" fill="#fff"/>
+<text x="415" y="271" text-anchor="middle" font-size="16" font-weight="bold">AI switched on?</text>
+<text x="415" y="289" text-anchor="middle" font-size="13">ask it</text>
+<rect x="70" y="230" width="190" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="240" width="186" height="68" rx="0" fill="#fff"/>
+<text x="165" y="271" text-anchor="middle" font-size="16" font-weight="bold">Otherwise</text>
+<text x="165" y="289" text-anchor="middle" font-size="13">I don&#x27;t know that one</text>
+<path d="M40 386h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="391" text-anchor="start" font-size="13">Then</text>
+</svg>

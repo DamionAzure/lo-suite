@@ -1,0 +1,16 @@
+[package]
+name = "woodcut"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/DamionAzure/lo-suite"
+description = "Woodcut: a voxel test game on voxel-engine. Chop a tree, rope the log, saw it into planks."
+
+[features]
+# Draw with wgpu when run with `--gpu`.
+gpu = ["voxel-engine/gpu"]
+
+[dependencies]
+voxel-engine = { path = "../engine" }
+vexlo = { path = "../../vexlo" }
+ratatui = "0.30.2"

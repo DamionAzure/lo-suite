@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="1200" height="430" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1200" height="430" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">cstlo-fps: the first-person demo: what is in it</text>
+<rect x="30" y="70" width="1140" height="136" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="92" text-anchor="start" font-size="14" font-weight="bold">Game</text>
+<rect x="30" y="226" width="1140" height="136" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="248" text-anchor="start" font-size="14" font-weight="bold">Levels</text>
+<rect x="50" y="104" width="260" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="114" width="256" height="68" rx="0" fill="#fff"/>
+<text x="180" y="145" text-anchor="middle" font-size="16" font-weight="bold">lib.rs</text>
+<text x="180" y="163" text-anchor="middle" font-size="13">The game as a library</text>
+<rect x="330" y="104" width="260" height="80" rx="0" fill="#76A77B"/>
+<rect x="332" y="114" width="256" height="68" rx="0" fill="#fff"/>
+<text x="460" y="145" text-anchor="middle" font-size="16" font-weight="bold">world.rs</text>
+<text x="460" y="163" text-anchor="middle" font-size="13">Rules not tied to a level</text>
+<rect x="610" y="104" width="260" height="80" rx="0" fill="#76A77B"/>
+<rect x="612" y="114" width="256" height="68" rx="0" fill="#fff"/>
+<text x="740" y="145" text-anchor="middle" font-size="16" font-weight="bold">main.rs</text>
+<text x="740" y="163" text-anchor="middle" font-size="13">Runs it in a terminal</text>
+<rect x="890" y="104" width="260" height="80" rx="0" fill="#76A77B"/>
+<rect x="892" y="114" width="256" height="68" rx="0" fill="#fff"/>
+<text x="1020" y="145" text-anchor="middle" font-size="16" font-weight="bold">build.rs</text>
+<text x="1020" y="163" text-anchor="middle" font-size="13">Collects the levels</text>
+<rect x="50" y="260" width="260" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="270" width="256" height="68" rx="0" fill="#fff"/>
+<text x="180" y="301" text-anchor="middle" font-size="16" font-weight="bold">levels/01_twelve_rooms.rs</text>
+<text x="180" y="319" text-anchor="middle" font-size="13">Twelve rooms</text>
+<rect x="330" y="260" width="260" height="80" rx="0" fill="#76A77B"/>
+<rect x="332" y="270" width="256" height="68" rx="0" fill="#fff"/>
+<text x="460" y="301" text-anchor="middle" font-size="16" font-weight="bold">levels/02_crypt.rs</text>
+<text x="460" y="319" text-anchor="middle" font-size="13">Find the gold key</text>
+<rect x="610" y="260" width="260" height="80" rx="0" fill="#76A77B"/>
+<rect x="612" y="270" width="256" height="68" rx="0" fill="#fff"/>
+<text x="740" y="301" text-anchor="middle" font-size="16" font-weight="bold">levels/03_observatory.rs</text>
+<text x="740" y="319" text-anchor="middle" font-size="13">A split-level keep</text>
+</svg>

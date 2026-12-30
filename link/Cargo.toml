@@ -1,0 +1,8 @@
+[package]
+name = "lo-link"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Lets another program (a Tauri companion, say) talk with lo-suite's pets and widgets (std only)"
+
+[dependencies]

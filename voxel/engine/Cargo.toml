@@ -1,0 +1,20 @@
+[package]
+name = "voxel-engine"
+version = "0.2.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/DamionAzure/lo-suite"
+description = "Voxel data, rigid voxel physics, an isometric camera, and CPU and GPU renderers with per-pixel picking."
+
+[features]
+default = []
+# The wgpu renderer. Pulls in wgpu and pollster; the rest of the crate has no dependencies.
+gpu = ["dep:wgpu", "dep:pollster"]
+
+[dependencies]
+wgpu = { version = "30.0.2", optional = true }
+pollster = { version = "1.0.3", optional = true }
+
+[[example]]
+name = "topple"
+required-features = ["gpu"]

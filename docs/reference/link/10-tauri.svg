@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 430" width="1220" height="430" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1220" height="430" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">A Tauri pet beside lo-suite</text>
+<path d="M1060 250 L1060 170" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 130 L370 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M550 130 L670 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M850 130 L970 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M370 110 L250 110" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<rect x="1021.16" y="202" width="77.68" height="16" fill="#F7F7F2"/>
+<text x="1060" y="214" text-anchor="middle" font-size="13">read, write</text>
+<rect x="267.65" y="134" width="84.7" height="16" fill="#F7F7F2"/>
+<text x="310" y="146" text-anchor="middle" font-size="13">lo_say, lo_at</text>
+<rect x="576.75" y="111" width="66.5" height="16" fill="#F7F7F2"/>
+<text x="610" y="123" text-anchor="middle" font-size="13">send, poll</text>
+<rect x="264.075" y="91" width="91.85" height="16" fill="#F7F7F2"/>
+<text x="310" y="103" text-anchor="middle" font-size="13">lo-suite event</text>
+<rect x="70" y="90" width="180" height="80" rx="0" fill="#4896BC"/>
+<rect x="72" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="131" text-anchor="middle" font-size="16" font-weight="bold">Web page</text>
+<text x="160" y="149" text-anchor="middle" font-size="13">pet.js, lo-suite.js</text>
+<rect x="370" y="90" width="180" height="80" rx="0" fill="#F5614F"/>
+<rect x="372" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="460" y="131" text-anchor="middle" font-size="16" font-weight="bold">lo_suite.rs</text>
+<text x="460" y="149" text-anchor="middle" font-size="13">translation layer</text>
+<rect x="670" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="672" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="760" y="131" text-anchor="middle" font-size="16" font-weight="bold">lo-link</text>
+<text x="760" y="149" text-anchor="middle" font-size="13">this crate</text>
+<path d="M970 100v60c0 14 180 14 180 0v-60" fill="#fff" stroke="#506484" stroke-width="3"/>
+<ellipse cx="1060.0" cy="100" rx="90.0" ry="10" fill="#506484"/>
+<text x="1060" y="136" text-anchor="middle" font-size="16" font-weight="bold">bus.log</text>
+<text x="1060" y="154" text-anchor="middle" font-size="13">config folder</text>
+<rect x="970" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="972" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="1060" y="291" text-anchor="middle" font-size="16" font-weight="bold">lo-suite</text>
+<text x="1060" y="309" text-anchor="middle" font-size="13">pets and widgets</text>
+<path d="M40 406h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="411" text-anchor="start" font-size="13">Call</text>
+<path d="M135.79 406h40" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="183.79" y="411" text-anchor="start" font-size="13">Event, later</text>
+</svg>

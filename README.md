@@ -15,6 +15,8 @@ together because they depend on each other by relative path.
 | [`weblo/`](weblo) | From-scratch HTML + CSS parsers (and a JS lexer) in pure Rust. No Node, no Chromium, no dependencies. |
 | [`weblo-js/`](weblo-js) | Weblo plus QuickJS: runs a page's scripts against Weblo's DOM, no browser. |
 | [`stolo/`](stolo) | A tiny persistent key-value store shaped like `localStorage`. Std only. |
+| [`link/`](link) | Lets another program, such as a companion built with Tauri, talk with the pets and widgets. Std only, with a sample Tauri app. |
+| [`voxel/`](voxel) | A small voxel engine built around physics (ropes, gears, water, fire, weather, steam, black powder) with CPU and `wgpu` renderers, and `woodcut`, a small test game on it. **Frozen at 0.2.0, no longer developed.** |
 | [`cstlo/`](cstlo) | A declarative, Ratatui-style Wolfenstein 3D-like raycasting engine for the terminal, with demo games (FPS, TPS, ring, air combat, RPG), a software 3D "prism" renderer (streamed voxel worlds with background chunk meshing, plus a hex-tile **tactics game** on a big heightmapped world where you can run from battles), and a sprite editor. |
 
 Each folder has its own README with details.
@@ -24,6 +26,8 @@ Each folder has its own README with details.
 ### lo-suite: how the folders fit together
 
 ![lo-suite: how the folders fit together](docs/diagrams/suite-map.svg)
+
+For more detail, [docs/DIAGRAMS.md](docs/DIAGRAMS.md) has diagrams of every part.
 
 ## Newer things worth trying
 
@@ -40,8 +44,13 @@ cd cstlo && cargo run --release -p cstlo-audio --bin lo-audio -- demo -o demo   
   Movement keys are Q W E / A S D; the mouse does the rest.
 - **Desktop companions** (`vexlo`): a borderless, transparent, always-on-top window you can drag. Options include
   a tray icon, hiding from the taskbar/dock, starting at login (`--autostart on`), and reacting to the pointer and
-  to being idle. It never sees which keys you press or which windows you use. Pets come in five kinds, six colours
+  to being idle. It never sees which keys you press or which windows you use; it reads only what you type into the pet itself, and keeps none of it on disk. Pets come in five kinds, six colours
   and five accessories, remember their name and look between runs, and can be run several at a time (`--pets 3`).
+  You can stroke them, throw them, type tricks to them and drop files on them, and they dance to the music widget.
+  A pet can also wear your own animated 3D model (`--model file.glb`) or a Tauri desktop pet's sprite sheet
+  (`--sprites folder-or-json`). It can run commands you list in `commands.txt`, open apps, folders and web pages if
+  you allow it, and chat through Claude or an OpenAI-style service with your own key (off by default; it asks
+  before running anything).
 - **Widgets** (`vexlo/apps/widgets`): see-through desktop widgets: a clock with a month calendar, a pomodoro and
   countdown timer (the pets cheer you on through focus sessions), CPU/memory meters (Linux only for now), and a music
   player for your own files (MP3, FLAC, WAV, M4A, the sound of MP4 videos and more) or the built-in tracks, in three
@@ -64,7 +73,7 @@ extension for tray icons. Details are in `vexlo/README.md`.
 
 ## Building
 
-You need Rust 1.85 or newer (the projects use the 2024 edition).
+You need Rust 1.85 or newer (the projects use the 2024 edition); `voxel` needs 1.88.
 
 **Every project is its own Cargo workspace.** Run `cargo` from inside the project's folder, not from the repo root:
 
@@ -78,7 +87,7 @@ cd vexlo && cargo run --release       # GPU demo window (needs a GPU with Vulkan
 **Keep the folder layout intact.** The projects reference each other with relative paths (for example
 `vexlo/apps/cstlo` points at `../../../cstlo/...`), so don't move a folder out on its own. If you only want one
 project, copy it together with the folders it depends on: `vexlo` needs `weblo`, `weblo-js`, `stolo`
-and `cstlo`.
+and `cstlo`. `voxel` needs `vexlo`, and so those too.
 
 ## Licence
 

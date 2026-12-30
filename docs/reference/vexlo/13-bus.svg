@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 450" width="890" height="450" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="890" height="450" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">The message board</text>
+<path d="M100.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M340.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M580.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M580.0 156H340.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M100.0 186h28v18h-24" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M100.0 240H340.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M100.0 282H340.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M580.0 324H340.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M340.0 366H580.0" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<rect x="364.61" y="136" width="190.78" height="16" fill="#F7F7F2"/>
+<text x="460" y="148" text-anchor="middle" font-size="13">open: note where the file ends</text>
+<rect x="112.52" y="220" width="214.96" height="16" fill="#F7F7F2"/>
+<text x="220" y="232" text-anchor="middle" font-size="13">over 64 KB? remove, start afresh</text>
+<rect x="168.875" y="262" width="102.25" height="16" fill="#F7F7F2"/>
+<text x="220" y="274" text-anchor="middle" font-size="13">append one line</text>
+<rect x="396.785" y="304" width="126.43" height="16" fill="#F7F7F2"/>
+<text x="460" y="316" text-anchor="middle" font-size="13">poll from last offset</text>
+<rect x="406.47" y="346" width="107.06" height="16" fill="#F7F7F2"/>
+<text x="460" y="358" text-anchor="middle" font-size="13">new whole lines</text>
+<rect x="40.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="42.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="100" y="102" text-anchor="middle" font-size="16" font-weight="bold">Sender</text>
+<rect x="280.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="282.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="340" y="102" text-anchor="middle" font-size="16" font-weight="bold">bus.log</text>
+<rect x="520.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="522.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="580" y="102" text-anchor="middle" font-size="16" font-weight="bold">Listener</text>
+<text x="136" y="198" text-anchor="start" font-size="13">bad kind? send nothing</text>
+<path d="M40 428h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="433" text-anchor="start" font-size="13">Call or return</text>
+<path d="M197.54000000000002 428h40" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="245.54" y="433" text-anchor="start" font-size="13">Returned data</text>
+<text x="354.43" y="433" text-anchor="start" font-size="13">Time runs downward.</text>
+</svg>

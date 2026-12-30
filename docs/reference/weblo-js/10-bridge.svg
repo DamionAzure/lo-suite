@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="800" height="450" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">A script changes the page</text>
+<path d="M100.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M300.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M500.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M700.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M100.0 156H300.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M300.0 198H500.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M100.0 240H300.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M300.0 282H500.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M500.0 324H700.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M100.0 366H300.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="166.36" y="136" width="67.28" height="16" fill="#F7F7F2"/>
+<text x="200" y="148" text-anchor="middle" font-size="13">load(html)</text>
+<rect x="312.085" y="178" width="175.83" height="16" fill="#F7F7F2"/>
+<text x="400" y="190" text-anchor="middle" font-size="13">run shim, then page scripts</text>
+<rect x="135.81" y="220" width="128.38" height="16" fill="#F7F7F2"/>
+<text x="200" y="232" text-anchor="middle" font-size="13">click / advance(ms)</text>
+<rect x="328.66" y="262" width="142.68" height="16" fill="#F7F7F2"/>
+<text x="400" y="274" text-anchor="middle" font-size="13">events and due timers</text>
+<rect x="526.385" y="304" width="147.23" height="16" fill="#F7F7F2"/>
+<text x="600" y="316" text-anchor="middle" font-size="13">__h calls with node ids</text>
+<rect x="122.875" y="346" width="154.25" height="16" fill="#F7F7F2"/>
+<text x="200" y="358" text-anchor="middle" font-size="13">version(): did it change?</text>
+<rect x="40.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="42.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="100" y="102" text-anchor="middle" font-size="16" font-weight="bold">Caller</text>
+<rect x="240.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="242.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="300" y="102" text-anchor="middle" font-size="16" font-weight="bold">JsPage</text>
+<rect x="440.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="442.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="500" y="102" text-anchor="middle" font-size="16" font-weight="bold">dom.js</text>
+<rect x="640.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="642.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="700" y="102" text-anchor="middle" font-size="16" font-weight="bold">Document</text>
+<path d="M40 428h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="433" text-anchor="start" font-size="13">Call or return</text>
+<text x="197.54" y="433" text-anchor="start" font-size="13">Time runs downward.</text>
+</svg>

@@ -27,6 +27,13 @@ licence text travel with them. Keep the `*OFL.txt` / `*-LICENSE.txt` files next 
   [`asefile`](https://github.com/alpine-alpaca/asefile) project, © 2020 Alpine Alpaca Games, MIT licence
   (`LICENSE-asefile.txt` in the same folder).
 
+## Sample Tauri app (`link/tauri-example`)
+
+Built only if you build it. It uses [Tauri](https://tauri.app) (MIT or Apache-2.0) and `serde` (MIT or
+Apache-2.0). Its little character and icons were made for this repository. `link` itself has no dependencies.
+
+The companion reads sprite sheets made for other pet apps (WindowPet, Codex/petdex); none of their art is included.
+
 ## Optional audio dependencies (`cstlo/cstlo-audio`)
 
 Fetched by Cargo only when the matching feature is on. Licences are as the crates declare them; check `Cargo.lock`

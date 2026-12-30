@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="600" fill="#F7F7F2"/>
+<text x="40" y="46" text-anchor="start" font-size="26" font-weight="bold">The life of a shot</text>
+<path d="M240 140 L350 140" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M450 180 L450 260" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M350 300 L240 300" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M140 260 L140 220 L390 220 L390 180" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M450 340 L450 390 L140 390 L140 430" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M450 390 L350 390 L350 430" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M450 390 L550 390 L550 430" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M450 390 L760 390 L760 430" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M860 470 L880 470 L880 140 L550 140" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="403.1" y="212" width="93.8" height="16" fill="#F7F7F2"/>
+<text x="450" y="224" text-anchor="middle" font-size="13">meets a solid</text>
+<rect x="248.1" y="281" width="93.8" height="16" fill="#F7F7F2"/>
+<text x="295" y="293" text-anchor="middle" font-size="13">strong enough</text>
+<rect x="231.6" y="201" width="60.8" height="16" fill="#F7F7F2"/>
+<text x="262" y="213" text-anchor="middle" font-size="13">flies on</text>
+<rect x="226.2" y="371" width="47.6" height="16" fill="#F7F7F2"/>
+<text x="250" y="383" text-anchor="middle" font-size="13">if not</text>
+<rect x="729.8" y="121" width="100.4" height="16" fill="#F7F7F2"/>
+<text x="780" y="133" text-anchor="middle" font-size="13">until it stops</text>
+<rect x="40" y="100" width="200" height="80" rx="16" fill="#4896BC"/>
+<rect x="42" y="114" width="196" height="64" rx="12" fill="#fff"/>
+<text x="140" y="144" text-anchor="middle" font-size="18" font-weight="bold">Fired</text>
+<text x="140" y="163" text-anchor="middle" font-size="13">shoot, grapeshot</text>
+<rect x="350" y="100" width="200" height="80" rx="16" fill="#76A77B"/>
+<rect x="352" y="114" width="196" height="64" rx="12" fill="#fff"/>
+<text x="450" y="144" text-anchor="middle" font-size="18" font-weight="bold">Flying</text>
+<text x="450" y="163" text-anchor="middle" font-size="13">Gravity, drag, wind</text>
+<rect x="350" y="260" width="200" height="80" rx="16" fill="#F5614F"/>
+<rect x="352" y="274" width="196" height="64" rx="12" fill="#fff"/>
+<text x="450" y="304" text-anchor="middle" font-size="18" font-weight="bold">Hit</text>
+<text x="450" y="323" text-anchor="middle" font-size="13">Energy against toughness</text>
+<rect x="40" y="260" width="200" height="80" rx="16" fill="#76A77B"/>
+<rect x="42" y="274" width="196" height="64" rx="12" fill="#fff"/>
+<text x="140" y="304" text-anchor="middle" font-size="18" font-weight="bold">Breaks through</text>
+<text x="140" y="323" text-anchor="middle" font-size="13">Loses the energy spent</text>
+<rect x="40" y="430" width="200" height="80" rx="16" fill="#76A77B"/>
+<rect x="42" y="444" width="196" height="64" rx="12" fill="#fff"/>
+<text x="140" y="474" text-anchor="middle" font-size="18" font-weight="bold">Sticks</text>
+<text x="140" y="493" text-anchor="middle" font-size="13">Arrow</text>
+<rect x="260" y="430" width="180" height="80" rx="16" fill="#76A77B"/>
+<rect x="262" y="444" width="176" height="64" rx="12" fill="#fff"/>
+<text x="350" y="474" text-anchor="middle" font-size="18" font-weight="bold">Spent</text>
+<text x="350" y="493" text-anchor="middle" font-size="13">Bullet</text>
+<rect x="460" y="430" width="180" height="80" rx="16" fill="#76A77B"/>
+<rect x="462" y="444" width="176" height="64" rx="12" fill="#fff"/>
+<text x="550" y="474" text-anchor="middle" font-size="18" font-weight="bold">Explodes</text>
+<text x="550" y="493" text-anchor="middle" font-size="13">Shell: blast</text>
+<rect x="660" y="430" width="200" height="80" rx="16" fill="#76A77B"/>
+<rect x="662" y="444" width="196" height="64" rx="12" fill="#fff"/>
+<text x="760" y="474" text-anchor="middle" font-size="18" font-weight="bold">Bounces, rolls</text>
+<text x="760" y="493" text-anchor="middle" font-size="13">Ball and grape</text>
+<path d="M40 572h44" stroke="#22303C" stroke-width="2.5"/>
+<text x="92" y="577" text-anchor="start" font-size="13">Becomes</text>
+<text x="159" y="577" text-anchor="start" font-size="13">Rounded: a state. Red: where it is decided.</text>
+</svg>

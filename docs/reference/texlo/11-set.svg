@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 450" width="840" height="450" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="840" height="450" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Setting a key</text>
+<path d="M105.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M315.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M525.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M735.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M735.0 156H315.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M105.0 198H315.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M315.0 240H525.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M525.0 282H315.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M315.0 324H105.0" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<path d="M315.0 366H735.0" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<rect x="362.505" y="136" width="114.99" height="16" fill="#F7F7F2"/>
+<text x="420" y="148" text-anchor="middle" font-size="13">Subscribe(prefix)</text>
+<rect x="117.73" y="178" width="184.54" height="16" fill="#F7F7F2"/>
+<text x="210" y="190" text-anchor="middle" font-size="13">Set(key, value, expected rev)</text>
+<rect x="406.9" y="220" width="26.2" height="16" fill="#F7F7F2"/>
+<text x="420" y="232" text-anchor="middle" font-size="13">set</text>
+<rect x="355.485" y="262" width="129.03" height="16" fill="#F7F7F2"/>
+<text x="420" y="274" text-anchor="middle" font-size="13">new rev, or conflict</text>
+<rect x="140.285" y="304" width="139.43" height="16" fill="#F7F7F2"/>
+<text x="210" y="316" text-anchor="middle" font-size="13">Value(rev) or Conflict</text>
+<rect x="334.815" y="346" width="170.37" height="16" fill="#F7F7F2"/>
+<text x="420" y="358" text-anchor="middle" font-size="13">Changed, if prefix matches</text>
+<rect x="40.0" y="68" width="130" height="50" rx="0" fill="#76A77B"/>
+<rect x="42.0" y="78" width="126" height="38" rx="0" fill="#fff"/>
+<text x="105" y="102" text-anchor="middle" font-size="16" font-weight="bold">Writer</text>
+<rect x="250.0" y="68" width="130" height="50" rx="0" fill="#76A77B"/>
+<rect x="252.0" y="78" width="126" height="38" rx="0" fill="#fff"/>
+<text x="315" y="102" text-anchor="middle" font-size="16" font-weight="bold">Hub</text>
+<rect x="460.0" y="68" width="130" height="50" rx="0" fill="#76A77B"/>
+<rect x="462.0" y="78" width="126" height="38" rx="0" fill="#fff"/>
+<text x="525" y="102" text-anchor="middle" font-size="16" font-weight="bold">Store</text>
+<rect x="670.0" y="68" width="130" height="50" rx="0" fill="#76A77B"/>
+<rect x="672.0" y="78" width="126" height="38" rx="0" fill="#fff"/>
+<text x="735" y="102" text-anchor="middle" font-size="16" font-weight="bold">Subscribers</text>
+<path d="M40 428h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="433" text-anchor="start" font-size="13">Call or return</text>
+<path d="M197.54000000000002 428h40" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="245.54" y="433" text-anchor="start" font-size="13">Sent without waiting</text>
+<text x="393.04" y="433" text-anchor="start" font-size="13">Time runs downward.</text>
+</svg>

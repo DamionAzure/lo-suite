@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="430" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">A plugin&#x27;s life</text>
+<path d="M450 170 L450 250" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 130 L360 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M540 130 L650 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M540 290 L650 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M360 290 L270 290 L270 150 L250 150" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M360 150 L290 150 L290 270 L250 270" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="424.225" y="202" width="51.55" height="16" fill="#F7F7F2"/>
+<text x="450" y="214" text-anchor="middle" font-size="13">restart</text>
+<rect x="273.96" y="111" width="62.08" height="16" fill="#F7F7F2"/>
+<text x="305" y="123" text-anchor="middle" font-size="13">spawned</text>
+<rect x="576.7" y="111" width="36.6" height="16" fill="#F7F7F2"/>
+<text x="595" y="123" text-anchor="middle" font-size="13">done</text>
+<rect x="568.9" y="271" width="52.2" height="16" fill="#F7F7F2"/>
+<text x="595" y="283" text-anchor="middle" font-size="13">too fast</text>
+<rect x="273.325" y="202" width="33.35" height="16" fill="#F7F7F2"/>
+<text x="290" y="214" text-anchor="middle" font-size="13">stop</text>
+<rect x="70" y="90" width="180" height="80" rx="16" fill="#76A77B"/>
+<rect x="72" y="100" width="176" height="68" rx="12" fill="#fff"/>
+<text x="160" y="139" text-anchor="middle" font-size="16" font-weight="bold">Starting</text>
+<rect x="360" y="90" width="180" height="80" rx="16" fill="#F5614F"/>
+<rect x="362" y="100" width="176" height="68" rx="12" fill="#fff"/>
+<text x="450" y="139" text-anchor="middle" font-size="16" font-weight="bold">Running</text>
+<rect x="360" y="250" width="180" height="80" rx="16" fill="#76A77B"/>
+<rect x="362" y="260" width="176" height="68" rx="12" fill="#fff"/>
+<text x="450" y="291" text-anchor="middle" font-size="16" font-weight="bold">Backoff</text>
+<text x="450" y="309" text-anchor="middle" font-size="13">delay doubles</text>
+<rect x="650" y="90" width="180" height="80" rx="16" fill="#76A77B"/>
+<rect x="652" y="100" width="176" height="68" rx="12" fill="#fff"/>
+<text x="740" y="131" text-anchor="middle" font-size="16" font-weight="bold">Exited</text>
+<text x="740" y="149" text-anchor="middle" font-size="13">no restart</text>
+<rect x="650" y="250" width="180" height="80" rx="16" fill="#76A77B"/>
+<rect x="652" y="260" width="176" height="68" rx="12" fill="#fff"/>
+<text x="740" y="291" text-anchor="middle" font-size="16" font-weight="bold">Failed</text>
+<text x="740" y="309" text-anchor="middle" font-size="13">crash loop</text>
+<rect x="70" y="250" width="180" height="80" rx="16" fill="#76A77B"/>
+<rect x="72" y="260" width="176" height="68" rx="12" fill="#fff"/>
+<text x="160" y="291" text-anchor="middle" font-size="16" font-weight="bold">Stopped</text>
+<text x="160" y="309" text-anchor="middle" font-size="13">asked to stop</text>
+<path d="M40 406h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="411" text-anchor="start" font-size="13">Changes to</text>
+</svg>

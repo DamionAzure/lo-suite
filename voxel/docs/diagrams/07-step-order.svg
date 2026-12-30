@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="560" fill="#F7F7F2"/>
+<text x="40" y="46" text-anchor="start" font-size="26" font-weight="bold">Inside world.step: the order systems run</text>
+<path d="M260 145 L340 145" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M560 145 L640 145" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M750 190 L750 260" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M640 305 L560 305" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M340 305 L260 305" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M150 350 L150 420" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M260 465 L340 465" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M560 465 L640 465" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="40" y="100" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="42" y="114" width="216" height="74" rx="0" fill="#fff"/>
+<text x="150" y="149" text-anchor="middle" font-size="18" font-weight="bold">Water</text>
+<text x="150" y="168" text-anchor="middle" font-size="13">Particles move, floats</text>
+<rect x="340" y="100" width="220" height="90" rx="0" fill="#F5614F"/>
+<rect x="342" y="114" width="216" height="74" rx="0" fill="#fff"/>
+<text x="450" y="149" text-anchor="middle" font-size="18" font-weight="bold">Rigid bodies</text>
+<text x="450" y="168" text-anchor="middle" font-size="13">Substeps of 1/240 s</text>
+<rect x="640" y="100" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="642" y="114" width="216" height="74" rx="0" fill="#fff"/>
+<text x="750" y="149" text-anchor="middle" font-size="18" font-weight="bold">Ropes</text>
+<text x="750" y="168" text-anchor="middle" font-size="13">Break, sag, drape</text>
+<rect x="640" y="260" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="642" y="274" width="216" height="74" rx="0" fill="#fff"/>
+<text x="750" y="309" text-anchor="middle" font-size="18" font-weight="bold">Shots</text>
+<text x="750" y="328" text-anchor="middle" font-size="13">Fly and hit</text>
+<rect x="340" y="260" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="342" y="274" width="216" height="74" rx="0" fill="#fff"/>
+<text x="450" y="309" text-anchor="middle" font-size="18" font-weight="bold">Steam</text>
+<text x="450" y="328" text-anchor="middle" font-size="13">Boilers and jets</text>
+<rect x="40" y="260" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="42" y="274" width="216" height="74" rx="0" fill="#fff"/>
+<text x="150" y="309" text-anchor="middle" font-size="18" font-weight="bold">Smoke and fog</text>
+<text x="150" y="328" text-anchor="middle" font-size="13">Drift with the wind</text>
+<rect x="40" y="420" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="42" y="434" width="216" height="74" rx="0" fill="#fff"/>
+<text x="150" y="469" text-anchor="middle" font-size="18" font-weight="bold">Rain</text>
+<text x="150" y="488" text-anchor="middle" font-size="13">Fall, soak, pool</text>
+<rect x="340" y="420" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="342" y="434" width="216" height="74" rx="0" fill="#fff"/>
+<text x="450" y="469" text-anchor="middle" font-size="18" font-weight="bold">Fire</text>
+<text x="450" y="488" text-anchor="middle" font-size="13">Spread and consume</text>
+<rect x="640" y="420" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="642" y="434" width="216" height="74" rx="0" fill="#fff"/>
+<text x="750" y="469" text-anchor="middle" font-size="18" font-weight="bold">Banks</text>
+<text x="750" y="488" text-anchor="middle" font-size="13">Every 0.2 s: burst?</text>
+<path d="M40 532h44" stroke="#22303C" stroke-width="2.5"/>
+<text x="92" y="537" text-anchor="start" font-size="13">Then</text>
+<text x="138" y="537" text-anchor="start" font-size="13">Red: where most of the time goes with many bodies.</text>
+</svg>

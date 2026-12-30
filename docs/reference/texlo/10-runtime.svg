@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="920" height="430" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">What runs, and who talks to whom</text>
+<path d="M460 250 L460 170" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M550 130 L670 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M160 250 L160 290 L370 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M670 290 L570 290 L570 150 L550 150" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M550 110 L650 110 L650 270 L670 270" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<rect x="436.175" y="202" width="47.65" height="16" fill="#F7F7F2"/>
+<text x="460" y="214" text-anchor="middle" font-size="13">socket</text>
+<rect x="583.9" y="134" width="52.2" height="16" fill="#F7F7F2"/>
+<text x="610" y="146" text-anchor="middle" font-size="13">get, set</text>
+<rect x="546.175" y="212" width="47.65" height="16" fill="#F7F7F2"/>
+<text x="570" y="224" text-anchor="middle" font-size="13">socket</text>
+<rect x="627.8" y="182" width="44.4" height="16" fill="#F7F7F2"/>
+<text x="650" y="194" text-anchor="middle" font-size="13">starts</text>
+<rect x="70" y="170" width="180" height="80" rx="0" fill="#4896BC"/>
+<rect x="72" y="180" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="211" text-anchor="middle" font-size="16" font-weight="bold">You</text>
+<text x="160" y="229" text-anchor="middle" font-size="13">in a terminal</text>
+<rect x="376" y="96" width="180" height="80" rx="0" fill="#F5614F" opacity=".35"/>
+<rect x="370" y="90" width="180" height="80" rx="0" fill="#F5614F"/>
+<rect x="372" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="460" y="131" text-anchor="middle" font-size="16" font-weight="bold">texlo host</text>
+<text x="460" y="149" text-anchor="middle" font-size="13">hub and launcher</text>
+<rect x="376" y="256" width="180" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="370" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="372" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="460" y="291" text-anchor="middle" font-size="16" font-weight="bold">Shell instance</text>
+<text x="460" y="309" text-anchor="middle" font-size="13">texlo-ui</text>
+<path d="M670 100v60c0 14 180 14 180 0v-60" fill="#fff" stroke="#506484" stroke-width="3"/>
+<ellipse cx="760.0" cy="100" rx="90.0" ry="10" fill="#506484"/>
+<text x="760" y="136" text-anchor="middle" font-size="16" font-weight="bold">Registry</text>
+<text x="760" y="154" text-anchor="middle" font-size="13">files per key</text>
+<rect x="676" y="256" width="180" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="670" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="672" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="760" y="291" text-anchor="middle" font-size="16" font-weight="bold">Native plugin</text>
+<text x="760" y="309" text-anchor="middle" font-size="13">own process</text>
+<path d="M40 406h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="411" text-anchor="start" font-size="13">Call</text>
+<path d="M135.79 406h40" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="183.79" y="411" text-anchor="start" font-size="13">Starts a process</text>
+</svg>

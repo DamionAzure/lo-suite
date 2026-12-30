@@ -12,14 +12,19 @@
 //! Untested on a real desktop: see-through windows depend on the platform and GPU (the shell says on stderr if it
 //! cannot make one), and where a window cannot be moved by the program (Wayland) the pet stays where it is.
 use cstlo::render::Framebuffer;
-use std::path::PathBuf;
+use std::{path::{Path, PathBuf}, sync::mpsc::Receiver};
 use crate::{
+    ai::{self, Ai},
     care::Mood,
+    commands::{self, Action, Asked, Book},
+    model_pet::{ModelPet, Motion, Stance},
     notice::Notice,
     pet_look::{Accessory, Colour, Look, Species},
     pet_memory::Memory,
     play::{self, Catch, Chase, Hide, Outcome},
     social::{self, Plan, Social},
+    sprite_pet::{Act, SpritePet},
+    tricks::{self, Command, Stroking, Swing, Treat, Trick},
 };
 use cstlo_prism::{Light, Material, Mesh, Node, Quat, Renderer, Scene, Sky, Vec3, v3};
 use ratatui::{Frame, crossterm::event::{KeyCode, KeyEvent, KeyModifiers}, style::Color};
@@ -45,6 +50,14 @@ const PIC: (f32, f32) = (165.0, 195.0);
 const GROUND_MARGIN: f32 = 4.0;
 const WALK_SPEED: f32 = 55.0;
 const GRAVITY: f32 = 2200.0;
+/// How long it goes on dancing after it last heard there was music.
+const MUSIC_HEARD: f32 = 10.0;
+/// The longest thing that can be typed to it.
+const TYPED_MAX: usize = 200;
+/// How long an unanswered "may I?" waits.
+const ASK_WAITS: f32 = 30.0;
+/// The longest address or path an AI's suggestion may have: all of it has to fit in the question.
+const SUGGESTED_MAX: usize = 110;
 
 const LINES: [&str; 8] = ["Hello!", "Hi hi hi.", "Did you drink water?", "Boop.", "You are doing fine.", "Snack time?", "I'm watching the cursor.", "Take a stretch!"];
 
@@ -98,6 +111,15 @@ pub struct Pet {
     pub arrived: bool,
     /// A random number above this, when it is deciding what to do next, sends it to sleep.
     pub nap_above: f32,
+    /// The trick it is doing, and the seconds of it left.
+    pub trick: Option<(Trick, f32)>,
+    /// Seconds of music still to dance to (the music widget keeps topping this up).
+    pub music: f32,
+    /// Sideways speed while it is in the air.
+    pub vx: f32,
+    /// It was thrown rather than put down, so it bounces.
+    pub thrown: bool,
+    swing: Swing,
 }
 
 /// What a message from the board means for the app around the pet.
@@ -110,7 +132,7 @@ pub enum Heard {
 
 impl Pet {
     pub fn new(seed: u32, win: (f32, f32)) -> Pet {
-        Pet { x: 200.0, y: 0.0, state: State::Idle, timer: 2.0, facing: 1.0, say: None, menu: 0.0, age: 0.0, rng: seed ^ 0x9E37_79B9, win, screen: (0.0, 0.0, 1920.0, 1080.0), gaze: (0.0, 0.0), typing_for: 0.0, praise_cooldown: 0.0, away_sleep: false, sleepy_after: 300.0, look: Look::default(), focus: false, focus_for: 0.0, cheer_at: 600.0, alert: 0.0, alert_tick: 0.0, goal: None, hurry: 1.0, arrived: false, nap_above: 0.93 }
+        Pet { x: 200.0, y: 0.0, state: State::Idle, timer: 2.0, facing: 1.0, say: None, menu: 0.0, age: 0.0, rng: seed ^ 0x9E37_79B9, win, screen: (0.0, 0.0, 1920.0, 1080.0), gaze: (0.0, 0.0), typing_for: 0.0, praise_cooldown: 0.0, away_sleep: false, sleepy_after: 300.0, look: Look::default(), focus: false, focus_for: 0.0, cheer_at: 600.0, alert: 0.0, alert_tick: 0.0, goal: None, hurry: 1.0, arrived: false, nap_above: 0.93, trick: None, music: 0.0, vx: 0.0, thrown: false, swing: Swing::default() }
     }
 
     pub(crate) fn roll(&mut self) -> f32 {
@@ -146,6 +168,8 @@ impl Pet {
         self.timer = 0.0;
         self.menu = 0.0;
         self.goal = None;
+        self.trick = None;
+        self.swing.clear();
     }
 
     /// The window was seen somewhere other than where we put it: someone is carrying it.
@@ -154,12 +178,46 @@ impl Pet {
         self.y = y;
         self.state = State::Held;
         self.timer = 0.3; // dropped once it has been still this long
+        self.trick = None;
+        self.swing.seen(self.age, x, y);
+    }
+
+    fn in_the_air(&self) -> bool {
+        matches!(self.state, State::Held | State::Fall(_))
+    }
+
+    /// Start a trick (it has to have its feet on the ground).
+    pub fn do_trick(&mut self, trick: Trick) {
+        if self.in_the_air() {
+            return;
+        }
+        self.state = State::Idle;
+        self.timer = 1.0;
+        self.goal = None;
+        self.trick = Some((trick, trick.seconds()));
+    }
+
+    /// Stay where it is and pay attention for a moment.
+    pub fn attend(&mut self, seconds: f32) {
+        if matches!(self.state, State::Walk(_)) {
+            self.state = State::Idle;
+        }
+        if self.state == State::Idle {
+            self.goal = None;
+            self.timer = self.timer.max(seconds);
+        }
+    }
+
+    /// Dancing: asked to, or standing about while there is music.
+    pub fn dancing(&self) -> bool {
+        matches!(self.trick, Some((Trick::Dance, _))) || (self.trick.is_none() && self.music > 0.0 && self.state == State::Idle && !self.focus)
     }
 
     pub fn sleep(&mut self) {
         self.state = State::Sleep;
         self.menu = 0.0;
         self.goal = None;
+        self.trick = None;
         self.speak("Zzz...");
     }
 
@@ -258,6 +316,13 @@ impl Pet {
                 self.alert_tick = 0.0;
                 self.speak("Your alarm is ringing!");
             }
+            "music-on" => {
+                if self.music <= 0.0 && !self.asleep() && !self.focus {
+                    self.speak("Ooh, music!");
+                }
+                self.music = MUSIC_HEARD;
+            }
+            "music-off" => self.music = 0.0,
             "quit-all" => return Heard::Quit,
             _ => {}
         }
@@ -292,6 +357,15 @@ impl Pet {
             self.say = None;
         }
         self.menu = (self.menu - dt).max(0.0);
+        self.music = (self.music - dt).max(0.0);
+        if let Some((trick, left)) = self.trick {
+            let interrupted = self.in_the_air() || self.asleep() || self.goal.is_some() || matches!(self.state, State::Walk(_));
+            self.trick = (left > dt && !interrupted).then_some((trick, left - dt));
+        }
+        // no wandering off or nodding off in the middle of a trick or a tune
+        if self.state == State::Idle && (self.trick.is_some() || (self.music > 0.0 && !self.focus)) {
+            self.timer = self.timer.max(0.5);
+        }
         let (left, right) = (self.screen.0, self.screen.0 + self.screen.2 - self.win.0);
         match self.state {
             State::Idle | State::Walk(_) if self.goal.is_some() => {
@@ -360,17 +434,38 @@ impl Pet {
             State::Held => {
                 self.timer -= dt;
                 if self.timer <= 0.0 {
-                    self.state = State::Fall(0.0);
+                    let throw = self.swing.throw();
+                    self.swing.clear();
+                    (self.vx, self.thrown) = (throw.map_or(0.0, |t| t.0), throw.is_some());
+                    if self.thrown {
+                        self.speak("Wheee!");
+                    }
+                    self.state = State::Fall(throw.map_or(0.0, |t| t.1));
                 }
             }
             State::Fall(v) => {
-                let v = v + GRAVITY * dt;
+                let mut v = v + GRAVITY * dt;
                 self.y += v * dt;
+                self.x += self.vx * dt;
+                // thrown pets bounce off the edges of the screen
+                if (self.x <= left && self.vx < 0.0) || (self.x >= right && self.vx > 0.0) {
+                    self.vx *= -0.7;
+                }
+                if self.thrown && self.y < self.screen.1 && v < 0.0 {
+                    self.y = self.screen.1;
+                    v *= -0.5;
+                }
                 if self.y >= self.ground() {
                     self.y = self.ground();
-                    self.state = State::Hop;
-                    self.timer = 0.4;
-                    self.speak("Whee!");
+                    if self.thrown && v > 500.0 {
+                        self.vx *= 0.7;
+                        self.state = State::Fall(-v * 0.4);
+                    } else {
+                        self.state = State::Hop;
+                        self.timer = 0.4;
+                        self.speak(if self.thrown { "Again, again!" } else { "Whee!" });
+                        (self.vx, self.thrown) = (0.0, false);
+                    }
                 } else {
                     self.state = State::Fall(v);
                 }
@@ -426,6 +521,8 @@ fn pet_scene(pet: &Pet, key: f32) -> Scene {
         State::Walk(_) => (((t * 11.0).sin()) * 0.04, ((t * 11.0).sin().abs()) * 0.08),
         State::Idle => (breathe, 0.0),
     };
+    let sitting = matches!(pet.trick, Some((Trick::Sit, _)));
+    let sq = if sitting { -0.18 } else { sq };
     let sway = if let State::Walk(d) = pet.state { d * 0.35 } else { 0.0 };
     let gaze = if pet.asleep() { (0.0, 0.0) } else { pet.gaze };
     let (sx, sy) = (1.0 - sq * 0.8, 1.0 + sq);
@@ -479,7 +576,8 @@ fn pet_scene(pet: &Pet, key: f32) -> Scene {
         }
     }
     for side in [-1.0f32, 1.0] {
-        s.add_node(Node::new("foot", small, fur).at(v3(side * 0.32 * sx, 0.14 + lift * 0.4, 0.25)).scaled(v3(0.2, 0.14, 0.26)));
+        let (fx, fz) = if sitting { (0.45, 0.48) } else { (0.32, 0.25) };
+        s.add_node(Node::new("foot", small, fur).at(v3(side * fx * sx, 0.14 + lift * 0.4, fz)).scaled(v3(0.2, 0.14, 0.26)));
         // eyes: closed (a flat line) when asleep or in the middle of a blink
         let blink = (t * 0.7).fract() > 0.96;
         let shut = pet.asleep() || blink;
@@ -529,10 +627,63 @@ fn pet_scene(pet: &Pet, key: f32) -> Scene {
             s.add_node(Node::new("scarf-end", block, red).at(v3(0.25 * sx, y0 - 0.56 * sy, 0.46 * sx)).scaled(v3(0.13, 0.3, 0.05)).rotated(rz(0.12)));
         }
     }
+    // spins, dances and tumbles move the whole pet
+    let moves = stance(pet);
+    if pet.dancing() || pet.thrown || matches!(pet.trick, Some((Trick::Spin, _))) {
+        let turn = Quat::axis_angle(Vec3::Z, moves.roll) * Quat::axis_angle(Vec3::Y, moves.yaw);
+        let middle = v3(0.0, 0.72, 0.0);
+        for n in &mut s.nodes {
+            n.pos = middle + turn.rotate(n.pos - middle) + v3(0.0, moves.lift, 0.0);
+            n.rot = turn * n.rot;
+        }
+    }
+    aim(&mut s);
+    s
+}
+
+fn aim(s: &mut Scene) {
     s.camera.pos = v3(0.0, 0.95, 4.0);
     s.camera.yaw = 0.0;
     s.camera.pitch = -0.04;
     s.camera.fov = 44f32.to_radians();
+}
+
+/// How the pet is holding itself: which clip a model should play, and how it is turned, leaning and off the ground.
+pub fn stance(pet: &Pet) -> Stance {
+    let t = pet.age;
+    // a model stands a little side on, toward where it last walked: most of them read badly head on
+    let look = pet.facing * 0.55 + pet.gaze.0 * 0.45;
+    let mut s = Stance { speed: 1.0, yaw: look, ..Default::default() };
+    match pet.state {
+        State::Idle => {}
+        State::Walk(d) => {
+            s.motion = if pet.hurry > 1.5 && pet.goal.is_some() { Motion::Run } else { Motion::Walk };
+            s.yaw = d * 1.15;
+        }
+        State::Sleep => {
+            s = Stance { speed: 0.15, yaw: pet.facing * 0.9, squash: -0.3 + (t * 1.1).sin() * 0.025, ..s };
+        }
+        State::Hop => {
+            s = Stance { motion: Motion::Attack, lift: pet.hop_height() * 0.45, ..s };
+        }
+        State::Held => {
+            s = Stance { motion: Motion::Walk, speed: 1.8, lift: 0.2, ..s };
+        }
+        State::Fall(_) => {
+            s = Stance { motion: Motion::Walk, speed: 2.0, ..s };
+            if pet.thrown {
+                s.roll = t * 9.0 * if pet.vx < 0.0 { 1.0 } else { -1.0 };
+            }
+        }
+    }
+    if pet.dancing() {
+        s = Stance { motion: Motion::Walk, speed: 1.4, yaw: (t * 1.75).sin() * 0.7, roll: (t * 3.5).sin() * 0.16, lift: (t * 7.0).sin().abs() * 0.16, squash: 0.0 };
+    }
+    match pet.trick {
+        Some((Trick::Spin, left)) => s.yaw = (1.0 - left / Trick::Spin.seconds()) * std::f32::consts::TAU,
+        Some((Trick::Sit, _)) => s.squash = -0.22,
+        _ => {}
+    }
     s
 }
 
@@ -540,6 +691,22 @@ fn pet_scene(pet: &Pet, key: f32) -> Scene {
 pub fn render_rgba(pet: &Pet, renderer: &mut Renderer, black: &mut Framebuffer, white: &mut Framebuffer) -> Vec<u8> {
     renderer.render(&pet_scene(pet, 0.0), black);
     renderer.render(&pet_scene(pet, 1.0), white);
+    with_alpha(black, white)
+}
+
+/// The same for a pet made from a model file.
+pub fn render_model_rgba(model: &mut ModelPet, pet: &Pet, renderer: &mut Renderer, black: &mut Framebuffer, white: &mut Framebuffer) -> Vec<u8> {
+    let scene = model.pose(stance(pet), pet.age);
+    aim(scene);
+    for (key, into) in [(0.0, &mut *black), (1.0, &mut *white)] {
+        scene.sky = Sky { zenith: [key; 3], horizon: [key; 3], ground: [key; 3], sun: v3(0.0, -1.0, 0.0) };
+        renderer.render(scene, into);
+    }
+    with_alpha(black, white)
+}
+
+/// The straight-alpha picture hidden in a render on black and one on white.
+fn with_alpha(black: &Framebuffer, white: &Framebuffer) -> Vec<u8> {
     let mut out = Vec::with_capacity(black.pixels().len() * 4);
     for (b, w) in black.pixels().iter().zip(white.pixels()) {
         let da = [(w.0 as f32 - b.0 as f32), (w.1 as f32 - b.1 as f32), (w.2 as f32 - b.2 as f32)];
@@ -562,8 +729,74 @@ pub enum Game {
     Hide(Hide),
 }
 
+/// What it is drawn as, if not its own shapes.
+enum Costume {
+    Model(Box<ModelPet>),
+    Sprites(Box<SpritePet>),
+}
+
+impl Costume {
+    fn load(path: &Path) -> Result<Costume, String> {
+        if SpritePet::is_one(path) {
+            SpritePet::load(path).map(|p| Costume::Sprites(Box::new(p)))
+        } else {
+            ModelPet::load(path).map(|m| Costume::Model(Box::new(m)))
+        }
+    }
+
+    fn name(&self) -> &str {
+        match self {
+            Costume::Model(m) => &m.name,
+            Costume::Sprites(p) => &p.name,
+        }
+    }
+
+    fn path(&self) -> &Path {
+        match self {
+            Costume::Model(m) => &m.path,
+            Costume::Sprites(p) => &p.path,
+        }
+    }
+}
+
+/// Which of a sprite sheet's animations suits what the pet is doing.
+fn sprite_act(pet: &Pet, thinking: bool, oops: bool, pleased: bool) -> Act {
+    match pet.state {
+        State::Walk(d) if d > 0.0 => Act::WalkRight,
+        State::Walk(_) => Act::WalkLeft,
+        State::Hop => Act::Jump,
+        State::Held => Act::Held,
+        State::Fall(_) => Act::Fall,
+        State::Sleep => Act::Sleep,
+        State::Idle if pet.dancing() => Act::Wave,
+        State::Idle if matches!(pet.trick, Some((Trick::Sit, _))) => Act::Sit,
+        State::Idle if thinking => Act::Think,
+        State::Idle if oops => Act::Oops,
+        State::Idle if pleased => Act::Wave,
+        State::Idle => Act::Idle,
+    }
+}
+
+fn render_sprite(sprites: &SpritePet, pet: &Pet, act: Act, size: (usize, usize)) -> Vec<u8> {
+    let s = stance(pet);
+    let (cell, flip) = sprites.frame(act, pet.age);
+    let turn = if matches!(pet.trick, Some((Trick::Spin, _))) { s.yaw.cos() } else { 1.0 };
+    // the sheet has its own sitting and resting, so only a little squash
+    let squash = match act {
+        Act::Sleep => -0.1 + (pet.age * 1.1).sin() * 0.02,
+        Act::Sit => -0.08,
+        _ => 0.0,
+    };
+    sprites.draw(cell, flip, size, squash, turn, s.roll, s.lift * 0.5)
+}
+
+/// The picture of a pet wearing a sprite sheet (used by the screenshots).
+pub fn render_sprite_rgba(sprites: &SpritePet, pet: &Pet, size: (usize, usize)) -> Vec<u8> {
+    render_sprite(sprites, pet, sprite_act(pet, false, false, false), size)
+}
+
 /// What the picture was last drawn from; while it is unchanged the picture is used again.
-type Pose = (Look, u8, i64, i64, i32, i32, bool);
+type Pose = (Look, u8, i64, i64, i32, i32, bool, u8, u32);
 
 /// The pet as it is drawn: time moves in steps (more of them when it is moving about) so that a still pet is not
 /// drawn again for every frame the screen shows.
@@ -576,6 +809,16 @@ fn pose_of(pet: &Pet) -> (Pose, Pet) {
         State::Held => (5, 20.0),
         State::Fall(_) => (6, 20.0),
     };
+    let dancing = pet.dancing();
+    let spinning = matches!(pet.trick, Some((Trick::Spin, _)));
+    let rate = if dancing || spinning || pet.thrown { 24.0 } else { rate };
+    let trick = match pet.trick {
+        Some((Trick::Sit, _)) => 1,
+        Some((Trick::Spin, _)) => 2,
+        _ if dancing => 3,
+        _ if pet.thrown => 4,
+        _ => 0,
+    };
     let age = (pet.age * rate).floor();
     let timer = if pet.state == State::Hop { (pet.timer * rate).floor() } else { 0.0 };
     let gaze = ((pet.gaze.0 * 16.0).round(), (pet.gaze.1 * 16.0).round());
@@ -585,7 +828,25 @@ fn pose_of(pet: &Pet) -> (Pose, Pet) {
         p.timer = timer / rate;
     }
     p.gaze = (gaze.0 / 16.0, gaze.1 / 16.0);
-    ((pet.look, kind, age as i64, timer as i64, gaze.0 as i32, gaze.1 as i32, pet.focus), p)
+    ((pet.look, kind, age as i64, timer as i64, gaze.0 as i32, gaze.1 as i32, pet.focus, trick, 0), p)
+}
+
+/// A white heart to be tinted, with soft edges.
+fn heart() -> Image {
+    const N: u32 = 48;
+    let inside = |px: f32, py: f32| {
+        let (x, y) = ((px / N as f32 - 0.5) * 2.5, (0.56 - py / N as f32) * 2.5);
+        let a = x * x + y * y - 1.0;
+        a * a * a - x * x * y * y * y <= 0.0
+    };
+    let mut rgba = Vec::with_capacity((N * N * 4) as usize);
+    for y in 0..N {
+        for x in 0..N {
+            let hits = (0..16).filter(|i| inside(x as f32 + (i % 4) as f32 * 0.25 + 0.125, y as f32 + (i / 4) as f32 * 0.25 + 0.125)).count();
+            rgba.extend([255, 255, 255, (hits * 255 / 16) as u8]);
+        }
+    }
+    Image { width: N, height: N, rgba }
 }
 
 /// Break `text` into lines no wider than `max`.
@@ -597,10 +858,37 @@ fn wrap(text: &str, max: f32, width: impl Fn(&str) -> f32) -> Vec<String> {
                 l.push(' ');
                 l.push_str(word);
             }
-            _ => lines.push(word.to_string()),
+            _ => {
+                // a word wider than a whole line (an address, a path) is cut
+                let mut rest = word;
+                while width(rest) > max && rest.chars().nth(1).is_some() {
+                    let cut = rest.char_indices().map(|(i, _)| i).skip(1).take_while(|&i| width(&rest[..i]) <= max).last();
+                    let cut = cut.unwrap_or_else(|| rest.chars().next().map_or(rest.len(), char::len_utf8));
+                    lines.push(rest[..cut].to_string());
+                    rest = &rest[cut..];
+                }
+                lines.push(rest.to_string());
+            }
         }
     }
     lines
+}
+
+/// Whether what was typed is a yes, a no, or neither.
+fn confirmation(text: &str) -> Option<bool> {
+    match text.trim_end_matches(['!', '.']).to_ascii_lowercase().as_str() {
+        "yes" | "y" | "yes please" | "do it" => Some(true),
+        "no" | "n" | "no thanks" | "don't" | "cancel" => Some(false),
+        _ => None,
+    }
+}
+
+/// "Mochi, build" is "build".
+fn without_name<'a>(typed: &'a str, name: &str) -> &'a str {
+    match typed.get(..name.len()) {
+        Some(start) if start.eq_ignore_ascii_case(name) && typed[name.len()..].starts_with([',', ':', ' ']) => typed[name.len()..].trim_start_matches([',', ':', ' ']),
+        _ => typed,
+    }
 }
 
 pub struct CompanionApp {
@@ -659,6 +947,30 @@ pub struct CompanionApp {
     drawn: Option<(Pose, Vec<u8>)>,
     /// How many times the picture has really been rendered.
     pub renders: u64,
+    /// The model or sprite sheet it is wearing, if any, and how many times that has changed.
+    model: Option<Costume>,
+    model_serial: u32,
+    /// What is being typed to it, and how long that waits before it is forgotten.
+    typed: String,
+    typed_for: f32,
+    stroking: Stroking,
+    /// Seconds of hearts still to float up.
+    hearts: f32,
+    petting_wait: f32,
+    /// How much the wheel has been turned over it.
+    scratch: f32,
+    /// A file is being held over it.
+    hovering: bool,
+    /// Called over to the pointer and on the way.
+    coming: bool,
+    /// The folder with `commands.txt`; none means it runs nothing.
+    config: Option<PathBuf>,
+    ai: Option<Ai>,
+    /// Commands that have not reported back yet.
+    running: Vec<(Action, Receiver<commands::Outcome>)>,
+    /// Something an AI suggested, waiting for a yes, and for how much longer.
+    asking: Option<(Action, f32)>,
+    oops_for: f32,
 }
 
 impl CompanionApp {
@@ -706,7 +1018,30 @@ impl CompanionApp {
             now_unix: 0.0,
             drawn: None,
             renders: 0,
+            model: None,
+            model_serial: 0,
+            typed: String::new(),
+            typed_for: 0.0,
+            stroking: Stroking::default(),
+            hearts: 0.0,
+            petting_wait: 0.0,
+            scratch: 0.0,
+            hovering: false,
+            coming: false,
+            config: None,
+            ai: None,
+            running: vec![],
+            asking: None,
+            oops_for: 0.0,
         }
+    }
+
+    /// Let it run what `commands.txt` in `config_dir` lists, and talk to an AI if one is set up.
+    #[must_use]
+    pub fn with_commands(mut self, config_dir: Option<PathBuf>, ai: Option<Ai>) -> Self {
+        self.config = config_dir;
+        self.ai = ai;
+        self
     }
 
     /// Give it a name and a memory: reads `pet-<name>.cfg` from `settings` (first time it uses `Look::variety(index)`),
@@ -725,8 +1060,350 @@ impl CompanionApp {
             l
         });
         self.bus_dir = bus_dir;
+        if let Some(path) = self.memory.model.clone() {
+            match Costume::load(&path) {
+                Ok(m) => self.put_on(m),
+                Err(e) => {
+                    eprintln!("could not put the model back on: {e}");
+                    self.pet.speak("I can't find my costume.");
+                }
+            }
+        }
         self.memory.save();
         self
+    }
+
+    fn put_on(&mut self, model: Costume) {
+        self.model = Some(model);
+        self.model_serial += 1;
+    }
+
+    /// Become the model or sprite pet in this file or folder (and remember it). The error is for the terminal; the pet says its own.
+    pub fn wear(&mut self, path: &std::path::Path) -> Result<(), String> {
+        match Costume::load(path) {
+            Ok(m) => {
+                let say = match &m {
+                    Costume::Model(m) => format!("Look, I'm a {}!", m.name),
+                    Costume::Sprites(p) => format!("Now I look like {}!", p.name),
+                };
+                self.memory.set_model(Some(m.path().to_path_buf()));
+                self.memory.save();
+                self.put_on(m);
+                self.pet.hop();
+                self.pet.speak(&say);
+                Ok(())
+            }
+            Err(e) => {
+                self.pet.speak("I can't wear that one.");
+                Err(e)
+            }
+        }
+    }
+
+    /// Back to its own shape.
+    pub fn take_off(&mut self) {
+        self.model = None;
+        self.model_serial += 1;
+        self.memory.set_model(None);
+        self.memory.save();
+    }
+
+    pub fn wearing(&self) -> Option<&str> {
+        self.model.as_ref().map(Costume::name)
+    }
+
+    /// Stroked: hearts, and it likes it.
+    fn petted(&mut self, line: Option<&str>) {
+        self.hearts = 1.8;
+        self.pet.attend(2.5);
+        if self.petting_wait > 0.0 {
+            return;
+        }
+        self.petting_wait = 3.0;
+        self.memory.care.stroke();
+        self.memory.care.stroke();
+        let line = if self.pet.asleep() {
+            "Mmm..."
+        } else if let Some(line) = line {
+            line
+        } else if self.model.is_some() {
+            "Hehe!"
+        } else {
+            match self.pet.look.species {
+                Species::Cat => "Purrrr...",
+                Species::Bunny => "*nose wiggle*",
+                Species::Bear => "Mmm, nice.",
+                Species::Robot => "Bzz-beep!",
+                Species::Blob => "Hehe!",
+            }
+        };
+        self.pet.speak(line);
+    }
+
+    /// Do what was typed (or picked from a menu).
+    pub fn command(&mut self, c: Command) {
+        use Command::*;
+        if self.pet.asleep() && matches!(c, Sit | Jump | Spin | Dance | Come | Go | Name | Hello) {
+            self.wake();
+        }
+        self.pet.menu = 0.0;
+        match c {
+            Hello => {
+                self.pet.hop();
+                self.pet.speak("Hi!");
+            }
+            Name => {
+                self.pet.hop();
+                self.pet.speak("Yes?");
+            }
+            Sit => {
+                self.pet.do_trick(Trick::Sit);
+                self.pet.speak("Like this?");
+            }
+            Jump => {
+                self.pet.trick = None;
+                self.pet.hop();
+                self.pet.speak("Hup!");
+            }
+            Spin => {
+                self.pet.do_trick(Trick::Spin);
+                self.pet.speak("Wheee!");
+            }
+            Dance => {
+                self.pet.do_trick(Trick::Dance);
+                self.pet.speak("Watch this!");
+            }
+            Sleep => self.pet.sleep(),
+            Wake => {
+                self.wake();
+                self.pet.speak("Morning!");
+            }
+            Come => {
+                if self.activity.available && self.can_move {
+                    let x = self.activity.cursor.0 as f32 - self.pet.win.0 * 0.5;
+                    self.pet.trick = None;
+                    self.pet.go_to(x, 2.0);
+                    self.coming = true;
+                    self.pet.speak("Coming!");
+                } else {
+                    self.pet.speak("I can't see where you are.");
+                }
+            }
+            Stay => {
+                self.wander = false;
+                self.pet.attend(1.0);
+                self.pet.speak("Staying.");
+            }
+            Go => {
+                self.wander = true;
+                self.pet.trick = None;
+                self.pet.speak("Off I go.");
+            }
+            Feed => self.feed(),
+            Catch => self.start_game(Game::Catch(Default::default())),
+            Chase => self.start_game(Game::Chase(Default::default())),
+            Hide => self.start_game(Game::Hide(Default::default())),
+            Praise => {
+                self.petting_wait = 0.0;
+                self.petted(Some("Yay!"));
+                self.pet.hop();
+            }
+            HowAreYou => self.how_are_you(),
+            Bye => self.pet.speak("Bye? I'll be right here."),
+            Help => {
+                let book = self.book();
+                if book.list.is_empty() {
+                    self.pet.speak("Try: sit, spin, dance, jump, come, stay");
+                } else {
+                    let names: Vec<&str> = book.list.iter().take(8).map(|c| c.0.as_str()).collect();
+                    let open = if book.allow_open { ", open ..." } else { "" };
+                    self.tell(&format!("Tricks: sit, spin, dance. I can run: {}{open}", names.join(", ")));
+                }
+            }
+        }
+    }
+
+    /// Enter was pressed on something typed.
+    fn submit(&mut self) {
+        let typed = std::mem::take(&mut self.typed);
+        let typed = typed.trim();
+        if let Some((action, _)) = self.asking.take() {
+            match confirmation(typed) {
+                Some(true) => return self.run(action),
+                Some(false) => return self.pet.speak("Okay, I won't."),
+                // anything else drops the question and is taken as usual
+                None => self.pet.say = None,
+            }
+        }
+        if let Some(c) = tricks::parse(typed, &self.memory.name) {
+            return self.command(c);
+        }
+        let book = self.book();
+        match book.read(without_name(typed, &self.memory.name)) {
+            Asked::Do(action) => return self.run(action),
+            Asked::Refused(why) => return self.tell(&why),
+            Asked::Nothing => {}
+        }
+        if self.ai.is_some() {
+            self.ask(typed, &book);
+        } else {
+            self.pet.speak("I don't know that one. Try 'help'.");
+        }
+    }
+
+    /// `commands.txt` as it is now, so an edit counts at once.
+    fn book(&self) -> Book {
+        let Some(dir) = &self.config else { return Book::default() };
+        let book = Book::load(&Book::file(dir));
+        for p in &book.problems {
+            eprintln!("commands.txt {p}");
+        }
+        book
+    }
+
+    /// Say something long enough to be read.
+    fn tell(&mut self, text: &str) {
+        let secs = (text.chars().count() as f32 * 0.07).clamp(3.5, 12.0);
+        self.pet.say = Some((text.to_string(), secs));
+    }
+
+    fn run(&mut self, action: Action) {
+        if self.running.len() >= 4 {
+            return self.pet.speak("One thing at a time!");
+        }
+        self.wake();
+        eprintln!("pet: {}", action.describe());
+        match &action {
+            Action::Run { name, .. } => self.tell(&format!("On it: {name}")),
+            Action::Open(_) => self.pet.speak("Opening..."),
+        }
+        self.pet.hop();
+        let rx = commands::start(&action);
+        self.running.push((action, rx));
+    }
+
+    fn finished(&mut self, action: &Action, outcome: commands::Outcome) {
+        use commands::Outcome::*;
+        let say = match (action, outcome) {
+            (Action::Run { name, .. }, Done { ok: true, text }) if text.is_empty() => format!("{name}: done!"),
+            (Action::Run { name, .. }, Done { ok: true, text }) => format!("{name}: {text}"),
+            (Action::Run { name, .. }, Done { ok: false, text }) => {
+                self.oops_for = 3.0;
+                format!("{name} failed. {text}")
+            }
+            (Action::Run { name, .. }, StillGoing) => format!("{name} is still going."),
+            (Action::Open(_), Done { ok: true, .. }) => "There you go.".into(),
+            (Action::Open(_), Done { text, .. }) => {
+                self.oops_for = 3.0;
+                if text.is_empty() { "That didn't open.".into() } else { text }
+            }
+            (Action::Open(_), StillGoing) => return,
+        };
+        self.tell(&say);
+    }
+
+    fn ask(&mut self, typed: &str, book: &Book) {
+        let names: Vec<String> = book.list.iter().map(|c| c.0.clone()).collect();
+        let system = ai::system_prompt(&self.memory.name, &names, book.allow_open);
+        let Some(ai) = &mut self.ai else { return };
+        if ai.ask(&system, typed) {
+            self.pet.say = Some(("Hmm...".into(), 60.0));
+        } else {
+            self.pet.speak("One moment, still thinking.");
+        }
+    }
+
+    /// The AI's answer: say it, and if it suggests a command it is allowed to, ask before doing it.
+    fn answered(&mut self, got: Result<String, String>) {
+        let reply = match got {
+            Ok(reply) => reply,
+            Err(e) => {
+                eprintln!("AI: {e}");
+                self.oops_for = 3.0;
+                return self.tell(&e);
+            }
+        };
+        let (said, run) = ai::split_run(&reply);
+        let action = run.and_then(|r| match self.book().read(&r) {
+            Asked::Do(action) => {
+                // what is asked about must be readable as it really is: short enough to show whole, and for an
+                // address, no letters that only look like other letters
+                let unclear = match &action {
+                    Action::Open(commands::Target::Web(url)) => !url.is_ascii() || action.describe().len() > SUGGESTED_MAX,
+                    Action::Open(_) => action.describe().chars().count() > SUGGESTED_MAX,
+                    Action::Run { .. } => false,
+                };
+                (!unclear).then_some(action)
+            }
+            _ => None,
+        });
+        match action {
+            Some(action) => {
+                self.pet.say = None;
+                self.asking = Some((action, ASK_WAITS));
+                self.pet.hop();
+            }
+            None if said.is_empty() => self.pet.speak("I can't do that one."),
+            None => self.tell(&said),
+        }
+    }
+
+    fn type_in(&mut self, text: &str) {
+        let room = TYPED_MAX.saturating_sub(self.typed.chars().count());
+        self.typed.extend(text.chars().filter(|c| !c.is_control()).take(room));
+        if self.typed.trim().is_empty() {
+            self.typed.clear();
+            return;
+        }
+        self.typed_for = 8.0;
+        self.pet.attend(2.0);
+    }
+
+    /// A file was let go on it. Only its name is looked at, unless it is something to wear.
+    fn given(&mut self, path: &std::path::Path) {
+        self.hovering = false;
+        // a sprite pet: its folder, or a .json that reads as one
+        if SpritePet::is_one(path) && (path.is_dir() || SpritePet::load(path).is_ok()) {
+            if let Err(e) = self.wear(path) {
+                eprintln!("could not wear that pet: {e}");
+            }
+            return;
+        }
+        let treat = tricks::treat(path, path.is_dir());
+        if treat == Treat::Model {
+            if let Err(e) = self.wear(path) {
+                eprintln!("could not wear that model: {e}");
+            }
+            return;
+        }
+        self.wake();
+        match treat {
+            Treat::Song => {
+                self.pet.do_trick(Trick::Dance);
+                self.pet.speak("A song! Dance time.");
+            }
+            Treat::Picture => {
+                self.pet.hop();
+                self.pet.speak("*sniff* A nice picture!");
+            }
+            Treat::Folder => {
+                self.pet.hop();
+                self.pet.speak("A whole folder of smells!");
+            }
+            Treat::Other(ext) => {
+                self.pet.hop();
+                let say = if ext.is_empty() { "*sniff sniff* Hmm!".to_string() } else { format!("*sniff* A .{ext} file.") };
+                self.pet.speak(&say);
+            }
+            Treat::Model => {}
+        }
+    }
+
+    /// Whether a place in the window is on the pet.
+    fn on_pet(&self, pos: (f32, f32)) -> bool {
+        let (ox, oy) = self.pic_origin();
+        let (w, h) = (PIC.0 * self.scale, PIC.1 * self.scale);
+        (ox + w * 0.12..ox + w * 0.88).contains(&pos.0) && (oy + h * 0.18..oy + h * 0.96).contains(&pos.1)
     }
 
     /// Change the look without the pet remarking on it (used for the command line).
@@ -939,6 +1616,13 @@ impl CompanionApp {
         let me = self.memory.name.clone();
         match kind {
             social::AT => self.social.heard_at(&me, text),
+            // another program (a Tauri companion, say) asks the pets to say something
+            "pet-say" => {
+                if !self.pet.asleep() && !self.pet.focus && self.game.is_none() && self.typed.is_empty() && !text.trim().is_empty() {
+                    let text: String = text.chars().take(100).collect();
+                    self.tell(&text);
+                }
+            }
             social::HELLO | social::TAG => {
                 let Some(from) = text.strip_suffix(&format!(" {me}")) else { return };
                 if self.pet.asleep() || self.pet.focus || self.game.is_some() {
@@ -994,7 +1678,8 @@ impl CompanionApp {
                 _ => {}
             }
         }
-        let free = self.game.is_none() && self.pet.goal.is_none() && !self.pet.focus && self.pet.alert <= 0.0 && self.pet.menu <= 0.0 && self.pet.state == State::Idle;
+        let busy = self.pet.trick.is_some() || self.pet.music > 0.0 || !self.typed.is_empty();
+        let free = !busy && self.game.is_none() && self.pet.goal.is_none() && !self.pet.focus && self.pet.alert <= 0.0 && self.pet.menu <= 0.0 && self.pet.state == State::Idle;
         if !free || !self.can_move || !self.wander {
             return;
         }
@@ -1085,9 +1770,16 @@ impl CompanionApp {
 impl App for CompanionApp {
     fn ui(&mut self, _frame: &mut Frame, ov: &mut Overlay, _t: f32) {
         let s = self.scale;
-        let (key, posed) = pose_of(&self.pet);
+        let (mut key, posed) = pose_of(&self.pet);
+        let act = sprite_act(&posed, self.ai.as_ref().is_some_and(Ai::busy), self.oops_for > 0.0, self.hearts > 0.0);
+        key.8 = self.model_serial.wrapping_mul(16) + act as u32;
         if self.drawn.as_ref().is_none_or(|d| d.0 != key) {
-            let rgba = render_rgba(&posed, &mut self.renderer, &mut self.black, &mut self.white);
+            let size = (self.black.width(), self.black.height());
+            let rgba = match &mut self.model {
+                Some(Costume::Model(m)) => render_model_rgba(m, &posed, &mut self.renderer, &mut self.black, &mut self.white),
+                Some(Costume::Sprites(p)) => render_sprite(p, &posed, act, size),
+                None => render_rgba(&posed, &mut self.renderer, &mut self.black, &mut self.white),
+            };
             self.drawn = Some((key, rgba));
             self.renders += 1;
         }
@@ -1128,19 +1820,47 @@ impl App for CompanionApp {
                 ov.hit(30, (bx - r * 1.6, by - r * 1.6), (r * 3.2, r * 3.2));
             }
         }
-        if let Some((text, t)) = &self.pet.say {
-            let a = (*t / 0.4).clamp(0.0, 1.0);
-            let px = 15.0 * s;
-            let lines = wrap(text, (WIN.0 - 30.0) * s, |l| ov.text_size(l, px).0);
+        if self.pet.dancing() && visible {
+            // two notes bobbing up on either side
+            for i in 0..2 {
+                let k = (self.pet.age * 0.7 + i as f32 * 0.5).fract();
+                let x = (WIN.0 * (0.18 + 0.64 * i as f32) + (k * 7.0).sin() * 6.0) * s;
+                let y = (WIN.1 * 0.58 - k * 55.0) * s;
+                let c = [0.55, 0.45, 0.95, 1.0 - k * k];
+                ov.fill_rounded((x, y), (9.0 * s, 7.0 * s), 3.5 * s, c);
+                ov.fill_rounded((x + 7.0 * s, y - 13.0 * s), (2.5 * s, 17.0 * s), 1.0 * s, c);
+                ov.fill_rounded((x + 7.0 * s, y - 13.0 * s), (8.0 * s, 4.0 * s), 2.0 * s, c);
+            }
+        }
+        let px = 15.0 * s;
+        let max = (WIN.0 - 30.0) * s;
+        // a rounded box of centred lines, starting `y` down; returns where it ends
+        let bubble = |ov: &mut Overlay, lines: &[String], y: f32, back: [f32; 4], fore: [f32; 4]| {
             let sizes: Vec<(f32, f32)> = lines.iter().map(|l| ov.text_size(l, px)).collect();
             let tw = sizes.iter().fold(0.0f32, |m, s| m.max(s.0));
             let th = sizes.first().map_or(px, |s| s.1);
             let (bw, bh) = (tw + 22.0 * s, th * lines.len() as f32 + 12.0 * s);
-            let (bx, by) = ((WIN.0 * s - bw) * 0.5, 4.0 * s);
-            ov.fill_rounded((bx, by), (bw, bh), 12.0 * s, [white[0], white[1], white[2], 0.95 * a]);
+            ov.fill_rounded(((WIN.0 * s - bw) * 0.5, y), (bw, bh), 12.0 * s, back);
             for (i, (line, size)) in lines.iter().zip(&sizes).enumerate() {
-                ov.label(((WIN.0 * s - size.0) * 0.5, by + 6.0 * s + th * i as f32), line, px, [ink[0], ink[1], ink[2], a]);
+                ov.label(((WIN.0 * s - size.0) * 0.5, y + 6.0 * s + th * i as f32), line, px, fore);
             }
+            y + bh
+        };
+        let mut y = 4.0 * s;
+        if let Some((action, _)) = &self.asking {
+            let question = format!("May I {}? Type yes or no.", action.describe());
+            let lines = wrap(&question, max, |l| ov.text_size(l, px).0);
+            y = bubble(ov, &lines, y, [1.0, 0.95, 0.75, 0.97], ink) + 3.0 * s;
+        }
+        if !self.typed.is_empty() {
+            let line = format!("{}_", self.typed);
+            let lines = wrap(&line, max, |l| ov.text_size(l, px).0);
+            // the end of a long line is the part being typed
+            bubble(ov, &lines[lines.len().saturating_sub(3)..], y, [0.2, 0.22, 0.32, 0.96], white);
+        } else if let Some((text, t)) = self.pet.say.as_ref().filter(|_| self.asking.is_none()) {
+            let a = (*t / 0.4).clamp(0.0, 1.0);
+            let lines = wrap(text, max, |l| ov.text_size(l, px).0);
+            bubble(ov, &lines, y, [white[0], white[1], white[2], 0.95 * a], [ink[0], ink[1], ink[2], a]);
         }
         if self.pet.menu > 0.0 && self.game.is_none() {
             let px = 14.0 * s;
@@ -1158,6 +1878,9 @@ impl App for CompanionApp {
                 for (i, (label, id)) in [("catch", 24u32), ("chase", 25), ("hide", 26)].into_iter().enumerate() {
                     button(ov, 17.0 + i as f32 * 64.0, 88.0, 58.0, label, id);
                 }
+                for (i, (label, id)) in [("sit", 32u32), ("spin", 33), ("dance", 34), ("come", 35)].into_iter().enumerate() {
+                    button(ov, 5.0 + i as f32 * 53.0, 116.0, 50.0, label, id);
+                }
             } else {
                 let c = self.memory.care;
                 ov.fill_rounded((5.0 * s, 88.0 * s), (209.0 * s, 24.0 * s), 8.0 * s, [0.2, 0.22, 0.32, 0.92]);
@@ -1172,8 +1895,18 @@ impl App for CompanionApp {
             }
             if self.more_menu {
                 for (i, (label, id)) in [("kind", 27u32), ("colour", 28), ("hat", 29), ("how?", 31)].into_iter().enumerate() {
-                    button(ov, 5.0 + i as f32 * 53.0, 116.0, 50.0, label, id);
+                    button(ov, 5.0 + i as f32 * 53.0, if self.play_menu { 144.0 } else { 116.0 }, 50.0, label, id);
                 }
+            }
+        }
+        if self.hearts > 0.0 && visible {
+            let fade = (self.hearts / 0.4).min(1.0);
+            for i in 0..3 {
+                let k = (self.pet.age * 0.9 + i as f32 / 3.0).fract();
+                let size = (17.0 + 6.0 * k) * s;
+                let x = (WIN.0 * 0.5 + (i as f32 - 1.0) * 38.0 + (k * 6.0 + i as f32 * 2.0).sin() * 8.0) * s - size * 0.5;
+                let y = (WIN.1 * 0.52 - k * 60.0) * s;
+                ov.picture("pet-heart", || Some(heart()), (x, y), (size, size), [1.0, 0.36, 0.52, (1.0 - k) * fade]);
             }
         }
         if self.pet.asleep() {
@@ -1190,8 +1923,52 @@ impl App for CompanionApp {
                 self.toggle_menu();
                 self.swallow_click = true;
             }
+            // a double click: show off
+            Input::ButtonClick(m) if m.button == Button::Left && m.clicks == 2 && m.region == Some(1) && self.game.is_none() => {
+                self.pet.menu = 0.0;
+                self.pet.do_trick(Trick::Spin);
+                self.pet.speak("Ta-da!");
+            }
+            // the wheel scratches behind its ears
+            Input::Scroll { dx, dy, region: Some(1), .. } => {
+                self.scratch += dx.abs() + dy.abs();
+                if self.scratch > 80.0 {
+                    self.scratch = 0.0;
+                    self.petted(Some("That's the spot!"));
+                }
+            }
+            Input::Text(text) => self.type_in(text),
+            Input::FileHover(_) if !self.hovering => {
+                self.hovering = true;
+                self.wake();
+                self.pet.attend(3.0);
+                self.pet.hop();
+                self.pet.speak("For me?");
+            }
+            Input::FileHoverEnd if self.hovering => {
+                self.hovering = false;
+                self.pet.speak("Aww.");
+            }
+            Input::FileDrop(path) => self.given(path),
+            Input::Focus(false) => self.typed.clear(),
             _ => {}
         }
+    }
+
+    fn pointer_moved(&mut self, pos: Option<(f32, f32)>) {
+        let free = self.drag_from.is_none() && self.game.is_none() && !matches!(self.pet.state, State::Held | State::Fall(_));
+        match pos {
+            Some(p) if free && self.on_pet(p) => {
+                if self.stroking.moved(p.0, self.pet.age, 10.0 * self.scale) {
+                    self.petted(None);
+                }
+            }
+            _ => self.stroking.lifted(),
+        }
+    }
+
+    fn wants_text_input(&self) -> bool {
+        true
     }
 
     fn event(&mut self, ev: UiEvent) {
@@ -1248,6 +2025,10 @@ impl App for CompanionApp {
                 self.pet.menu = MENU_STAYS;
             }
             UiEvent::Click(30) => self.toss(),
+            UiEvent::Click(32) => self.command(Command::Sit),
+            UiEvent::Click(33) => self.command(Command::Spin),
+            UiEvent::Click(34) => self.command(Command::Dance),
+            UiEvent::Click(35) => self.command(Command::Come),
             UiEvent::Click(20) => self.pet.sleep(),
             UiEvent::Click(21) => {
                 self.pet.speak("Bye!");
@@ -1259,6 +2040,22 @@ impl App for CompanionApp {
     }
 
     fn key(&mut self, key: KeyEvent) {
+        if !self.typed.is_empty() {
+            match key.code {
+                KeyCode::Enter => return self.submit(),
+                KeyCode::Backspace => {
+                    self.typed.pop();
+                    self.typed_for = 8.0;
+                    return;
+                }
+                KeyCode::Esc => return self.typed.clear(),
+                _ => {}
+            }
+        }
+        // Esc takes back a question before it closes anything
+        if key.code == KeyCode::Esc && self.asking.take().is_some() {
+            return self.pet.speak("Okay, I won't.");
+        }
         if key.code == KeyCode::Menu || (key.code == KeyCode::F(10) && key.modifiers.contains(KeyModifiers::SHIFT)) {
             self.toggle_menu();
         } else if key.code == KeyCode::Esc {
@@ -1317,6 +2114,38 @@ impl App for CompanionApp {
             self.memory.save();
         }
         self.pet.react(dt, &self.activity);
+        self.typed_for -= dt;
+        if self.typed_for <= 0.0 {
+            self.typed.clear();
+        }
+        if !self.typed.is_empty() {
+            self.pet.attend(1.0);
+        }
+        let done: Vec<(Action, commands::Outcome)> = self.running.iter().filter_map(|(a, rx)| rx.try_recv().ok().map(|o| (a.clone(), o))).collect();
+        self.running.retain(|(a, _)| !done.iter().any(|d| d.0 == *a));
+        for (action, outcome) in done {
+            self.finished(&action, outcome);
+        }
+        if let Some(got) = self.ai.as_mut().and_then(Ai::poll) {
+            self.answered(got);
+        }
+        if let Some((_, left)) = &mut self.asking {
+            *left -= dt;
+            self.pet.attend(1.0);
+            if *left <= 0.0 {
+                self.asking = None;
+            }
+        }
+        self.oops_for = (self.oops_for - dt).max(0.0);
+        self.hearts = (self.hearts - dt).max(0.0);
+        self.petting_wait = (self.petting_wait - dt).max(0.0);
+        if self.coming && self.pet.arrived {
+            (self.coming, self.pet.arrived) = (false, false);
+            self.pet.hop();
+            self.pet.speak("Here I am!");
+        } else if self.coming && self.pet.goal.is_none() {
+            self.coming = false; // picked up or sent to sleep on the way
+        }
         self.step_game(dt);
         self.step_social(dt);
         self.pet.step(dt, self.wander && self.can_move && !self.pet.focus && self.game.is_none());
@@ -1357,6 +2186,10 @@ impl App for CompanionApp {
         items.push((13, "Play: chase the pointer".to_string()));
         items.push((14, "Play: hide and seek".to_string()));
         items.push((15, "How are you?".to_string()));
+        items.push((16, "Trick: sit".to_string()));
+        items.push((17, "Trick: spin".to_string()));
+        items.push((18, "Trick: dance".to_string()));
+        items.push((19, "Come here".to_string()));
         items.push((7, "Next kind".to_string()));
         items.push((8, "Next colour".to_string()));
         items.push((9, "Next accessory".to_string()));
@@ -1408,6 +2241,15 @@ impl App for CompanionApp {
             13 => self.start_game(Game::Chase(Chase::default())),
             14 => self.start_game(Game::Hide(Hide::default())),
             15 => self.how_are_you(),
+            16 => self.command(Command::Sit),
+            17 => self.command(Command::Spin),
+            18 => self.command(Command::Dance),
+            19 => self.command(Command::Come),
+            7 if self.model.is_some() => {
+                self.take_off();
+                self.pet.speak("Back to being me!");
+            }
+            8 | 9 if self.model.is_some() => self.pet.speak("This is just how I look!"),
             7 => {
                 let mut l = self.pet.look;
                 l.species = l.species.next();
@@ -1981,5 +2823,417 @@ mod tests {
         assert_eq!(wrap("one two three four", 9.0, width), ["one two", "three", "four"]);
         assert_eq!(wrap("short", 9.0, width), ["short"]);
         assert!(wrap("", 9.0, width).is_empty());
+    }
+
+    // ------------------------------------------------------------------ playing with it
+
+    fn text(a: &mut CompanionApp, words: &str) {
+        a.input(&Input::Text(words.into()));
+    }
+
+    fn enter(a: &mut CompanionApp) {
+        a.key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+    }
+
+    fn still_pet() -> CompanionApp {
+        let mut a = placed(CompanionApp::new(1, 1.0, false));
+        a.pet.y = a.pet.ground();
+        a.pet.state = State::Idle;
+        a.pet.timer = 1000.0;
+        a.pet.say = None;
+        a
+    }
+
+    /// Rub the pointer back and forth across the middle of the pet.
+    fn stroke(a: &mut CompanionApp, strokes: usize) {
+        for i in 0..strokes {
+            for step in 0..4 {
+                let x = if i % 2 == 0 { 80.0 + step as f32 * 20.0 } else { 140.0 - step as f32 * 20.0 };
+                a.pointer_moved(Some((x, 190.0)));
+                a.tick(1.0 / 60.0);
+            }
+        }
+    }
+
+    #[test]
+    fn stroking_it_brings_hearts_and_cheers_it_up() {
+        let mut a = still_pet();
+        a.memory.care.happy = 50.0;
+        stroke(&mut a, 6);
+        assert!(a.hearts > 0.0 && a.memory.care.happy > 55.0, "{} {}", a.hearts, a.memory.care.happy);
+        assert!(!said(&a).is_empty());
+        let shared = frame(&mut a);
+        assert!(shared.sprites().len() > 1);
+        // passing over it once is not petting, nor is rubbing the empty space above it
+        let mut b = still_pet();
+        stroke(&mut b, 1);
+        for i in 0..40 {
+            b.pointer_moved(Some((if i % 8 < 4 { 80.0 } else { 140.0 }, 10.0)));
+        }
+        assert_eq!(b.hearts, 0.0);
+        // asleep it stays asleep
+        let mut c = still_pet();
+        c.pet.sleep();
+        stroke(&mut c, 6);
+        assert!(c.pet.asleep() && c.hearts > 0.0);
+    }
+
+    #[test]
+    fn the_wheel_scratches_and_a_double_click_spins_it() {
+        let mut a = still_pet();
+        for _ in 0..3 {
+            a.input(&Input::Scroll { dx: 0.0, dy: 54.0, pos: (110.0, 190.0), region: Some(1), mods: Default::default() });
+        }
+        assert_eq!(said(&a), "That's the spot!");
+        let twice = Input::ButtonClick(Mouse { button: Button::Left, pos: (110.0, 190.0), region: Some(1), mods: Default::default(), clicks: 2 });
+        a.input(&twice);
+        assert!(matches!(a.pet.trick, Some((Trick::Spin, _))));
+        run(&mut a, 2.0);
+        assert!(a.pet.trick.is_none());
+    }
+
+    #[test]
+    fn it_does_what_is_typed_to_it() {
+        let mut a = still_pet();
+        assert!(a.wants_text_input());
+        text(&mut a, "s");
+        text(&mut a, "it!");
+        assert_eq!(a.typed, "sit!");
+        enter(&mut a);
+        assert!(a.typed.is_empty() && matches!(a.pet.trick, Some((Trick::Sit, _))));
+        run(&mut a, 7.0);
+        assert!(a.pet.trick.is_none(), "it gets up again");
+
+        text(&mut a, "dancx");
+        a.key(KeyEvent::new(KeyCode::Backspace, KeyModifiers::NONE));
+        text(&mut a, "e");
+        enter(&mut a);
+        assert!(a.pet.dancing());
+
+        text(&mut a, "make me a sandwich");
+        enter(&mut a);
+        assert!(said(&a).contains("help"), "{}", said(&a));
+
+        // Esc forgets what was typed and does nothing else
+        text(&mut a, "bye");
+        a.key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        assert!(a.typed.is_empty() && !a.should_quit());
+        // left alone it is forgotten, and it is never longer than a short line
+        text(&mut a, &"x".repeat(200));
+        assert_eq!(a.typed.len(), TYPED_MAX);
+        run(&mut a, 9.0);
+        assert!(a.typed.is_empty());
+        text(&mut a, "   ");
+        assert!(a.typed.is_empty());
+    }
+
+    #[test]
+    fn typing_is_shown_and_words_reach_games_food_and_sleep() {
+        let mut a = still_pet();
+        text(&mut a, "hel");
+        let shared = frame(&mut a);
+        assert!(shared.sprites().len() > 1);
+        a.typed.clear();
+        a.memory.care.full = 20.0;
+        a.command(Command::Feed);
+        assert!(a.memory.care.full > 20.0);
+        a.command(Command::Sleep);
+        assert!(a.pet.asleep());
+        a.command(Command::Spin);
+        assert!(!a.pet.asleep() && a.pet.trick.is_some(), "it wakes for a trick");
+        a.command(Command::Stay);
+        assert!(!a.wander);
+        a.command(Command::Go);
+        assert!(a.wander);
+        a.activity.available = true;
+        a.command(Command::Chase);
+        assert!(a.game.is_some());
+    }
+
+    #[test]
+    fn called_it_walks_over_to_the_pointer() {
+        let mut a = still_pet();
+        a.command(Command::Come);
+        assert!(said(&a).contains("can't see"), "with watching off it says so");
+        a.activity.available = true;
+        a.activity.cursor = (1500, 900);
+        a.command(Command::Come);
+        assert!(a.pet.goal.is_some());
+        let mut arrived = false;
+        for _ in 0..600 {
+            run(&mut a, 0.05);
+            a.activity.available = true;
+            arrived |= said(&a) == "Here I am!";
+        }
+        assert!(arrived && (a.pet.x - 1390.0).abs() < 30.0, "{}", a.pet.x);
+    }
+
+    #[test]
+    fn flung_it_flies_bounces_and_lands() {
+        let mut p = pet();
+        p.pick_up();
+        for i in 0..10 {
+            p.carried_to(500.0 + i as f32 * 30.0, 400.0 - i as f32 * 12.0);
+            p.step(1.0 / 60.0, false);
+        }
+        let start = p.x;
+        let (mut bounces, mut was_down, mut frames, mut furthest) = (0, false, 0, start);
+        while frames < 900 && !(p.state == State::Hop && p.y >= p.ground()) {
+            p.step(1.0 / 60.0, false);
+            frames += 1;
+            assert!(p.x >= 0.0 && p.x <= 1920.0 - p.win.0 && p.y >= 0.0 && p.y <= p.ground() + 0.1, "{} {}", p.x, p.y);
+            let down = matches!(p.state, State::Fall(v) if v < 0.0) && p.y > p.ground() - 40.0;
+            bounces += usize::from(down && !was_down);
+            was_down = down;
+            furthest = furthest.max(p.x);
+        }
+        assert!(bounces >= 1, "it bounced");
+        assert!(furthest > start + 300.0, "it went sideways: {furthest} from {start}");
+        assert!(!p.thrown && p.vx == 0.0 && frames < 900);
+        assert_eq!(p.say.as_ref().map(|s| s.0.as_str()), Some("Again, again!"));
+    }
+
+    #[test]
+    fn a_gentle_put_down_does_not_throw_it() {
+        let mut p = pet();
+        p.pick_up();
+        for i in 0..10 {
+            p.carried_to(500.0 + i as f32 * 2.0, 400.0);
+            p.step(1.0 / 60.0, false);
+        }
+        for _ in 0..200 {
+            p.step(1.0 / 60.0, false);
+        }
+        assert!((p.x - 518.0).abs() < 1.0 && !p.thrown, "{}", p.x);
+    }
+
+    #[test]
+    fn it_dances_while_there_is_music_and_stops_when_it_goes() {
+        let mut p = pet();
+        p.hear("music-on");
+        assert!(p.dancing());
+        for _ in 0..(8.0 * 60.0) as usize {
+            p.step(1.0 / 60.0, true);
+        }
+        assert!(p.dancing(), "still dancing, and it has not wandered off");
+        p.hear("music-off");
+        assert!(!p.dancing());
+        // with no more news it stops by itself
+        p.hear("music-on");
+        for _ in 0..(MUSIC_HEARD * 60.0) as usize + 10 {
+            p.step(1.0 / 60.0, false);
+        }
+        assert!(!p.dancing());
+        // not during a focus session, and it is not woken for it
+        p.hear("focus-start");
+        p.hear("music-on");
+        assert!(!p.dancing());
+        let mut s = pet();
+        s.sleep();
+        s.hear("music-on");
+        assert!(s.asleep() && !s.dancing());
+    }
+
+    #[test]
+    fn a_dropped_file_is_only_sniffed() {
+        let d = dir("treats");
+        std::fs::create_dir_all(&d).unwrap();
+        let note = d.join("note.txt");
+        std::fs::write(&note, "keep me").unwrap();
+        let mut a = still_pet();
+        a.input(&Input::FileHover(note.clone()));
+        assert_eq!(said(&a), "For me?");
+        a.input(&Input::FileDrop(note.clone()));
+        assert_eq!(said(&a), "*sniff* A .txt file.");
+        assert_eq!(std::fs::read_to_string(&note).unwrap(), "keep me");
+        a.input(&Input::FileDrop(d.join("tune.mp3")));
+        assert!(a.pet.dancing());
+        a.input(&Input::FileHover(note.clone()));
+        a.input(&Input::FileHoverEnd);
+        assert_eq!(said(&a), "Aww.");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_dropped_model_becomes_its_body_and_is_remembered() {
+        let d = dir("costume");
+        std::fs::create_dir_all(&d).unwrap();
+        let file = d.join("wiggly.glb");
+        std::fs::write(&file, cstlo_prism::demo::sample_tentacle_glb()).unwrap();
+        let make = || CompanionApp::new(1, 1.0, false).with_identity("Pip", 0, Settings::open_in(&d, "pet-pip"), None, 100);
+        let mut a = placed(make());
+        let plain = {
+            frame(&mut a);
+            a.drawn.as_ref().unwrap().1.clone()
+        };
+        a.input(&Input::FileDrop(file.clone()));
+        assert_eq!(a.wearing(), Some("wiggly"));
+        assert_eq!(said(&a), "Look, I'm a wiggly!");
+        frame(&mut a);
+        let worn = a.drawn.as_ref().unwrap().1.clone();
+        assert_ne!(worn, plain);
+        assert!(worn.chunks(4).any(|p| p[3] > 200) && worn.chunks(4).any(|p| p[3] == 0), "solid and see-through");
+        // the colour belongs to the built-in shapes
+        let look = a.pet.look;
+        a.tray_selected(8);
+        assert_eq!(a.pet.look, look);
+
+        let mut again = placed(make());
+        assert_eq!(again.wearing(), Some("wiggly"), "it keeps it on");
+        again.tray_selected(7);
+        assert_eq!(again.wearing(), None);
+        assert_eq!(make().wearing(), None);
+
+        // a model that has gone, or a broken one, leaves the pet as it was
+        again.input(&Input::FileDrop(file.clone()));
+        std::fs::remove_file(&file).unwrap();
+        let mut gone = placed(make());
+        assert_eq!(gone.wearing(), None);
+        assert!(said(&gone).contains("costume"), "{}", said(&gone));
+        gone.input(&Input::FileDrop(file.clone()));
+        assert_eq!(said(&gone), "I can't wear that one.");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// Type a line and press Enter.
+    fn type_line(a: &mut CompanionApp, text: &str) {
+        a.input(&Input::Text(text.to_string()));
+        a.key(KeyEvent::from(KeyCode::Enter));
+    }
+
+    #[cfg(unix)]
+    fn until_said(a: &mut CompanionApp, part: &str) {
+        for _ in 0..500 {
+            a.tick(1.0 / 60.0);
+            if a.pet.say.as_ref().is_some_and(|s| s.0.contains(part)) {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        panic!("never said {part:?}, last: {:?}", a.pet.say);
+    }
+
+    #[cfg(unix)]
+    fn with_book(tag: &str, book: &str) -> (CompanionApp, PathBuf) {
+        let d = dir(tag);
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(Book::file(&d), book).unwrap();
+        let app = placed(CompanionApp::new(1, 1.0, false).with_identity("Mochi", 0, Settings::in_memory(), None, 100).with_commands(Some(d.clone()), None));
+        (app, d)
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_listed_command_is_run_when_typed_and_its_answer_said() {
+        let (mut a, d) = with_book("run", "greet = echo hi there\nbreak = exit 2");
+        type_line(&mut a, "Mochi, greet");
+        assert_eq!(said(&a), "On it: greet");
+        until_said(&mut a, "greet: hi there");
+        type_line(&mut a, "run break");
+        until_said(&mut a, "break failed.");
+        type_line(&mut a, "help");
+        assert!(said(&a).contains("greet, break"), "{}", said(&a));
+        // an edit to the file counts at once
+        std::fs::write(Book::file(&d), "other = echo new").unwrap();
+        type_line(&mut a, "other");
+        until_said(&mut a, "other: new");
+        type_line(&mut a, "open https://example.com");
+        assert!(said(&a).contains("allow-open"), "{}", said(&a));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn what_an_ai_suggests_waits_for_a_typed_yes() {
+        let (mut a, d) = with_book("ask", "greet = echo hi there");
+        let suggest = |a: &mut CompanionApp| a.answered(Ok("Sure!\nRUN: greet".into()));
+        suggest(&mut a);
+        assert!(a.asking.is_some() && a.running.is_empty(), "nothing runs by itself");
+        frame(&mut a);
+        for _ in 0..30 {
+            a.tick(1.0 / 60.0);
+        }
+        assert!(a.asking.is_some() && a.running.is_empty());
+        type_line(&mut a, "no");
+        assert!(a.asking.is_none() && a.running.is_empty());
+        suggest(&mut a);
+        type_line(&mut a, "sit");
+        assert!(a.asking.is_none() && a.running.is_empty(), "anything else drops the question");
+        type_line(&mut a, "yes");
+        assert!(a.running.is_empty(), "a later yes means nothing");
+        suggest(&mut a);
+        a.key(KeyEvent::from(KeyCode::Esc));
+        assert!(a.asking.is_none() && !a.should_quit());
+        suggest(&mut a);
+        for _ in 0..(ASK_WAITS * 10.0) as usize + 5 {
+            a.tick(0.1);
+        }
+        assert!(a.asking.is_none(), "the question runs out");
+        suggest(&mut a);
+        type_line(&mut a, "yes");
+        until_said(&mut a, "greet: hi there");
+        // only what the file allows can even be asked about
+        for reply in ["RUN: rm -rf /", "RUN: greet; rm -rf /", "RUN: open https://example.com", "RUN: sit"] {
+            a.answered(Ok(reply.into()));
+            assert!(a.asking.is_none() && a.running.is_empty(), "{reply}");
+        }
+        std::fs::write(Book::file(&d), "allow-open = yes").unwrap();
+        a.answered(Ok(format!("RUN: open https://example.com/{}", "x".repeat(200))));
+        assert!(a.asking.is_none(), "too long to show in full");
+        a.answered(Ok("RUN: open https://ex\u{430}mple.com/".into()));
+        assert!(a.asking.is_none(), "a look-alike letter");
+        a.answered(Ok("RUN: open https://example.com/".into()));
+        assert_eq!(a.asking.as_ref().map(|q| q.0.describe()), Some("open https://example.com/".into()));
+        a.answered(Err("the AI service said 401: no".into()));
+        assert!(said(&a).contains("401"));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn another_program_can_make_it_say_something() {
+        let mut a = placed(CompanionApp::new(1, 1.0, false));
+        a.hear_pets("pet-say", "Hello from the Tauri side");
+        assert_eq!(said(&a), "Hello from the Tauri side");
+        a.pet.focus = true;
+        a.hear_pets("pet-say", "psst");
+        assert_ne!(said(&a), "psst", "quiet while you focus");
+    }
+
+    #[test]
+    fn a_dropped_sprite_pet_becomes_its_body_and_is_remembered() {
+        let d = dir("sprites");
+        let folder = d.join("sprout");
+        crate::sprite_pet::write_sample(&folder).unwrap();
+        let make = || CompanionApp::new(1, 1.0, false).with_identity("Pip", 0, Settings::open_in(&d, "pet-pip"), None, 100);
+        let mut a = placed(make());
+        frame(&mut a);
+        let plain = a.drawn.as_ref().unwrap().1.clone();
+        a.input(&Input::FileDrop(folder.clone()));
+        assert_eq!(a.wearing(), Some("Sprout"));
+        assert_eq!(said(&a), "Now I look like Sprout!");
+        frame(&mut a);
+        let standing = a.drawn.as_ref().unwrap().1.clone();
+        assert_ne!(standing, plain);
+        type_line(&mut a, "sit");
+        a.tick(0.1);
+        frame(&mut a);
+        assert_ne!(a.drawn.as_ref().unwrap().1, standing);
+        assert_eq!(placed(make()).wearing(), Some("Sprout"), "it keeps it on");
+        a.tray_selected(7);
+        assert_eq!(a.wearing(), None);
+        // a .json that is not a pet is just a file
+        let other = d.join("package.json");
+        std::fs::write(&other, "{\"name\": \"x\"}").unwrap();
+        a.input(&Input::FileDrop(other));
+        assert_eq!(a.wearing(), None);
+        assert!(said(&a).contains(".json"), "{}", said(&a));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn long_words_are_cut_to_fit_the_bubble() {
+        let lines = wrap("see https://example.com/a/very/long/path now", 10.0, |l| l.chars().count() as f32);
+        assert!(lines.iter().all(|l| l.chars().count() <= 10), "{lines:?}");
+        assert_eq!(lines.concat().replace(' ', ""), "seehttps://example.com/a/very/long/pathnow", "nothing is lost");
     }
 }

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 270" width="1040" height="270" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1040" height="270" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">loandash: loan risk dashboard: what is in it</text>
+<rect x="30" y="70" width="980" height="136" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="92" text-anchor="start" font-size="14" font-weight="bold">Program</text>
+<rect x="50" y="104" width="220" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="114" width="216" height="68" rx="0" fill="#fff"/>
+<text x="160" y="145" text-anchor="middle" font-size="16" font-weight="bold">main.rs</text>
+<text x="160" y="163" text-anchor="middle" font-size="13">A window that runs the script</text>
+<rect x="290" y="104" width="220" height="80" rx="0" fill="#76A77B"/>
+<rect x="292" y="114" width="216" height="68" rx="0" fill="#fff"/>
+<text x="400" y="145" text-anchor="middle" font-size="16" font-weight="bold">analyze.py</text>
+<text x="400" y="163" text-anchor="middle" font-size="13">SQL over the CSV, prints JSON</text>
+<rect x="530" y="104" width="220" height="80" rx="0" fill="#76A77B"/>
+<rect x="532" y="114" width="216" height="68" rx="0" fill="#fff"/>
+<text x="640" y="145" text-anchor="middle" font-size="16" font-weight="bold">model.py</text>
+<text x="640" y="163" text-anchor="middle" font-size="13">Trains and tests models</text>
+<rect x="770" y="104" width="220" height="80" rx="0" fill="#76A77B"/>
+<rect x="772" y="114" width="216" height="68" rx="0" fill="#fff"/>
+<text x="880" y="145" text-anchor="middle" font-size="16" font-weight="bold">explain.py</text>
+<text x="880" y="163" text-anchor="middle" font-size="13">Plain notes on the results</text>
+</svg>

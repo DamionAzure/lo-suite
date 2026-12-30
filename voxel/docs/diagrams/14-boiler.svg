@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="520" fill="#F7F7F2"/>
+<text x="40" y="46" text-anchor="start" font-size="26" font-weight="bold">States of a boiler</text>
+<path d="M240 145 L350 145" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M350 190 L240 190" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M550 165 L660 165" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M720 210 L720 340" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M800 340 L800 210" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M660 190 L600 190 L600 385 L550 385" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="254.7" y="126" width="80.6" height="16" fill="#F7F7F2"/>
+<text x="295" y="138" text-anchor="middle" font-size="13">flames near</text>
+<rect x="264.6" y="196" width="60.8" height="16" fill="#F7F7F2"/>
+<text x="295" y="208" text-anchor="middle" font-size="13">fire out</text>
+<rect x="581.2" y="146" width="47.6" height="16" fill="#F7F7F2"/>
+<text x="605" y="158" text-anchor="middle" font-size="13">100 °C</text>
+<rect x="666.5" y="268" width="107" height="16" fill="#F7F7F2"/>
+<text x="720" y="280" text-anchor="middle" font-size="13">above valve (6)</text>
+<rect x="808" y="298" width="67.4" height="16" fill="#F7F7F2"/>
+<text x="812" y="310" text-anchor="start" font-size="13">85% of it</text>
+<rect x="579.5" y="258" width="41" height="16" fill="#F7F7F2"/>
+<text x="600" y="270" text-anchor="middle" font-size="13">above</text>
+<rect x="553.1" y="274" width="93.8" height="16" fill="#F7F7F2"/>
+<text x="600" y="286" text-anchor="middle" font-size="13">strength (10)</text>
+<rect x="40" y="120" width="200" height="90" rx="16" fill="#506484"/>
+<rect x="42" y="134" width="196" height="74" rx="12" fill="#fff"/>
+<text x="140" y="169" text-anchor="middle" font-size="18" font-weight="bold">Cold</text>
+<text x="140" y="188" text-anchor="middle" font-size="13">No fire under it</text>
+<rect x="350" y="120" width="200" height="90" rx="16" fill="#76A77B"/>
+<rect x="352" y="134" width="196" height="74" rx="12" fill="#fff"/>
+<text x="450" y="169" text-anchor="middle" font-size="18" font-weight="bold">Heating</text>
+<text x="450" y="188" text-anchor="middle" font-size="13">Water warms</text>
+<rect x="660" y="120" width="200" height="90" rx="16" fill="#76A77B"/>
+<rect x="662" y="134" width="196" height="74" rx="12" fill="#fff"/>
+<text x="760" y="169" text-anchor="middle" font-size="18" font-weight="bold">Boiling</text>
+<text x="760" y="188" text-anchor="middle" font-size="13">Pressure builds</text>
+<rect x="660" y="340" width="200" height="90" rx="16" fill="#76A77B"/>
+<rect x="662" y="354" width="196" height="74" rx="12" fill="#fff"/>
+<text x="760" y="389" text-anchor="middle" font-size="18" font-weight="bold">Venting</text>
+<text x="760" y="408" text-anchor="middle" font-size="13">Valve blowing</text>
+<rect x="350" y="340" width="200" height="90" rx="16" fill="#F5614F"/>
+<rect x="352" y="354" width="196" height="74" rx="12" fill="#fff"/>
+<text x="450" y="389" text-anchor="middle" font-size="18" font-weight="bold">Burst</text>
+<text x="450" y="408" text-anchor="middle" font-size="13">Shell split, blast</text>
+<text x="450" y="470" text-anchor="middle" font-size="13">The throttle can be opened in any state with pressure: the jet then drains it.</text>
+<path d="M40 492h44" stroke="#22303C" stroke-width="2.5"/>
+<text x="92" y="497" text-anchor="start" font-size="13">Changes to</text>
+<text x="180" y="497" text-anchor="start" font-size="13">Rounded: a state. Red: the end.</text>
+</svg>

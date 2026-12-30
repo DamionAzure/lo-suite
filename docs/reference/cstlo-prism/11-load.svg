@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 640" width="820" height="640" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="820" height="640" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">What a Scene is made from</text>
+<path d="M410 460 L410 330" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 290 L320 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M500 290 L570 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 130 L410 130 L410 250" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 430 L360 430 L360 330" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="70" y="90" width="180" height="80" rx="0" fill="#506484"/>
+<rect x="72" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="131" text-anchor="middle" font-size="16" font-weight="bold">Model files</text>
+<text x="160" y="149" text-anchor="middle" font-size="13">glTF, GLB, OBJ</text>
+<rect x="70" y="250" width="180" height="80" rx="0" fill="#506484"/>
+<rect x="72" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="291" text-anchor="middle" font-size="16" font-weight="bold">Scene file</text>
+<text x="160" y="309" text-anchor="middle" font-size="13">one line each</text>
+<rect x="70" y="410" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="420" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="451" text-anchor="middle" font-size="16" font-weight="bold">Code</text>
+<text x="160" y="469" text-anchor="middle" font-size="13">mesh, terrain, procgen</text>
+<rect x="320" y="250" width="180" height="80" rx="0" fill="#F5614F"/>
+<rect x="322" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="410" y="291" text-anchor="middle" font-size="16" font-weight="bold">Scene</text>
+<text x="410" y="309" text-anchor="middle" font-size="13">meshes, nodes, lights</text>
+<rect x="320" y="460" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="322" y="470" width="176" height="68" rx="0" fill="#fff"/>
+<text x="410" y="501" text-anchor="middle" font-size="16" font-weight="bold">Rig and clips</text>
+<text x="410" y="519" text-anchor="middle" font-size="13">bend skinned meshes</text>
+<rect x="570" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="572" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="660" y="299" text-anchor="middle" font-size="16" font-weight="bold">Renderer</text>
+<path d="M40 616h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="621" text-anchor="start" font-size="13">Becomes</text>
+</svg>

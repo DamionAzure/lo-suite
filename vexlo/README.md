@@ -230,6 +230,98 @@ Added for companions (all optional; an app opts in through `App` methods):
 - **Widgets.** The pets listen to the timer widget. While a focus session runs they stop wandering and stay quiet,
   with a word of encouragement every ten minutes; they hop when a break starts or a timer rings (and keep hopping for
   a few seconds, even from a nap, until poked), and say well done at the end of a session.
+  They dance while the music widget is playing (it says so every few seconds, so a pet stops soon after it closes).
+  A sleeping pet sleeps through it, and none dance during a focus session.
+
+#### Playing with a pet
+
+- **Stroke it:** move the mouse back and forth over it, or turn the wheel on it. Hearts, and it gets happier.
+- **Throw it:** drag it and let go while still moving. It flies, bounces off the screen edges and lands.
+- **Double-click:** it spins.
+- **Type to it:** click it, type, press Enter: `sit`, `jump`, `spin`, `dance`, `come`, `stay`, `go`, `sleep`, `wake`,
+  `feed`, `catch`, `chase`, `hide`, `good pet`, `how are you`, `help`. Its name may go in front ("Mochi, sit!").
+  Only what is typed into the pet's own window is read, and none of it is kept (with AI on, see below, what it does
+  not know is sent to the service you chose). `come` needs desktop watching, so not with `--no-watch` or on Wayland.
+- **Drop a file on it:** it says what it sniffs, going by the name. The file is never changed, moved or deleted.
+  A song starts a dance; a `.glb` or `.gltf` model, or a sprite pet (see below), becomes its new body.
+- The "play" menu and the tray menu have sit, spin, dance and come too.
+
+#### Real commands
+
+Nothing is allowed until you write it down. Make `commands.txt` in the suite's config folder
+(`%APPDATA%\lo-suite` on Windows, `~/.config/lo-suite` on Linux, `~/Library/Application Support/lo-suite` on macOS):
+
+```
+# name = what to run (cmd on Windows, sh elsewhere)
+ip = ipconfig
+build = cargo build --manifest-path C:\code\thing\Cargo.toml
+# lets "open ..." work
+allow-open = yes
+```
+
+- Type a name (`ip`, or `run ip`) to the pet. It runs that line and says the first line of what came back. After
+  10 seconds it says it is still going and leaves it running. Edits to the file count at once.
+- With `allow-open = yes`: `open gobkit.com`, `open https://...`, `open C:\Users\me\Documents`, `open notepad`.
+  Web addresses, folders, documents / pictures / music / video, and installed apps (start-menu names on Windows,
+  desktop entries on Linux). Programs and scripts by path, network paths and other kinds of address are refused.
+  No shell is used.
+- Commands start only from the pet's own window: never from the message board or a dropped file. What you type
+  only picks a name; it is never added to the command line.
+- Whatever is in the file runs as you, with your rights. Do not let others write to it.
+
+#### AI, with your own key
+
+Off unless you turn it on, either with `--ai claude` / `--ai openai` or with `ai.txt` next to `commands.txt`:
+
+```
+service = claude            # or openai
+# model = claude-haiku-5-5  # openai needs a model named; claude has this default
+# key = sk-...              # or set ANTHROPIC_API_KEY / OPENAI_API_KEY
+# url = http://localhost:11434/v1     # OpenAI-style servers: OpenRouter, Ollama, ...
+# key-env = OPENROUTER_API_KEY        # the key for another url; the usual variables are not sent to it
+```
+
+(Put comments on their own lines; the ones above are only for this page.) Anything typed that is not a trick or a
+command goes to the AI and the answer comes back in the bubble. It may suggest one of your commands, or an `open`;
+the pet shows exactly what would happen and waits for you to type `yes` (30 seconds, then it forgets).
+
+Sent: what you typed, the last few lines of that chat, the pet's name and your command *names*. Not the command
+lines, files, window titles or anything typed elsewhere. The chat is not saved. It needs `curl` (in Windows 10 and
+later, macOS and most Linux); the key is handed to it on standard input, so it does not show in the process list.
+A key in `ai.txt` is plain text on your disk, and each question may cost money on your account.
+
+#### Pets from Tauri desktop pets (sprite sheets)
+
+`--sprites path` (or dropping the folder or `.json` on a pet) wears a character drawn for another pet app:
+
+- **Codex / petdex** pets: a folder with `pet.json` and `spritesheet.webp` or `.png` (8 columns of 192x208 cells).
+- **WindowPet**: its `.json` with `imageSrc`, `frameSize` and states; the picture beside it, or in the app's
+  `public` folder.
+
+Walking, jumping, being carried, falling, sitting, sleeping and waving use the sheet's own animations where it has
+them. Only the picture and its description are read; none of the other app's code runs. Tried with WindowPet's
+bundled sheets and a made-up Codex-style one; no real petdex download. The art stays its owner's: check the licence
+before passing it on.
+
+#### Living beside a Tauri app
+
+[`../link`](../link) is a small library with no dependencies that lets another program use the same message board:
+it hears timers, alarms, focus sessions and music, pets visit it and say hello, and it can make them speak. There
+is a sample Tauri companion in `link/tauri-example`.
+
+#### Pets made from 3D models
+
+`--model fox.glb` (or dropping the file on a pet) wears a 3D model with its own animations instead of the built-in
+shapes. It is remembered; "Next kind" in the tray, or `--model none`, takes it off.
+
+- Clips are found by name: `idle`, `walk`, `run`, `attack` or `jump` (any capitals; `Survey` counts as idle). A
+  model without one of them uses a calmer one. There is no sleep clip to look for: it slows down and flattens.
+- The model should face +Z, as glTF asks. Textures must be PNG or baseline JPEG. Up to 60,000 triangles, 30 MB.
+- Colours and accessories belong to the built-in shapes.
+- The file stays where it is: move it and the pet goes back to its own shape.
+
+No models are included. Tried with the Khronos sample "Fox" and "CesiumMan"; other sources (GobKit's free CC0 set,
+say) have not been tried. Check the licence of what you use.
 
 ### Widgets (`apps/widgets`, binary `vexlo-widgets`)
 

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="640" fill="#F7F7F2"/>
+<text x="40" y="46" text-anchor="start" font-size="26" font-weight="bold">lo-suite: which folders depend on which</text>
+<path d="M140 176 L140 270" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M246 130 L295 130 L295 290 L350 290" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M450 176 L450 270" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M760 176 L760 270" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M660 150 L605 150 L605 290 L550 290" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M690 176 L690 220 L630 220 L630 385 L140 385 L140 450" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M720 176 L720 234 L646 234 L646 418 L450 418 L450 450" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M866 130 L882 130 L882 490 L860 490" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M246 490 L350 490" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="46" y="96" width="200" height="80" rx="0" fill="#F5614F" opacity=".35"/>
+<rect x="40" y="90" width="200" height="80" rx="0" fill="#F5614F"/>
+<rect x="42" y="104" width="196" height="64" rx="0" fill="#fff"/>
+<text x="140" y="134" text-anchor="middle" font-size="18" font-weight="bold">woodcut</text>
+<text x="140" y="153" text-anchor="middle" font-size="13">voxel/woodcut</text>
+<rect x="356" y="96" width="200" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="350" y="90" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="352" y="104" width="196" height="64" rx="0" fill="#fff"/>
+<text x="450" y="134" text-anchor="middle" font-size="18" font-weight="bold">loandash</text>
+<text x="450" y="153" text-anchor="middle" font-size="13">Dashboard</text>
+<rect x="666" y="96" width="200" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="660" y="90" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="662" y="104" width="196" height="64" rx="0" fill="#fff"/>
+<text x="760" y="134" text-anchor="middle" font-size="18" font-weight="bold">vexlo apps</text>
+<text x="760" y="153" text-anchor="middle" font-size="13">vexlo/apps/*</text>
+<rect x="40" y="270" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="42" y="284" width="196" height="64" rx="0" fill="#fff"/>
+<text x="140" y="314" text-anchor="middle" font-size="18" font-weight="bold">voxel-engine</text>
+<text x="140" y="333" text-anchor="middle" font-size="13">voxel/engine</text>
+<rect x="350" y="270" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="352" y="284" width="196" height="64" rx="0" fill="#fff"/>
+<text x="450" y="314" text-anchor="middle" font-size="18" font-weight="bold">vexlo</text>
+<text x="450" y="333" text-anchor="middle" font-size="13">GPU terminal window</text>
+<rect x="660" y="270" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="662" y="284" width="196" height="64" rx="0" fill="#fff"/>
+<text x="760" y="314" text-anchor="middle" font-size="18" font-weight="bold">cstlo</text>
+<text x="760" y="333" text-anchor="middle" font-size="13">Game and audio crates</text>
+<rect x="40" y="450" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="42" y="464" width="196" height="64" rx="0" fill="#fff"/>
+<text x="140" y="494" text-anchor="middle" font-size="18" font-weight="bold">weblo-js</text>
+<text x="140" y="513" text-anchor="middle" font-size="13">Scripts for weblo</text>
+<rect x="350" y="450" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="352" y="464" width="196" height="64" rx="0" fill="#fff"/>
+<text x="450" y="494" text-anchor="middle" font-size="18" font-weight="bold">weblo</text>
+<text x="450" y="513" text-anchor="middle" font-size="13">Web engine</text>
+<rect x="660" y="450" width="200" height="80" rx="0" fill="#506484"/>
+<rect x="662" y="464" width="196" height="64" rx="0" fill="#fff"/>
+<text x="760" y="494" text-anchor="middle" font-size="18" font-weight="bold">stolo</text>
+<text x="760" y="513" text-anchor="middle" font-size="13">Key-value store</text>
+<path d="M40 612h44" stroke="#22303C" stroke-width="2.5"/>
+<text x="92" y="617" text-anchor="start" font-size="13">Depends on</text>
+<text x="180" y="617" text-anchor="start" font-size="13">Offset box: programs. Red: the voxel game.</text>
+</svg>

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 1500" width="1040" height="1500" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1040" height="1500" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">texlo: how the crates fit: what is in it</text>
+<rect x="30" y="70" width="980" height="136" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="92" text-anchor="start" font-size="14" font-weight="bold">Host program</text>
+<rect x="30" y="226" width="980" height="336" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="248" text-anchor="start" font-size="14" font-weight="bold">texlo-core: messages</text>
+<rect x="30" y="582" width="980" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="604" text-anchor="start" font-size="14" font-weight="bold">Other crates</text>
+<rect x="30" y="838" width="980" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="860" text-anchor="start" font-size="14" font-weight="bold">Plugin and tooling</text>
+<rect x="30" y="1094" width="980" height="336" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="1116" text-anchor="start" font-size="14" font-weight="bold">Examples and tests</text>
+<rect x="50" y="104" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="114" width="296" height="68" rx="0" fill="#fff"/>
+<text x="200" y="145" text-anchor="middle" font-size="16" font-weight="bold">texlo/main.rs</text>
+<text x="200" y="163" text-anchor="middle" font-size="13">Starts hub, launcher, shell</text>
+<rect x="50" y="260" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="270" width="296" height="68" rx="0" fill="#fff"/>
+<text x="200" y="301" text-anchor="middle" font-size="16" font-weight="bold">core/lib.rs</text>
+<text x="200" y="319" text-anchor="middle" font-size="13">What is exported</text>
+<rect x="370" y="260" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="372" y="270" width="296" height="68" rx="0" fill="#fff"/>
+<text x="520" y="301" text-anchor="middle" font-size="16" font-weight="bold">core/protocol.rs</text>
+<text x="520" y="319" text-anchor="middle" font-size="13">Message model</text>
+<rect x="690" y="260" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="692" y="270" width="296" height="68" rx="0" fill="#fff"/>
+<text x="840" y="301" text-anchor="middle" font-size="16" font-weight="bold">core/wire.rs</text>
+<text x="840" y="319" text-anchor="middle" font-size="13">Binary format</text>
+<rect x="50" y="360" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="370" width="296" height="68" rx="0" fill="#fff"/>
+<text x="200" y="401" text-anchor="middle" font-size="16" font-weight="bold">core/endpoint.rs</text>
+<text x="200" y="419" text-anchor="middle" font-size="13">Pipe or socket name</text>
+<rect x="370" y="360" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="372" y="370" width="296" height="68" rx="0" fill="#fff"/>
+<text x="520" y="401" text-anchor="middle" font-size="16" font-weight="bold">core/hub.rs</text>
+<text x="520" y="419" text-anchor="middle" font-size="13">Lives in the parent</text>
+<rect x="690" y="360" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="692" y="370" width="296" height="68" rx="0" fill="#fff"/>
+<text x="840" y="401" text-anchor="middle" font-size="16" font-weight="bold">core/client.rs</text>
+<text x="840" y="419" text-anchor="middle" font-size="13">Connects to the hub</text>
+<rect x="50" y="460" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="470" width="296" height="68" rx="0" fill="#fff"/>
+<text x="200" y="501" text-anchor="middle" font-size="16" font-weight="bold">core/plugin.rs</text>
+<text x="200" y="519" text-anchor="middle" font-size="13">Plugin and shell convention</text>
+<rect x="370" y="460" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="372" y="470" width="296" height="68" rx="0" fill="#fff"/>
+<text x="520" y="501" text-anchor="middle" font-size="16" font-weight="bold">core/bundle.rs</text>
+<text x="520" y="519" text-anchor="middle" font-size="13">Export and import of data</text>
+<rect x="50" y="616" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="626" width="296" height="68" rx="0" fill="#fff"/>
+<text x="200" y="657" text-anchor="middle" font-size="16" font-weight="bold">reg/lib.rs</text>
+<text x="200" y="675" text-anchor="middle" font-size="13">Keys and values in files</text>
+<rect x="370" y="616" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="372" y="626" width="296" height="68" rx="0" fill="#fff"/>
+<text x="520" y="657" text-anchor="middle" font-size="16" font-weight="bold">ui/lib.rs</text>
+<text x="520" y="675" text-anchor="middle" font-size="13">Terminal handling, Panel</text>
+<rect x="690" y="616" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="692" y="626" width="296" height="68" rx="0" fill="#fff"/>
+<text x="840" y="657" text-anchor="middle" font-size="16" font-weight="bold">ui/shell.rs</text>
+<text x="840" y="675" text-anchor="middle" font-size="13">The command line shell</text>
+<rect x="50" y="716" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="726" width="296" height="68" rx="0" fill="#fff"/>
+<text x="200" y="757" text-anchor="middle" font-size="16" font-weight="bold">x/lib.rs</text>
+<text x="200" y="775" text-anchor="middle" font-size="13">Native plugins</text>
+<rect x="370" y="716" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="372" y="726" width="296" height="68" rx="0" fill="#fff"/>
+<text x="520" y="757" text-anchor="middle" font-size="16" font-weight="bold">x/launcher.rs</text>
+<text x="520" y="775" text-anchor="middle" font-size="13">Starts and stops them</text>
+<rect x="690" y="716" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="692" y="726" width="296" height="68" rx="0" fill="#fff"/>
+<text x="840" y="757" text-anchor="middle" font-size="16" font-weight="bold">x/manifest.rs</text>
+<text x="840" y="775" text-anchor="middle" font-size="13">Reads plugin.toml</text>
+<rect x="50" y="872" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="882" width="296" height="68" rx="0" fill="#fff"/>
+<text x="200" y="913" text-anchor="middle" font-size="16" font-weight="bold">networkspace/lib.rs</text>
+<text x="200" y="931" text-anchor="middle" font-size="13">A native plugin</text>
+<rect x="370" y="872" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="372" y="882" width="296" height="68" rx="0" fill="#fff"/>
+<text x="520" y="913" text-anchor="middle" font-size="16" font-weight="bold">networkspace/networkspace.rs</text>
+<text x="520" y="931" text-anchor="middle" font-size="13">Its process</text>
+<rect x="690" y="872" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="692" y="882" width="296" height="68" rx="0" fill="#fff"/>
+<text x="840" y="913" text-anchor="middle" font-size="16" font-weight="bold">networkspace/ns-shell.rs</text>
+<text x="840" y="931" text-anchor="middle" font-size="13">Its own prompt</text>
+<rect x="50" y="972" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="982" width="296" height="68" rx="0" fill="#fff"/>
+<text x="200" y="1013" text-anchor="middle" font-size="16" font-weight="bold">xtask/main.rs</text>
+<text x="200" y="1031" text-anchor="middle" font-size="13">install-plugins</text>
+<rect x="370" y="972" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="372" y="982" width="296" height="68" rx="0" fill="#fff"/>
+<text x="520" y="1013" text-anchor="middle" font-size="16" font-weight="bold">xtask/scaffold.rs</text>
+<text x="520" y="1031" text-anchor="middle" font-size="13">new-plugin</text>
+<rect x="50" y="1128" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1138" width="296" height="68" rx="0" fill="#fff"/>
+<text x="200" y="1169" text-anchor="middle" font-size="16" font-weight="bold">core/wire_bench.rs</text>
+<text x="200" y="1187" text-anchor="middle" font-size="13">Times the wire format</text>
+<rect x="370" y="1128" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="372" y="1138" width="296" height="68" rx="0" fill="#fff"/>
+<text x="520" y="1169" text-anchor="middle" font-size="16" font-weight="bold">ui/demo.rs</text>
+<text x="520" y="1187" text-anchor="middle" font-size="13">Demo parent program</text>
+<rect x="690" y="1128" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="692" y="1138" width="296" height="68" rx="0" fill="#fff"/>
+<text x="840" y="1169" text-anchor="middle" font-size="16" font-weight="bold">core/bundle.rs</text>
+<text x="840" y="1187" text-anchor="middle" font-size="13">Export and import</text>
+<rect x="50" y="1228" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1238" width="296" height="68" rx="0" fill="#fff"/>
+<text x="200" y="1269" text-anchor="middle" font-size="16" font-weight="bold">core/sync.rs</text>
+<text x="200" y="1287" text-anchor="middle" font-size="13">Hub synchronisation</text>
+<rect x="370" y="1228" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="372" y="1238" width="296" height="68" rx="0" fill="#fff"/>
+<text x="520" y="1269" text-anchor="middle" font-size="16" font-weight="bold">core/wire.rs</text>
+<text x="520" y="1287" text-anchor="middle" font-size="13">Wire format</text>
+<rect x="690" y="1228" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="692" y="1238" width="296" height="68" rx="0" fill="#fff"/>
+<text x="840" y="1269" text-anchor="middle" font-size="16" font-weight="bold">ui/shell.rs</text>
+<text x="840" y="1287" text-anchor="middle" font-size="13">Shell with fake plugins</text>
+<rect x="50" y="1328" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1338" width="296" height="68" rx="0" fill="#fff"/>
+<text x="200" y="1369" text-anchor="middle" font-size="16" font-weight="bold">x/launcher.rs</text>
+<text x="200" y="1387" text-anchor="middle" font-size="13">Launcher</text>
+<rect x="370" y="1328" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="372" y="1338" width="296" height="68" rx="0" fill="#fff"/>
+<text x="520" y="1369" text-anchor="middle" font-size="16" font-weight="bold">x/manifest_vs_toml.rs</text>
+<text x="520" y="1387" text-anchor="middle" font-size="13">Manifest against toml</text>
+<rect x="690" y="1328" width="300" height="80" rx="0" fill="#76A77B"/>
+<rect x="692" y="1338" width="296" height="68" rx="0" fill="#fff"/>
+<text x="840" y="1369" text-anchor="middle" font-size="16" font-weight="bold">networkspace/e2e.rs</text>
+<text x="840" y="1387" text-anchor="middle" font-size="13">End to end</text>
+</svg>

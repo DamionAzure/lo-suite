@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1340" width="1000" height="1340" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1000" height="1340" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">cstlo-prism: the 3D branch: what is in it</text>
+<rect x="30" y="70" width="940" height="336" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="92" text-anchor="start" font-size="14" font-weight="bold">Scene and drawing</text>
+<rect x="30" y="426" width="940" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="448" text-anchor="start" font-size="14" font-weight="bold">Content</text>
+<rect x="30" y="682" width="940" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="704" text-anchor="start" font-size="14" font-weight="bold">Worlds and play</text>
+<rect x="30" y="938" width="940" height="336" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="960" text-anchor="start" font-size="14" font-weight="bold">Examples</text>
+<rect x="50" y="104" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="114" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="145" text-anchor="middle" font-size="16" font-weight="bold">lib.rs</text>
+<text x="155" y="163" text-anchor="middle" font-size="13">The crate&#x27;s front door</text>
+<rect x="280" y="104" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="114" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="145" text-anchor="middle" font-size="16" font-weight="bold">math.rs</text>
+<text x="385" y="163" text-anchor="middle" font-size="13">Vectors and matrices</text>
+<rect x="510" y="104" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="114" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="145" text-anchor="middle" font-size="16" font-weight="bold">mesh.rs</text>
+<text x="615" y="163" text-anchor="middle" font-size="13">Triangle meshes</text>
+<rect x="740" y="104" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="114" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="145" text-anchor="middle" font-size="16" font-weight="bold">scene.rs</text>
+<text x="845" y="163" text-anchor="middle" font-size="13">Camera, nodes, lights, sky</text>
+<rect x="50" y="204" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="214" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="245" text-anchor="middle" font-size="16" font-weight="bold">raster.rs</text>
+<text x="155" y="263" text-anchor="middle" font-size="13">The renderer</text>
+<rect x="280" y="204" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="214" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="245" text-anchor="middle" font-size="16" font-weight="bold">shadow.rs</text>
+<text x="385" y="263" text-anchor="middle" font-size="13">Depth maps per light</text>
+<rect x="510" y="204" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="214" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="245" text-anchor="middle" font-size="16" font-weight="bold">post.rs</text>
+<text x="615" y="263" text-anchor="middle" font-size="13">Ambient occlusion and bloom</text>
+<rect x="740" y="204" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="214" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="245" text-anchor="middle" font-size="16" font-weight="bold">texture.rs</text>
+<text x="845" y="263" text-anchor="middle" font-size="13">RGBA images</text>
+<rect x="50" y="304" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="314" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="345" text-anchor="middle" font-size="16" font-weight="bold">gizmos.rs</text>
+<text x="155" y="363" text-anchor="middle" font-size="13">Debug drawing</text>
+<rect x="280" y="304" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="314" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="345" text-anchor="middle" font-size="16" font-weight="bold">orbit.rs</text>
+<text x="385" y="363" text-anchor="middle" font-size="13">Orbit camera</text>
+<rect x="50" y="460" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="470" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="501" text-anchor="middle" font-size="16" font-weight="bold">model.rs</text>
+<text x="155" y="519" text-anchor="middle" font-size="13">glTF and other model files</text>
+<rect x="280" y="460" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="470" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="501" text-anchor="middle" font-size="16" font-weight="bold">anim.rs</text>
+<text x="385" y="519" text-anchor="middle" font-size="13">Rigs, clips, skins</text>
+<rect x="510" y="460" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="470" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="501" text-anchor="middle" font-size="16" font-weight="bold">scenefile.rs</text>
+<text x="615" y="519" text-anchor="middle" font-size="13">Scenes from a text file</text>
+<rect x="740" y="460" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="470" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="501" text-anchor="middle" font-size="16" font-weight="bold">demo.rs</text>
+<text x="845" y="519" text-anchor="middle" font-size="13">A ready-made hall</text>
+<rect x="50" y="560" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="570" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="601" text-anchor="middle" font-size="16" font-weight="bold">terrain.rs</text>
+<text x="155" y="619" text-anchor="middle" font-size="13">Heightmap ground</text>
+<rect x="280" y="560" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="570" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="601" text-anchor="middle" font-size="16" font-weight="bold">water.rs</text>
+<text x="385" y="619" text-anchor="middle" font-size="13">Sum of sine waves</text>
+<rect x="510" y="560" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="570" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="601" text-anchor="middle" font-size="16" font-weight="bold">procgen.rs</text>
+<text x="615" y="619" text-anchor="middle" font-size="13">Worlds from seeds</text>
+<rect x="50" y="716" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="726" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="757" text-anchor="middle" font-size="16" font-weight="bold">voxel.rs</text>
+<text x="155" y="775" text-anchor="middle" font-size="13">Block world with caves</text>
+<rect x="280" y="716" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="726" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="757" text-anchor="middle" font-size="16" font-weight="bold">voxel_stream.rs</text>
+<text x="385" y="775" text-anchor="middle" font-size="13">Endless block world</text>
+<rect x="510" y="716" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="726" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="757" text-anchor="middle" font-size="16" font-weight="bold">hex.rs</text>
+<text x="615" y="775" text-anchor="middle" font-size="13">Endless hex columns</text>
+<rect x="740" y="716" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="726" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="757" text-anchor="middle" font-size="16" font-weight="bold">tactics.rs</text>
+<text x="845" y="775" text-anchor="middle" font-size="13">Battles on the hex world</text>
+<rect x="50" y="816" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="826" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="857" text-anchor="middle" font-size="16" font-weight="bold">physics.rs</text>
+<text x="155" y="875" text-anchor="middle" font-size="13">Ray hits and walking</text>
+<rect x="280" y="816" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="826" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="857" text-anchor="middle" font-size="16" font-weight="bold">ecs.rs</text>
+<text x="385" y="875" text-anchor="middle" font-size="13">Small entity system</text>
+<rect x="510" y="816" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="826" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="857" text-anchor="middle" font-size="16" font-weight="bold">grid.rs</text>
+<text x="615" y="875" text-anchor="middle" font-size="13">Flat 2D grid</text>
+<rect x="50" y="972" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="982" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="1013" text-anchor="middle" font-size="16" font-weight="bold">bench_edit.rs</text>
+<text x="155" y="1031" text-anchor="middle" font-size="13">Cost of a block edit</text>
+<rect x="280" y="972" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="982" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="1013" text-anchor="middle" font-size="16" font-weight="bold">bench_walk.rs</text>
+<text x="385" y="1031" text-anchor="middle" font-size="13">Cost of walking</text>
+<rect x="510" y="972" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="982" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="1013" text-anchor="middle" font-size="16" font-weight="bold">overworld.rs</text>
+<text x="615" y="1031" text-anchor="middle" font-size="13">Generators, no window</text>
+<rect x="740" y="972" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="982" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="1013" text-anchor="middle" font-size="16" font-weight="bold">post_demo.rs</text>
+<text x="845" y="1031" text-anchor="middle" font-size="13">With and without effects</text>
+<rect x="50" y="1072" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1082" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="1113" text-anchor="middle" font-size="16" font-weight="bold">render_scene.rs</text>
+<text x="155" y="1131" text-anchor="middle" font-size="13">A scene file to a picture</text>
+<rect x="280" y="1072" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="1082" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="1113" text-anchor="middle" font-size="16" font-weight="bold">shots.rs</text>
+<text x="385" y="1131" text-anchor="middle" font-size="13">Pictures of the demo hall</text>
+<rect x="510" y="1072" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="1082" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="1113" text-anchor="middle" font-size="16" font-weight="bold">stream_demo.rs</text>
+<text x="615" y="1131" text-anchor="middle" font-size="13">Times chunk streaming</text>
+<rect x="740" y="1072" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="1082" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="1113" text-anchor="middle" font-size="16" font-weight="bold">stream_profile.rs</text>
+<text x="845" y="1131" text-anchor="middle" font-size="13">Cost of a new chunk</text>
+<rect x="50" y="1172" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1182" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="1213" text-anchor="middle" font-size="16" font-weight="bold">stream_shots.rs</text>
+<text x="155" y="1231" text-anchor="middle" font-size="13">Streamed world pictures</text>
+<rect x="280" y="1172" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="1182" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="1213" text-anchor="middle" font-size="16" font-weight="bold">tactics_demo.rs</text>
+<text x="385" y="1231" text-anchor="middle" font-size="13">A scripted skirmish</text>
+<rect x="510" y="1172" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="1182" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="1213" text-anchor="middle" font-size="16" font-weight="bold">view_model.rs</text>
+<text x="615" y="1231" text-anchor="middle" font-size="13">Shows a model file</text>
+<rect x="740" y="1172" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="1182" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="1213" text-anchor="middle" font-size="16" font-weight="bold">waves.rs</text>
+<text x="845" y="1231" text-anchor="middle" font-size="13">Moving water pictures</text>
+</svg>

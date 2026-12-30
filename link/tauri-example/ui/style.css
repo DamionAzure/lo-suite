@@ -1,0 +1,12 @@
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; font: 14px system-ui, sans-serif; user-select: none; }
+#bubble { position: absolute; top: 8px; left: 10px; right: 10px; padding: 8px; border-radius: 12px; background: #fff; color: #1f1a29; text-align: center; box-shadow: 0 1px 4px #0004; }
+#pet { position: absolute; left: 50px; bottom: 10px; width: 100px; height: 90px; border-radius: 48% 48% 42% 42%; background: #7c8cf0; cursor: grab; }
+.eye { position: absolute; top: 34px; width: 12px; height: 16px; border-radius: 50%; background: #1f1a29; pointer-events: none; }
+.left { left: 28px; }
+.right { right: 28px; }
+#pet.dance { animation: dance 0.6s ease-in-out infinite alternate; }
+#pet.hop { animation: hop 0.5s ease-out 2; }
+#pet.quiet { opacity: 0.6; }
+#pet.quiet .eye { height: 3px; top: 42px; }
+@keyframes dance { from { transform: rotate(-9deg); } to { transform: rotate(9deg) translateY(-8px); } }
+@keyframes hop { 50% { transform: translateY(-28px); } }

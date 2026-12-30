@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 410" width="1120" height="410" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1120" height="410" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Fixed ticks inside step</text>
+<path d="M950 170 L950 230" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M270 130 L330 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M530 130 L590 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M790 130 L850 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M850 270 L790 270" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M590 270 L530 270" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="70" y="90" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="100" width="196" height="68" rx="0" fill="#fff"/>
+<text x="170" y="131" text-anchor="middle" font-size="16" font-weight="bold">step(dt)</text>
+<text x="170" y="149" text-anchor="middle" font-size="13">dt at most 0.1 s</text>
+<rect x="330" y="90" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="332" y="100" width="196" height="68" rx="0" fill="#fff"/>
+<text x="430" y="131" text-anchor="middle" font-size="16" font-weight="bold">Add to the bank</text>
+<text x="430" y="149" text-anchor="middle" font-size="13">and hold one-shot input</text>
+<rect x="590" y="90" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="592" y="100" width="196" height="68" rx="0" fill="#fff"/>
+<text x="690" y="131" text-anchor="middle" font-size="16" font-weight="bold">Tick at 1/120 s</text>
+<text x="690" y="149" text-anchor="middle" font-size="13">at most 24 ticks</text>
+<rect x="850" y="90" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="852" y="100" width="196" height="68" rx="0" fill="#fff"/>
+<text x="950" y="131" text-anchor="middle" font-size="16" font-weight="bold">Items and doors</text>
+<text x="950" y="149" text-anchor="middle" font-size="13">fire, interact</text>
+<rect x="850" y="230" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="852" y="240" width="196" height="68" rx="0" fill="#fff"/>
+<text x="950" y="271" text-anchor="middle" font-size="16" font-weight="bold">Enemies, knockback</text>
+<text x="950" y="289" text-anchor="middle" font-size="13">waves</text>
+<rect x="590" y="230" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="592" y="240" width="196" height="68" rx="0" fill="#fff"/>
+<text x="690" y="271" text-anchor="middle" font-size="16" font-weight="bold">Shots and effects</text>
+<text x="690" y="289" text-anchor="middle" font-size="13">then the player</text>
+<rect x="330" y="230" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="332" y="240" width="196" height="68" rx="0" fill="#fff"/>
+<text x="430" y="271" text-anchor="middle" font-size="16" font-weight="bold">Keep alpha</text>
+<text x="430" y="289" text-anchor="middle" font-size="13">to draw in between</text>
+<path d="M40 386h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="391" text-anchor="start" font-size="13">Then</text>
+</svg>

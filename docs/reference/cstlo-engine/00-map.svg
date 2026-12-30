@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 2050" width="1000" height="2050" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1000" height="2050" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">cstlo engine: what is in it</text>
+<rect x="30" y="70" width="940" height="336" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="92" text-anchor="start" font-size="14" font-weight="bold">Declaring a game</text>
+<rect x="30" y="426" width="940" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="448" text-anchor="start" font-size="14" font-weight="bold">Running it</text>
+<rect x="30" y="682" width="940" height="336" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="704" text-anchor="start" font-size="14" font-weight="bold">Drawing</text>
+<rect x="30" y="1038" width="940" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="1060" text-anchor="start" font-size="14" font-weight="bold">Art files</text>
+<rect x="30" y="1294" width="940" height="336" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="1316" text-anchor="start" font-size="14" font-weight="bold">Flight mode (src/air)</text>
+<rect x="30" y="1650" width="940" height="336" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="1672" text-anchor="start" font-size="14" font-weight="bold">Examples and tests</text>
+<rect x="50" y="104" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="114" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="145" text-anchor="middle" font-size="16" font-weight="bold">lib.rs</text>
+<text x="155" y="163" text-anchor="middle" font-size="13">The crate&#x27;s front door</text>
+<rect x="280" y="104" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="114" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="145" text-anchor="middle" font-size="16" font-weight="bold">world.rs</text>
+<text x="385" y="163" text-anchor="middle" font-size="13">Title, levels, abilities</text>
+<rect x="510" y="104" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="114" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="145" text-anchor="middle" font-size="16" font-weight="bold">level.rs</text>
+<text x="615" y="163" text-anchor="middle" font-size="13">Levels built by chaining calls</text>
+<rect x="740" y="104" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="114" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="145" text-anchor="middle" font-size="16" font-weight="bold">shape.rs</text>
+<text x="845" y="163" text-anchor="middle" font-size="13">Room outlines</text>
+<rect x="50" y="204" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="214" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="245" text-anchor="middle" font-size="16" font-weight="bold">rules.rs</text>
+<text x="155" y="263" text-anchor="middle" font-size="13">Tuning, enemy stats, events</text>
+<rect x="280" y="204" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="214" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="245" text-anchor="middle" font-size="16" font-weight="bold">faction.rs</text>
+<text x="385" y="263" text-anchor="middle" font-size="13">Who is on whose side</text>
+<rect x="510" y="204" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="214" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="245" text-anchor="middle" font-size="16" font-weight="bold">waves.rs</text>
+<text x="615" y="263" text-anchor="middle" font-size="13">Wave spawning for arenas</text>
+<rect x="740" y="204" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="214" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="245" text-anchor="middle" font-size="16" font-weight="bold">item.rs</text>
+<text x="845" y="263" text-anchor="middle" font-size="13">Items and pickups</text>
+<rect x="50" y="304" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="314" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="345" text-anchor="middle" font-size="16" font-weight="bold">ui.rs</text>
+<text x="155" y="363" text-anchor="middle" font-size="13">HUD, declared as data</text>
+<rect x="280" y="304" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="314" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="345" text-anchor="middle" font-size="16" font-weight="bold">ctx.rs</text>
+<text x="385" y="363" text-anchor="middle" font-size="13">What game code can reach</text>
+<rect x="50" y="460" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="470" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="501" text-anchor="middle" font-size="16" font-weight="bold">game.rs</text>
+<text x="155" y="519" text-anchor="middle" font-size="13">State and rules</text>
+<rect x="280" y="460" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="470" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="501" text-anchor="middle" font-size="16" font-weight="bold">physics.rs</text>
+<text x="385" y="519" text-anchor="middle" font-size="13">Momentum and projectiles</text>
+<rect x="510" y="460" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="470" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="501" text-anchor="middle" font-size="16" font-weight="bold">projectile.rs</text>
+<text x="615" y="519" text-anchor="middle" font-size="13">Things that fly and hurt</text>
+<rect x="740" y="460" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="470" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="501" text-anchor="middle" font-size="16" font-weight="bold">input.rs</text>
+<text x="845" y="519" text-anchor="middle" font-size="13">What the player asks for</text>
+<rect x="50" y="560" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="570" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="601" text-anchor="middle" font-size="16" font-weight="bold">math.rs</text>
+<text x="155" y="619" text-anchor="middle" font-size="13">2D vectors</text>
+<rect x="280" y="560" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="570" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="601" text-anchor="middle" font-size="16" font-weight="bold">cli.rs</text>
+<text x="385" y="619" text-anchor="middle" font-size="13">run(world), for main.rs</text>
+<rect x="510" y="560" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="570" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="601" text-anchor="middle" font-size="16" font-weight="bold">terminal.rs</text>
+<text x="615" y="619" text-anchor="middle" font-size="13">Terminal screen and keys</text>
+<rect x="50" y="716" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="726" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="757" text-anchor="middle" font-size="16" font-weight="bold">render.rs</text>
+<text x="155" y="775" text-anchor="middle" font-size="13">Level and camera to pixels</text>
+<rect x="280" y="716" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="726" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="757" text-anchor="middle" font-size="16" font-weight="bold">raycast.rs</text>
+<text x="385" y="775" text-anchor="middle" font-size="13">DDA grid walker</text>
+<rect x="510" y="716" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="726" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="757" text-anchor="middle" font-size="16" font-weight="bold">raster.rs</text>
+<text x="615" y="775" text-anchor="middle" font-size="13">Triangle rasterizer</text>
+<rect x="740" y="716" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="726" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="757" text-anchor="middle" font-size="16" font-weight="bold">adaptive.rs</text>
+<text x="845" y="775" text-anchor="middle" font-size="13">Smooths only the edges</text>
+<rect x="50" y="816" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="826" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="857" text-anchor="middle" font-size="16" font-weight="bold">quality.rs</text>
+<text x="155" y="875" text-anchor="middle" font-size="13">Speed and picture settings</text>
+<rect x="280" y="816" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="826" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="857" text-anchor="middle" font-size="16" font-weight="bold">sprite.rs</text>
+<text x="385" y="875" text-anchor="middle" font-size="13">Sprites that face the camera</text>
+<rect x="510" y="816" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="826" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="857" text-anchor="middle" font-size="16" font-weight="bold">hud.rs</text>
+<text x="615" y="875" text-anchor="middle" font-size="13">Draws the HUD</text>
+<rect x="740" y="816" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="826" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="857" text-anchor="middle" font-size="16" font-weight="bold">font.rs</text>
+<text x="845" y="875" text-anchor="middle" font-size="13">5x7 pixel font</text>
+<rect x="50" y="916" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="926" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="957" text-anchor="middle" font-size="16" font-weight="bold">color.rs</text>
+<text x="155" y="975" text-anchor="middle" font-size="13">8-bit RGB colour</text>
+<rect x="280" y="916" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="926" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="957" text-anchor="middle" font-size="16" font-weight="bold">material.rs</text>
+<text x="385" y="975" text-anchor="middle" font-size="13">Textures made in code</text>
+<rect x="50" y="1072" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1082" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="1113" text-anchor="middle" font-size="16" font-weight="bold">art.rs</text>
+<text x="155" y="1131" text-anchor="middle" font-size="13">The .cspr sprite format</text>
+<rect x="280" y="1072" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="1082" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="1113" text-anchor="middle" font-size="16" font-weight="bold">aseprite.rs</text>
+<text x="385" y="1131" text-anchor="middle" font-size="13">Reads .ase files</text>
+<rect x="510" y="1072" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="1082" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="1113" text-anchor="middle" font-size="16" font-weight="bold">chickxel.rs</text>
+<text x="615" y="1131" text-anchor="middle" font-size="13">Reads Chickxel sheets</text>
+<rect x="740" y="1072" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="1082" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="1113" text-anchor="middle" font-size="16" font-weight="bold">png.rs</text>
+<text x="845" y="1131" text-anchor="middle" font-size="13">PNG read and write</text>
+<rect x="50" y="1172" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1182" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="1213" text-anchor="middle" font-size="16" font-weight="bold">jpeg.rs</text>
+<text x="155" y="1231" text-anchor="middle" font-size="13">JPEG decoder</text>
+<rect x="50" y="1328" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1338" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="1369" text-anchor="middle" font-size="16" font-weight="bold">air/mod.rs</text>
+<text x="155" y="1387" text-anchor="middle" font-size="13">A second kind of game</text>
+<rect x="280" y="1328" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="1338" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="1369" text-anchor="middle" font-size="16" font-weight="bold">air/game.rs</text>
+<text x="385" y="1387" text-anchor="middle" font-size="13">Flight, weapons, waves</text>
+<rect x="510" y="1328" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="1338" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="1369" text-anchor="middle" font-size="16" font-weight="bold">air/ground.rs</text>
+<text x="615" y="1387" text-anchor="middle" font-size="13">Buildings, guns, objectives</text>
+<rect x="740" y="1328" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="1338" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="1369" text-anchor="middle" font-size="16" font-weight="bold">air/render.rs</text>
+<text x="845" y="1387" text-anchor="middle" font-size="13">Sky, sea, land, aircraft</text>
+<rect x="50" y="1428" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1438" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="1469" text-anchor="middle" font-size="16" font-weight="bold">air/canvas.rs</text>
+<text x="155" y="1487" text-anchor="middle" font-size="13">Small software canvas</text>
+<rect x="280" y="1428" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="1438" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="1469" text-anchor="middle" font-size="16" font-weight="bold">air/hud.rs</text>
+<text x="385" y="1487" text-anchor="middle" font-size="13">Gunsight, radar, gauges</text>
+<rect x="510" y="1428" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="1438" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="1469" text-anchor="middle" font-size="16" font-weight="bold">air/sound.rs</text>
+<text x="615" y="1487" text-anchor="middle" font-size="13">Sound events and synth</text>
+<rect x="740" y="1428" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="1438" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="1469" text-anchor="middle" font-size="16" font-weight="bold">air/terrain.rs</text>
+<text x="845" y="1487" text-anchor="middle" font-size="13">Procedural land</text>
+<rect x="50" y="1528" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1538" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="1569" text-anchor="middle" font-size="16" font-weight="bold">air/vec3.rs</text>
+<text x="155" y="1587" text-anchor="middle" font-size="13">3D vectors and attitude</text>
+<rect x="50" y="1684" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1694" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="1725" text-anchor="middle" font-size="16" font-weight="bold">aa_compare.rs</text>
+<text x="155" y="1743" text-anchor="middle" font-size="13">Compares anti-aliasing</text>
+<rect x="280" y="1684" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="1694" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="1725" text-anchor="middle" font-size="16" font-weight="bold">bench.rs</text>
+<text x="385" y="1743" text-anchor="middle" font-size="13">Frame-time benchmark</text>
+<rect x="510" y="1684" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="1694" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="1725" text-anchor="middle" font-size="16" font-weight="bold">showcase.rs</text>
+<text x="615" y="1743" text-anchor="middle" font-size="13">Pictures, three renderers</text>
+<rect x="740" y="1684" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="1694" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="1725" text-anchor="middle" font-size="16" font-weight="bold">engine.rs</text>
+<text x="845" y="1743" text-anchor="middle" font-size="13">Speed and picture features</text>
+<rect x="50" y="1784" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1794" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="1825" text-anchor="middle" font-size="16" font-weight="bold">adaptive.rs</text>
+<text x="155" y="1843" text-anchor="middle" font-size="13">Adaptive supersampling</text>
+<rect x="280" y="1784" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="1794" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="1825" text-anchor="middle" font-size="16" font-weight="bold">physics.rs</text>
+<text x="385" y="1843" text-anchor="middle" font-size="13">Physics through the game</text>
+<rect x="510" y="1784" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="1794" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="1825" text-anchor="middle" font-size="16" font-weight="bold">windows.rs</text>
+<text x="615" y="1843" text-anchor="middle" font-size="13">Part renders match full ones</text>
+<rect x="740" y="1784" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="1794" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="1825" text-anchor="middle" font-size="16" font-weight="bold">sprite_art.rs</text>
+<text x="845" y="1843" text-anchor="middle" font-size="13">.cspr art in a game</text>
+<rect x="50" y="1884" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="1894" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="1925" text-anchor="middle" font-size="16" font-weight="bold">png_interop.rs</text>
+<text x="155" y="1943" text-anchor="middle" font-size="13">PNGs from other writers</text>
+<rect x="280" y="1884" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="1894" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="1925" text-anchor="middle" font-size="16" font-weight="bold">aseprite_files.rs</text>
+<text x="385" y="1943" text-anchor="middle" font-size="13">Real Aseprite files</text>
+</svg>

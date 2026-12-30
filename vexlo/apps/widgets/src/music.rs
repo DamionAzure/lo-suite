@@ -132,6 +132,9 @@ pub struct MusicBody {
     pub(crate) hovering: bool,
     /// The system's "open" window, while it is up.
     picking: Option<Receiver<Vec<PathBuf>>>,
+    /// What the pets were last told (that there is music), and how long until it is said again.
+    told: bool,
+    tell_in: f32,
     /// Something to say for a few seconds.
     pub(crate) notice: Option<(&'static str, f32)>,
     pressed: (f32, f32),
@@ -163,6 +166,8 @@ impl MusicBody {
             dropped: vec![],
             hovering: false,
             picking: None,
+            told: false,
+            tell_in: 0.0,
             notice: None,
             pressed: (0.0, 0.0),
             bar: (0.0, 1.0),
@@ -597,6 +602,22 @@ impl MusicBody {
     }
 }
 
+impl MusicBody {
+    /// Let the companion pets dance: say there is music every few seconds while it plays, and when it stops.
+    fn tell_pets(&mut self, dt: f32, io: &mut Io) {
+        self.tell_in -= dt;
+        let broken = self.own.as_ref().is_some_and(|o| o.handle.as_ref().is_some_and(|h| h.error().is_some()));
+        let playing = self.on && self.music.is_active() && (self.own.is_some() || self.ready) && !broken;
+        if playing && (!self.told || self.tell_in <= 0.0) {
+            io.send("music-on", "");
+            (self.told, self.tell_in) = (true, 4.0);
+        } else if !playing && self.told {
+            io.send("music-off", "");
+            self.told = false;
+        }
+    }
+}
+
 impl Body for MusicBody {
     fn name(&self) -> &'static str {
         "music"
@@ -610,8 +631,9 @@ impl Body for MusicBody {
         (330, 60)
     }
 
-    fn tick(&mut self, dt: f32, _io: &mut Io) {
+    fn tick(&mut self, dt: f32, io: &mut Io) {
         self.follow_files(dt);
+        self.tell_pets(dt, io);
         self.since += dt;
         if self.since < 0.05 {
             return;

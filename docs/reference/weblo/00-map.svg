@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1140" width="960" height="1140" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="960" height="1140" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Weblo: the web engine: what is in it</text>
+<rect x="30" y="70" width="900" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="92" text-anchor="start" font-size="14" font-weight="bold">HTML and DOM</text>
+<rect x="30" y="326" width="900" height="336" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="348" text-anchor="start" font-size="14" font-weight="bold">CSS and style</text>
+<rect x="30" y="682" width="900" height="136" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="704" text-anchor="start" font-size="14" font-weight="bold">JavaScript</text>
+<rect x="30" y="838" width="900" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="860" text-anchor="start" font-size="14" font-weight="bold">Tools and tests</text>
+<rect x="50" y="104" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="114" width="196" height="68" rx="0" fill="#fff"/>
+<text x="150" y="145" text-anchor="middle" font-size="16" font-weight="bold">lib.rs</text>
+<text x="150" y="163" text-anchor="middle" font-size="13">The crate&#x27;s front door</text>
+<rect x="270" y="104" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="272" y="114" width="196" height="68" rx="0" fill="#fff"/>
+<text x="370" y="145" text-anchor="middle" font-size="16" font-weight="bold">html/mod.rs</text>
+<text x="370" y="163" text-anchor="middle" font-size="13">html::parse</text>
+<rect x="490" y="104" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="492" y="114" width="196" height="68" rx="0" fill="#fff"/>
+<text x="590" y="145" text-anchor="middle" font-size="16" font-weight="bold">html/tokenizer.rs</text>
+<text x="590" y="163" text-anchor="middle" font-size="13">Text to tokens</text>
+<rect x="710" y="104" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="712" y="114" width="196" height="68" rx="0" fill="#fff"/>
+<text x="810" y="145" text-anchor="middle" font-size="16" font-weight="bold">html/tree.rs</text>
+<text x="810" y="163" text-anchor="middle" font-size="13">Tokens to Document</text>
+<rect x="50" y="204" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="214" width="196" height="68" rx="0" fill="#fff"/>
+<text x="150" y="245" text-anchor="middle" font-size="16" font-weight="bold">html/entities.rs</text>
+<text x="150" y="263" text-anchor="middle" font-size="13">Named entities, generated</text>
+<rect x="270" y="204" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="272" y="214" width="196" height="68" rx="0" fill="#fff"/>
+<text x="370" y="245" text-anchor="middle" font-size="16" font-weight="bold">html/serialize.rs</text>
+<text x="370" y="263" text-anchor="middle" font-size="13">Document back to text</text>
+<rect x="490" y="204" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="492" y="214" width="196" height="68" rx="0" fill="#fff"/>
+<text x="590" y="245" text-anchor="middle" font-size="16" font-weight="bold">dom.rs</text>
+<text x="590" y="263" text-anchor="middle" font-size="13">Arena-based DOM</text>
+<rect x="50" y="360" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="370" width="196" height="68" rx="0" fill="#fff"/>
+<text x="150" y="401" text-anchor="middle" font-size="16" font-weight="bold">css/mod.rs</text>
+<text x="150" y="419" text-anchor="middle" font-size="13">css::parse</text>
+<rect x="270" y="360" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="272" y="370" width="196" height="68" rx="0" fill="#fff"/>
+<text x="370" y="401" text-anchor="middle" font-size="16" font-weight="bold">css/tokenizer.rs</text>
+<text x="370" y="419" text-anchor="middle" font-size="13">CSS tokens</text>
+<rect x="490" y="360" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="492" y="370" width="196" height="68" rx="0" fill="#fff"/>
+<text x="590" y="401" text-anchor="middle" font-size="16" font-weight="bold">css/syntax.rs</text>
+<text x="590" y="419" text-anchor="middle" font-size="13">Rules and declarations</text>
+<rect x="710" y="360" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="712" y="370" width="196" height="68" rx="0" fill="#fff"/>
+<text x="810" y="401" text-anchor="middle" font-size="16" font-weight="bold">css/selector.rs</text>
+<text x="810" y="419" text-anchor="middle" font-size="13">Selectors, specificity</text>
+<rect x="50" y="460" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="470" width="196" height="68" rx="0" fill="#fff"/>
+<text x="150" y="501" text-anchor="middle" font-size="16" font-weight="bold">css/matching.rs</text>
+<text x="150" y="519" text-anchor="middle" font-size="13">Does it match?</text>
+<rect x="270" y="460" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="272" y="470" width="196" height="68" rx="0" fill="#fff"/>
+<text x="370" y="501" text-anchor="middle" font-size="16" font-weight="bold">css/value.rs</text>
+<text x="370" y="519" text-anchor="middle" font-size="13">Typed values</text>
+<rect x="490" y="460" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="492" y="470" width="196" height="68" rx="0" fill="#fff"/>
+<text x="590" y="501" text-anchor="middle" font-size="16" font-weight="bold">css/colors.rs</text>
+<text x="590" y="519" text-anchor="middle" font-size="13">Named colours, generated</text>
+<rect x="710" y="460" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="712" y="470" width="196" height="68" rx="0" fill="#fff"/>
+<text x="810" y="501" text-anchor="middle" font-size="16" font-weight="bold">style.rs</text>
+<text x="810" y="519" text-anchor="middle" font-size="13">Cascade to ComputedStyle</text>
+<rect x="50" y="560" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="570" width="196" height="68" rx="0" fill="#fff"/>
+<text x="150" y="601" text-anchor="middle" font-size="16" font-weight="bold">render.rs</text>
+<text x="150" y="619" text-anchor="middle" font-size="13">Overlay or grid drawing</text>
+<rect x="50" y="716" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="726" width="196" height="68" rx="0" fill="#fff"/>
+<text x="150" y="757" text-anchor="middle" font-size="16" font-weight="bold">js/mod.rs</text>
+<text x="150" y="775" text-anchor="middle" font-size="13">A lexer only</text>
+<rect x="270" y="716" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="272" y="726" width="196" height="68" rx="0" fill="#fff"/>
+<text x="370" y="757" text-anchor="middle" font-size="16" font-weight="bold">js/lexer.rs</text>
+<text x="370" y="775" text-anchor="middle" font-size="13">Source to tokens</text>
+<rect x="50" y="872" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="882" width="196" height="68" rx="0" fill="#fff"/>
+<text x="150" y="913" text-anchor="middle" font-size="16" font-weight="bold">tools/gen_tables.py</text>
+<text x="150" y="931" text-anchor="middle" font-size="13">Writes the two tables</text>
+<rect x="270" y="872" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="272" y="882" width="196" height="68" rx="0" fill="#fff"/>
+<text x="370" y="913" text-anchor="middle" font-size="16" font-weight="bold">dump.rs</text>
+<text x="370" y="931" text-anchor="middle" font-size="13">Prints a parsed page</text>
+<rect x="490" y="872" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="492" y="882" width="196" height="68" rx="0" fill="#fff"/>
+<text x="590" y="913" text-anchor="middle" font-size="16" font-weight="bold">parse_big.rs</text>
+<text x="590" y="931" text-anchor="middle" font-size="13">Parses a large input</text>
+<rect x="710" y="872" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="712" y="882" width="196" height="68" rx="0" fill="#fff"/>
+<text x="810" y="913" text-anchor="middle" font-size="16" font-weight="bold">html.rs</text>
+<text x="810" y="931" text-anchor="middle" font-size="13">HTML</text>
+<rect x="50" y="972" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="982" width="196" height="68" rx="0" fill="#fff"/>
+<text x="150" y="1013" text-anchor="middle" font-size="16" font-weight="bold">css.rs</text>
+<text x="150" y="1031" text-anchor="middle" font-size="13">CSS</text>
+<rect x="270" y="972" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="272" y="982" width="196" height="68" rx="0" fill="#fff"/>
+<text x="370" y="1013" text-anchor="middle" font-size="16" font-weight="bold">style.rs</text>
+<text x="370" y="1031" text-anchor="middle" font-size="13">Cascade</text>
+</svg>

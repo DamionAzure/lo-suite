@@ -10,6 +10,25 @@ things plus hide/show, a new kind / colour / accessory, start-at-login and 'quit
 It remembers its name, its look, how often you poked it and how many days you have spent together (in
 pet-<name>.cfg in your config folder: ~/.config/lo-suite on Linux), and greets you accordingly.
 
+Playing with it:
+  stroke it      move the mouse back and forth over it, or turn the wheel on it
+  throw it       drag it and let go while it is moving
+  double click   it spins
+  type to it     click it, type and press Enter: sit, jump, spin, dance, come, stay, go, sleep, wake, feed,
+                 catch, chase, hide, good pet, how are you, help. Only what is typed into the pet's own window
+                 is read, and none of it is kept.
+  drop a file    it says what it sniffs (nothing is moved or deleted); a .glb or .gltf model, or a sprite
+                 pet (folder or .json), becomes its new body
+  play music     it dances while the music widget plays
+
+Real commands: list them in commands.txt in the config folder (%APPDATA%\\lo-suite, or ~/.config/lo-suite),
+one 'name = command' per line, and type the name to the pet. Add 'allow-open = yes' for 'open <website, folder,
+document or app>'. Nothing else can be run.
+
+AI (off unless you ask): --ai claude or --ai openai, with ANTHROPIC_API_KEY / OPENAI_API_KEY set, or an ai.txt
+(service, model, key, url, key-env). What you type that it does not know is sent there; if it suggests one of your
+commands it asks, and waits for you to type yes.
+
 Looking after it is gentle: it gets hungry, sleepy or lonely, but nothing bad happens if you leave it. Games:
 catch (click the ball to toss it), chase the pointer, and hide and seek (it peeks up from the bottom edge).
 Several pets notice each other: they say hello, visit, play tag and nap side by side.
@@ -26,6 +45,9 @@ Options:
   --pets N      N pets (1 to 5), each in its own window and with its own name, look and memory
   --look KIND,COLOUR,ACCESSORY   e.g. cat,mint,bow. Kinds: blob cat bunny bear robot. Colours: peach grey snow
                 cocoa mint lilac. Accessories: none bow hat scarf glasses. Any part may be left out: ,,hat
+  --model FILE  wear a 3D model (.glb or .gltf, with its own animations); remembered. --model none takes it off
+  --sprites P   wear a sprite pet made for another app: a Codex/petdex folder, or a WindowPet .json
+  --ai SERVICE  claude or openai (see above)
   --scale S   size, 0.5 to 3 (default 1)
   --seed N    its mood (default 1)
   --still     stay where it is instead of wandering
@@ -71,6 +93,8 @@ fn main() {
     let (mut scale, mut seed, mut wander, mut sleepy, mut watch, mut tray) = (1.0f32, 1u32, true, 5.0f32, true, true);
     let (mut name, mut pets, mut index, mut look_text, mut memory) = (None::<String>, 1usize, 0usize, None::<String>, true);
     let mut autostart_cmd: Option<String> = None;
+    let mut model: Option<String> = None;
+    let mut ai_flag: Option<cstlo_vexlo::ai::Service> = None;
     let mut mute = false;
     let mut cpu = false;
     let mut args = std::env::args().skip(1);
@@ -89,6 +113,8 @@ fn main() {
             "--pets" => pets = (num("--pets") as usize).clamp(1, 5),
             "--pet-index" => index = (num("--pet-index") as usize).min(4),
             "--name" => name = Some(args.next().unwrap_or_else(|| die("--name expects a name"))),
+            "--model" | "--sprites" => model = Some(args.next().unwrap_or_else(|| die("--model expects a file or folder, or none"))),
+            "--ai" => ai_flag = Some(args.next().as_deref().and_then(cstlo_vexlo::ai::Service::parse).unwrap_or_else(|| die("--ai expects claude or openai"))),
             "--look" => look_text = Some(args.next().unwrap_or_else(|| die("--look expects kind,colour,accessory"))),
             "--autostart" => autostart_cmd = Some(args.next().unwrap_or_else(|| die("--autostart expects on, off or status"))),
             "-h" | "--help" => {
@@ -106,6 +132,13 @@ fn main() {
             match a.as_str() {
                 "--autostart" | "--pet-index" | "--name" => {
                     it.next();
+                }
+                // a login start runs from somewhere else: keep the whole path
+                "--model" | "--sprites" => {
+                    if let Some(file) = it.next() {
+                        let whole = if file == "none" { file } else { std::path::absolute(&file).map_or(file.clone(), |p| p.display().to_string()) };
+                        out.extend([a, whole]);
+                    }
                 }
                 _ => out.push(a),
             }
@@ -140,7 +173,7 @@ fn main() {
             let mut it = kept.iter();
             while let Some(a) = it.next() {
                 match a.as_str() {
-                    "--pets" | "--look" => {
+                    "--pets" | "--look" | "--model" | "--sprites" => {
                         it.next();
                     }
                     _ => out.push(a.clone()),
@@ -162,7 +195,7 @@ fn main() {
             die(&e);
         }
     }
-    use cstlo_vexlo::{companion::CompanionApp, pet_look::Look, pet_memory::slug};
+    use cstlo_vexlo::{companion::CompanionApp, pet_memory::slug};
     use vexlo::settings::Settings;
     let name = name.unwrap_or_else(|| NAMES[index].to_string());
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
@@ -172,6 +205,19 @@ fn main() {
         .with_desktop(watch, tray)
         .with_identity(&name, index, settings, if memory { vexlo::bus::default_dir() } else { None }, now)
         .with_system_watch();
+    // AI is off unless ai.txt or --ai turns it on; a mistake there is said and the pet starts without it
+    let config_dir = vexlo::settings::config_dir();
+    let ai = match cstlo_vexlo::ai::Config::load(config_dir.as_deref(), ai_flag) {
+        Ok(found) => found.map(cstlo_vexlo::ai::Ai::new),
+        Err(e) => {
+            eprintln!("{e}");
+            None
+        }
+    };
+    if let Some(ai) = &ai {
+        println!("AI is on ({}): what you type to the pet that it does not know goes to {}", ai.cfg.model, ai.cfg.url);
+    }
+    app = app.with_commands(config_dir, ai);
     if let Some(text) = look_text {
         // only the first pet takes --look; the others keep their own varied looks
         if index == 0 {
@@ -181,7 +227,14 @@ fn main() {
             }
         }
     }
-    let _ = Look::default();
+    // only the first pet takes --model; a model that will not load is reported and the pet starts without it
+    if let Some(file) = model.filter(|_| index == 0) {
+        if file == "none" {
+            app.take_off();
+        } else if let Err(e) = app.wear(&std::path::absolute(&file).unwrap_or_else(|_| file.into())) {
+            eprintln!("could not wear that model: {e}");
+        }
+    }
     let (_keep, music) = cstlo_vexlo::music::open_sfx(mute);
     app.music = music;
     app.login_args = Some(kept);

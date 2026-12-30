@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 445.731 270" width="445.731" height="270" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="445.731" height="270" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">cstlo-audio-bevy: what is in it</text>
+<rect x="30" y="70" width="240" height="136" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="92" text-anchor="start" font-size="14" font-weight="bold">One adapter</text>
+<rect x="50" y="104" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="114" width="196" height="68" rx="0" fill="#fff"/>
+<text x="150" y="145" text-anchor="middle" font-size="16" font-weight="bold">lib.rs</text>
+<text x="150" y="163" text-anchor="middle" font-size="13">The engine as Bevy audio</text>
+</svg>

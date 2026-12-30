@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 770 410" width="770" height="410" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="770" height="410" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Pets noticing each other</text>
+<path d="M100.0 118V354" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M300.0 118V354" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M500.0 118V354" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M100.0 156H300.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M300.0 198H500.0" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<path d="M500.0 228h28v18h-24" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M500.0 282H300.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M300.0 324H100.0" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<rect x="126.385" y="136" width="147.23" height="16" fill="#F7F7F2"/>
+<text x="200" y="148" text-anchor="middle" font-size="13">pet-at: name, x, asleep</text>
+<rect x="333.08" y="178" width="133.84" height="16" fill="#F7F7F2"/>
+<text x="400" y="190" text-anchor="middle" font-size="13">read on B&#x27;s next tick</text>
+<rect x="335.875" y="262" width="128.25" height="16" fill="#F7F7F2"/>
+<text x="400" y="274" text-anchor="middle" font-size="13">pet-hello or pet-tag</text>
+<rect x="133.08" y="304" width="133.84" height="16" fill="#F7F7F2"/>
+<text x="200" y="316" text-anchor="middle" font-size="13">read on A&#x27;s next tick</text>
+<rect x="40.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="42.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="100" y="102" text-anchor="middle" font-size="16" font-weight="bold">Pet A</text>
+<rect x="240.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="242.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="300" y="102" text-anchor="middle" font-size="16" font-weight="bold">bus.log</text>
+<rect x="440.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="442.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="500" y="102" text-anchor="middle" font-size="16" font-weight="bold">Pet B</text>
+<text x="536" y="240" text-anchor="start" font-size="13">decide: greet, visit, nap, tag</text>
+<path d="M40 386h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="391" text-anchor="start" font-size="13">Call or return</text>
+<path d="M197.54000000000002 386h40" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="245.54" y="391" text-anchor="start" font-size="13">Read later</text>
+<text x="332.98" y="391" text-anchor="start" font-size="13">Time runs downward.</text>
+</svg>

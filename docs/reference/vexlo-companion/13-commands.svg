@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 590" width="900" height="590" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="590" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Which commands may run</text>
+<path d="M250 290 L360 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M540 290 L650 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M450 250 L450 130 L650 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M450 330 L450 450 L650 450" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="556.485" y="271" width="77.03" height="16" fill="#F7F7F2"/>
+<text x="595" y="283" text-anchor="middle" font-size="13">allow-open</text>
+<rect x="529.425" y="111" width="41.15" height="16" fill="#F7F7F2"/>
+<text x="550" y="123" text-anchor="middle" font-size="13">listed</text>
+<rect x="526.175" y="431" width="47.65" height="16" fill="#F7F7F2"/>
+<text x="550" y="443" text-anchor="middle" font-size="13">unsafe</text>
+<rect x="70" y="250" width="180" height="80" rx="0" fill="#4896BC"/>
+<rect x="72" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="299" text-anchor="middle" font-size="16" font-weight="bold">Typed words</text>
+<rect x="360" y="250" width="180" height="80" rx="0" fill="#F5614F"/>
+<rect x="362" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="450" y="291" text-anchor="middle" font-size="16" font-weight="bold">Book::read</text>
+<text x="450" y="309" text-anchor="middle" font-size="13">commands.txt</text>
+<rect x="650" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="652" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="740" y="131" text-anchor="middle" font-size="16" font-weight="bold">Listed command</text>
+<text x="740" y="149" text-anchor="middle" font-size="13">through a shell</text>
+<rect x="650" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="652" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="740" y="291" text-anchor="middle" font-size="16" font-weight="bold">Just open</text>
+<text x="740" y="309" text-anchor="middle" font-size="13">web, folder, file, app</text>
+<rect x="650" y="410" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="652" y="420" width="176" height="68" rx="0" fill="#fff"/>
+<text x="740" y="451" text-anchor="middle" font-size="16" font-weight="bold">Refused</text>
+<text x="740" y="469" text-anchor="middle" font-size="13">says why</text>
+<path d="M40 566h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="571" text-anchor="start" font-size="13">Leads to</text>
+</svg>

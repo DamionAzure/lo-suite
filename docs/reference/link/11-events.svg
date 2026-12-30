@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 497.312 570" width="497.312" height="570" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="497.312" height="570" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Board lines and what they become</text>
+<text x="40" y="86" text-anchor="start" font-size="15" font-weight="bold">kind</text>
+<text x="270" y="86" text-anchor="middle" font-size="14" font-weight="bold">Event</text>
+<text x="40" y="125" text-anchor="start" font-size="14" font-weight="bold">timer-done</text>
+<rect x="222" y="102" width="96" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="222" y="102" width="96" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="270" y="125" text-anchor="middle" font-size="13">TimerDone</text>
+<text x="40" y="165" text-anchor="start" font-size="14" font-weight="bold">alarm</text>
+<rect x="222" y="142" width="96" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="222" y="142" width="96" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="270" y="165" text-anchor="middle" font-size="13">Alarm</text>
+<text x="40" y="205" text-anchor="start" font-size="14" font-weight="bold">focus-start</text>
+<rect x="222" y="182" width="96" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="222" y="182" width="96" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="270" y="205" text-anchor="middle" font-size="13">FocusStarted</text>
+<text x="40" y="245" text-anchor="start" font-size="14" font-weight="bold">focus-pause</text>
+<rect x="222" y="222" width="96" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="222" y="222" width="96" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="270" y="245" text-anchor="middle" font-size="13">FocusPaused</text>
+<text x="40" y="285" text-anchor="start" font-size="14" font-weight="bold">focus-done</text>
+<rect x="222" y="262" width="96" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="222" y="262" width="96" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="270" y="285" text-anchor="middle" font-size="13">FocusDone</text>
+<text x="40" y="325" text-anchor="start" font-size="14" font-weight="bold">break-start</text>
+<rect x="222" y="302" width="96" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="222" y="302" width="96" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="270" y="325" text-anchor="middle" font-size="13">BreakStarted</text>
+<text x="40" y="365" text-anchor="start" font-size="14" font-weight="bold">break-over</text>
+<rect x="222" y="342" width="96" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="222" y="342" width="96" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="270" y="365" text-anchor="middle" font-size="13">BreakOver</text>
+<text x="40" y="405" text-anchor="start" font-size="14" font-weight="bold">music-on / music-off</text>
+<rect x="222" y="382" width="96" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="222" y="382" width="96" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="270" y="405" text-anchor="middle" font-size="13">Music</text>
+<text x="40" y="445" text-anchor="start" font-size="14" font-weight="bold">quit-all</text>
+<rect x="222" y="422" width="96" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="222" y="422" width="96" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="270" y="445" text-anchor="middle" font-size="13">QuitAll</text>
+<text x="40" y="485" text-anchor="start" font-size="14" font-weight="bold">pet-at</text>
+<rect x="222" y="462" width="96" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="222" y="462" width="96" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="270" y="485" text-anchor="middle" font-size="13">PetAt</text>
+</svg>

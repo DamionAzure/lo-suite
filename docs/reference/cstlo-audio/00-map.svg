@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1080" width="1000" height="1080" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1000" height="1080" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">cstlo-audio: what is in it</text>
+<rect x="30" y="70" width="940" height="336" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="92" text-anchor="start" font-size="14" font-weight="bold">Music</text>
+<rect x="30" y="426" width="940" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="448" text-anchor="start" font-size="14" font-weight="bold">Files in and out</text>
+<rect x="30" y="682" width="940" height="336" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="704" text-anchor="start" font-size="14" font-weight="bold">Ways to the speaker</text>
+<rect x="50" y="104" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="114" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="145" text-anchor="middle" font-size="16" font-weight="bold">lib.rs</text>
+<text x="155" y="163" text-anchor="middle" font-size="13">The crate&#x27;s front door</text>
+<rect x="280" y="104" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="114" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="145" text-anchor="middle" font-size="16" font-weight="bold">score.rs</text>
+<text x="385" y="163" text-anchor="middle" font-size="13">Text format for music</text>
+<rect x="510" y="104" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="114" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="145" text-anchor="middle" font-size="16" font-weight="bold">synth.rs</text>
+<text x="615" y="163" text-anchor="middle" font-size="13">Instruments and drums</text>
+<rect x="740" y="104" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="114" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="145" text-anchor="middle" font-size="16" font-weight="bold">dsp.rs</text>
+<text x="845" y="163" text-anchor="middle" font-size="13">Filters, noise and so on</text>
+<rect x="50" y="204" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="214" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="245" text-anchor="middle" font-size="16" font-weight="bold">render.rs</text>
+<text x="155" y="263" text-anchor="middle" font-size="13">Score to sound buffers</text>
+<rect x="280" y="204" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="214" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="245" text-anchor="middle" font-size="16" font-weight="bold">engine.rs</text>
+<text x="385" y="263" text-anchor="middle" font-size="13">Live mixing</text>
+<rect x="510" y="204" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="214" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="245" text-anchor="middle" font-size="16" font-weight="bold">handle.rs</text>
+<text x="615" y="263" text-anchor="middle" font-size="13">Music: what a game holds</text>
+<rect x="740" y="204" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="214" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="245" text-anchor="middle" font-size="16" font-weight="bold">builtin.rs</text>
+<text x="845" y="263" text-anchor="middle" font-size="13">Music that ships with it</text>
+<rect x="50" y="304" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="314" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="345" text-anchor="middle" font-size="16" font-weight="bold">main.rs</text>
+<text x="155" y="363" text-anchor="middle" font-size="13">lo-audio: writes WAV files</text>
+<rect x="50" y="460" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="470" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="501" text-anchor="middle" font-size="16" font-weight="bold">formats.rs</text>
+<text x="155" y="519" text-anchor="middle" font-size="13">Other sound formats</text>
+<rect x="280" y="460" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="470" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="501" text-anchor="middle" font-size="16" font-weight="bold">sample.rs</text>
+<text x="385" y="519" text-anchor="middle" font-size="13">Stereo samples and WAV</text>
+<rect x="510" y="460" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="470" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="501" text-anchor="middle" font-size="16" font-weight="bold">resample.rs</text>
+<text x="615" y="519" text-anchor="middle" font-size="13">Changes sample rate</text>
+<rect x="740" y="460" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="470" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="501" text-anchor="middle" font-size="16" font-weight="bold">stream.rs</text>
+<text x="845" y="519" text-anchor="middle" font-size="13">Plays while decoding</text>
+<rect x="50" y="560" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="570" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="601" text-anchor="middle" font-size="16" font-weight="bold">midi.rs</text>
+<text x="155" y="619" text-anchor="middle" font-size="13">MIDI files to scores</text>
+<rect x="280" y="560" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="570" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="601" text-anchor="middle" font-size="16" font-weight="bold">soundfont.rs</text>
+<text x="385" y="619" text-anchor="middle" font-size="13">SoundFont instruments</text>
+<rect x="510" y="560" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="570" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="601" text-anchor="middle" font-size="16" font-weight="bold">tracker.rs</text>
+<text x="615" y="619" text-anchor="middle" font-size="13">Tracker module files</text>
+<rect x="50" y="716" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="726" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="757" text-anchor="middle" font-size="16" font-weight="bold">backend.rs</text>
+<text x="155" y="775" text-anchor="middle" font-size="13">The common backend shape</text>
+<rect x="280" y="716" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="726" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="757" text-anchor="middle" font-size="16" font-weight="bold">output.rs</text>
+<text x="385" y="775" text-anchor="middle" font-size="13">Sound card through rodio</text>
+<rect x="510" y="716" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="726" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="757" text-anchor="middle" font-size="16" font-weight="bold">cpal_backend.rs</text>
+<text x="615" y="775" text-anchor="middle" font-size="13">cpal</text>
+<rect x="740" y="716" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="726" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="757" text-anchor="middle" font-size="16" font-weight="bold">sdl_backend.rs</text>
+<text x="845" y="775" text-anchor="middle" font-size="13">SDL2</text>
+<rect x="50" y="816" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="826" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="857" text-anchor="middle" font-size="16" font-weight="bold">openal_backend.rs</text>
+<text x="155" y="875" text-anchor="middle" font-size="13">OpenAL</text>
+<rect x="280" y="816" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="282" y="826" width="206" height="68" rx="0" fill="#fff"/>
+<text x="385" y="857" text-anchor="middle" font-size="16" font-weight="bold">jack_backend.rs</text>
+<text x="385" y="875" text-anchor="middle" font-size="13">JACK client</text>
+<rect x="510" y="816" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="512" y="826" width="206" height="68" rx="0" fill="#fff"/>
+<text x="615" y="857" text-anchor="middle" font-size="16" font-weight="bold">pipewire_backend.rs</text>
+<text x="615" y="875" text-anchor="middle" font-size="13">Native PipeWire</text>
+<rect x="740" y="816" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="742" y="826" width="206" height="68" rx="0" fill="#fff"/>
+<text x="845" y="857" text-anchor="middle" font-size="16" font-weight="bold">miniaudio_backend.rs</text>
+<text x="845" y="875" text-anchor="middle" font-size="13">miniaudio</text>
+<rect x="50" y="916" width="210" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="926" width="206" height="68" rx="0" fill="#fff"/>
+<text x="155" y="957" text-anchor="middle" font-size="16" font-weight="bold">kira_adapter.rs</text>
+<text x="155" y="975" text-anchor="middle" font-size="13">A sound inside Kira</text>
+</svg>

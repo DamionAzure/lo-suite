@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1070 990" width="1070" height="990" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1070" height="990" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Crates and what they build on</text>
+<path d="M530 810 L530 730" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M410 170 L410 370 L440 370" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M660 170 L660 370 L620 370" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 290 L530 290 L530 330" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M820 290 L580 290 L580 330" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 530 L530 530 L530 410" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M160 810 L160 690 L440 690" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M820 530 L580 530 L580 410" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M910 810 L910 690 L620 690" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 130 L300 130 L300 390 L440 390" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="76" y="96" width="180" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="70" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="131" text-anchor="middle" font-size="16" font-weight="bold">cstlo-fps</text>
+<text x="160" y="149" text-anchor="middle" font-size="13">First-person demo</text>
+<rect x="326" y="96" width="180" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="320" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="322" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="410" y="131" text-anchor="middle" font-size="16" font-weight="bold">cstlo-tps</text>
+<text x="410" y="149" text-anchor="middle" font-size="13">Third-person arena</text>
+<rect x="576" y="96" width="180" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="570" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="572" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="660" y="131" text-anchor="middle" font-size="16" font-weight="bold">cstlo-ring</text>
+<text x="660" y="149" text-anchor="middle" font-size="13">Ember Ring</text>
+<rect x="820" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="822" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="910" y="131" text-anchor="middle" font-size="16" font-weight="bold">cstlo-build</text>
+<text x="910" y="149" text-anchor="middle" font-size="13">Finds levels</text>
+<rect x="76" y="256" width="180" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="70" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="291" text-anchor="middle" font-size="16" font-weight="bold">cstlo-air</text>
+<text x="160" y="309" text-anchor="middle" font-size="13">Dogfight</text>
+<rect x="440" y="330" width="180" height="80" rx="0" fill="#F5614F"/>
+<rect x="442" y="340" width="176" height="68" rx="0" fill="#fff"/>
+<text x="530" y="371" text-anchor="middle" font-size="16" font-weight="bold">cstlo</text>
+<text x="530" y="389" text-anchor="middle" font-size="13">The engine</text>
+<rect x="826" y="256" width="180" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="820" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="822" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="910" y="291" text-anchor="middle" font-size="16" font-weight="bold">cstlo-rpg</text>
+<text x="910" y="309" text-anchor="middle" font-size="13">Lantern Quay</text>
+<rect x="76" y="496" width="180" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="70" y="490" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="500" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="531" text-anchor="middle" font-size="16" font-weight="bold">sprite-maker</text>
+<text x="160" y="549" text-anchor="middle" font-size="13">.cspr editor</text>
+<rect x="820" y="490" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="822" y="500" width="176" height="68" rx="0" fill="#fff"/>
+<text x="910" y="531" text-anchor="middle" font-size="16" font-weight="bold">cstlo-prism</text>
+<text x="910" y="549" text-anchor="middle" font-size="13">3D branch</text>
+<rect x="440" y="650" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="442" y="660" width="176" height="68" rx="0" fill="#fff"/>
+<text x="530" y="691" text-anchor="middle" font-size="16" font-weight="bold">cstlo-audio</text>
+<text x="530" y="709" text-anchor="middle" font-size="13">Music and sound</text>
+<rect x="70" y="810" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="820" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="851" text-anchor="middle" font-size="16" font-weight="bold">audio-bevy</text>
+<text x="160" y="869" text-anchor="middle" font-size="13">For Bevy</text>
+<rect x="446" y="816" width="180" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="440" y="810" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="442" y="820" width="176" height="68" rx="0" fill="#fff"/>
+<text x="530" y="851" text-anchor="middle" font-size="16" font-weight="bold">audio-clap</text>
+<text x="530" y="869" text-anchor="middle" font-size="13">CLAP and VST3</text>
+<rect x="820" y="810" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="822" y="820" width="176" height="68" rx="0" fill="#fff"/>
+<text x="910" y="851" text-anchor="middle" font-size="16" font-weight="bold">audio-wasm</text>
+<text x="910" y="869" text-anchor="middle" font-size="13">For browsers</text>
+<path d="M40 966h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="971" text-anchor="start" font-size="13">Depends on</text>
+<text x="181.94" y="971" text-anchor="start" font-size="13">cstlo-fps, cstlo-tps and cstlo-ring also use cstlo-build at build time.</text>
+</svg>

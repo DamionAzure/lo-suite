@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 590" width="1280" height="590" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1280" height="590" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Drawing a frame</text>
+<path d="M250 290 L310 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M970 290 L1030 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M490 290 L640 290 L640 170" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M400 330 L400 450 L550 450" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M730 130 L880 130 L880 250" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M730 450 L880 450 L880 330" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="70" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="291" text-anchor="middle" font-size="16" font-weight="bold">View, sprites</text>
+<text x="160" y="309" text-anchor="middle" font-size="13">from game state</text>
+<rect x="310" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="312" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="400" y="291" text-anchor="middle" font-size="16" font-weight="bold">Quality tier</text>
+<text x="400" y="309" text-anchor="middle" font-size="13">AA and scale</text>
+<rect x="550" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="552" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="640" y="131" text-anchor="middle" font-size="16" font-weight="bold">Adaptive</text>
+<text x="640" y="149" text-anchor="middle" font-size="13">smooth edges only</text>
+<rect x="550" y="410" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="552" y="420" width="176" height="68" rx="0" fill="#fff"/>
+<text x="640" y="451" text-anchor="middle" font-size="16" font-weight="bold">Full or scaled</text>
+<text x="640" y="469" text-anchor="middle" font-size="13">then resolve</text>
+<rect x="790" y="250" width="180" height="80" rx="0" fill="#F5614F"/>
+<rect x="792" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="880" y="291" text-anchor="middle" font-size="16" font-weight="bold">Renderer</text>
+<text x="880" y="309" text-anchor="middle" font-size="13">raycast or raster</text>
+<rect x="1030" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="1032" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="1120" y="291" text-anchor="middle" font-size="16" font-weight="bold">HUD</text>
+<text x="1120" y="309" text-anchor="middle" font-size="13">drawn on top</text>
+<path d="M40 566h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="571" text-anchor="start" font-size="13">Then</text>
+</svg>

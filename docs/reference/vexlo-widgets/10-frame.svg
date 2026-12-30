@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 910" width="900" height="910" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="910" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">One frame, many bodies</text>
+<path d="M250 370 L360 370" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M540 370 L740 370 L740 330" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M450 410 L450 450 L650 450" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M450 330 L450 130 L650 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M500 410 L500 610 L650 610" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M400 410 L400 770 L650 770" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="289.43" y="351" width="31.14" height="16" fill="#F7F7F2"/>
+<text x="305" y="363" text-anchor="middle" font-size="13">App</text>
+<rect x="530.855" y="431" width="38.29" height="16" fill="#F7F7F2"/>
+<text x="550" y="443" text-anchor="middle" font-size="13">Body</text>
+<rect x="70" y="330" width="180" height="80" rx="0" fill="#CBB92E"/>
+<rect x="72" y="340" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="379" text-anchor="middle" font-size="16" font-weight="bold">Vexlo shell</text>
+<rect x="360" y="330" width="180" height="80" rx="0" fill="#F5614F"/>
+<rect x="362" y="340" width="176" height="68" rx="0" fill="#fff"/>
+<text x="450" y="363" text-anchor="middle" font-size="16" font-weight="bold">WidgetApp</text>
+<text x="450" y="381" text-anchor="middle" font-size="13">window, menu, tray</text>
+<text x="450" y="397" text-anchor="middle" font-size="13">position, board</text>
+<rect x="650" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="652" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="740" y="139" text-anchor="middle" font-size="16" font-weight="bold">Clock</text>
+<rect x="650" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="652" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="740" y="299" text-anchor="middle" font-size="16" font-weight="bold">Timer</text>
+<rect x="650" y="410" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="652" y="420" width="176" height="68" rx="0" fill="#fff"/>
+<text x="740" y="459" text-anchor="middle" font-size="16" font-weight="bold">Meters</text>
+<rect x="650" y="570" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="652" y="580" width="176" height="68" rx="0" fill="#fff"/>
+<text x="740" y="619" text-anchor="middle" font-size="16" font-weight="bold">Music</text>
+<rect x="650" y="730" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="652" y="740" width="176" height="68" rx="0" fill="#fff"/>
+<text x="740" y="779" text-anchor="middle" font-size="16" font-weight="bold">Jewel case</text>
+<path d="M40 886h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="891" text-anchor="start" font-size="13">Call</text>
+</svg>

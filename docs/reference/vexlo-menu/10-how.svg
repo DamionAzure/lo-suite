@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 590" width="860" height="590" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="860" height="590" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">One window, two tools</text>
+<path d="M250 290 L340 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M160 250 L160 130 L340 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M520 290 L700 290 L700 170" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M430 330 L430 450 L610 450" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="70" y="250" width="180" height="80" rx="0" fill="#4896BC"/>
+<rect x="72" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="291" text-anchor="middle" font-size="16" font-weight="bold">Menu screen</text>
+<text x="160" y="309" text-anchor="middle" font-size="13">choose a tool</text>
+<rect x="340" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="342" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="430" y="131" text-anchor="middle" font-size="16" font-weight="bold">Backend</text>
+<text x="430" y="149" text-anchor="middle" font-size="13">libraries, regions</text>
+<rect x="340" y="250" width="180" height="80" rx="0" fill="#F5614F"/>
+<rect x="342" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="430" y="291" text-anchor="middle" font-size="16" font-weight="bold">open()</text>
+<text x="430" y="309" text-anchor="middle" font-size="13">kept once opened</text>
+<rect x="610" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="612" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="700" y="131" text-anchor="middle" font-size="16" font-weight="bold">Countant</text>
+<text x="700" y="149" text-anchor="middle" font-size="13">F2</text>
+<rect x="610" y="410" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="612" y="420" width="176" height="68" rx="0" fill="#fff"/>
+<text x="700" y="451" text-anchor="middle" font-size="16" font-weight="bold">Wakebouy</text>
+<text x="700" y="469" text-anchor="middle" font-size="13">F3</text>
+<path d="M40 566h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="571" text-anchor="start" font-size="13">Call</text>
+</svg>

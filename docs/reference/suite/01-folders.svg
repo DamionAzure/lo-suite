@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1130 590" width="1130" height="590" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1130" height="590" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Which folders depend on which</text>
+<path d="M160 170 L160 250" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M430 170 L430 250" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M700 170 L700 250" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M970 170 L970 250" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 450 L340 450" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M610 130 L590 130 L590 450 L610 450" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 130 L320 130 L320 290 L340 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M610 150 L540 150 L540 290 L520 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M790 130 L860 130 L860 290 L880 290" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<path d="M610 110 L560 110 L560 450 L520 450" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M700 90 L700 70 L270 70 L270 430 L250 430" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="826.75" y="202" width="66.5" height="16" fill="#F7F7F2"/>
+<text x="860" y="214" text-anchor="middle" font-size="13">tests only</text>
+<rect x="76" y="96" width="180" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="70" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="131" text-anchor="middle" font-size="16" font-weight="bold">woodcut</text>
+<text x="160" y="149" text-anchor="middle" font-size="13">voxel/woodcut</text>
+<rect x="346" y="96" width="180" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="340" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="342" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="430" y="131" text-anchor="middle" font-size="16" font-weight="bold">loandash</text>
+<text x="430" y="149" text-anchor="middle" font-size="13">Loan risk dashboard</text>
+<rect x="616" y="96" width="180" height="80" rx="0" fill="#F5614F" opacity=".35"/>
+<rect x="610" y="90" width="180" height="80" rx="0" fill="#F5614F"/>
+<rect x="612" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="700" y="131" text-anchor="middle" font-size="16" font-weight="bold">vexlo apps</text>
+<text x="700" y="149" text-anchor="middle" font-size="13">Ten programs</text>
+<rect x="886" y="96" width="180" height="80" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="880" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="882" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="970" y="131" text-anchor="middle" font-size="16" font-weight="bold">tauri-example</text>
+<text x="970" y="149" text-anchor="middle" font-size="13">Sample Tauri pet</text>
+<rect x="70" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="291" text-anchor="middle" font-size="16" font-weight="bold">voxel-engine</text>
+<text x="160" y="309" text-anchor="middle" font-size="13">voxel/engine</text>
+<rect x="340" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="342" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="430" y="291" text-anchor="middle" font-size="16" font-weight="bold">vexlo</text>
+<text x="430" y="309" text-anchor="middle" font-size="13">Terminal UI in a window</text>
+<rect x="610" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="612" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="700" y="291" text-anchor="middle" font-size="16" font-weight="bold">cstlo</text>
+<text x="700" y="309" text-anchor="middle" font-size="13">Game and audio crates</text>
+<rect x="880" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="882" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="970" y="291" text-anchor="middle" font-size="16" font-weight="bold">link</text>
+<text x="970" y="309" text-anchor="middle" font-size="13">Message board client</text>
+<rect x="70" y="410" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="420" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="451" text-anchor="middle" font-size="16" font-weight="bold">weblo-js</text>
+<text x="160" y="469" text-anchor="middle" font-size="13">Scripts for weblo</text>
+<rect x="340" y="410" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="342" y="420" width="176" height="68" rx="0" fill="#fff"/>
+<text x="430" y="451" text-anchor="middle" font-size="16" font-weight="bold">weblo</text>
+<text x="430" y="469" text-anchor="middle" font-size="13">Web engine</text>
+<rect x="610" y="410" width="180" height="80" rx="0" fill="#506484"/>
+<rect x="612" y="420" width="176" height="68" rx="0" fill="#fff"/>
+<text x="700" y="451" text-anchor="middle" font-size="16" font-weight="bold">stolo</text>
+<text x="700" y="469" text-anchor="middle" font-size="13">Key-value store</text>
+<rect x="880" y="410" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="882" y="420" width="176" height="68" rx="0" fill="#fff"/>
+<text x="970" y="451" text-anchor="middle" font-size="16" font-weight="bold">texlo</text>
+<text x="970" y="469" text-anchor="middle" font-size="13">Stands alone</text>
+<path d="M40 566h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="571" text-anchor="start" font-size="13">Depends on</text>
+<path d="M181.94 566h40" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="229.94" y="571" text-anchor="start" font-size="13">Only in tests</text>
+<text x="329.08" y="571" text-anchor="start" font-size="13">Offset box: program. Red: most dependencies.</text>
+</svg>

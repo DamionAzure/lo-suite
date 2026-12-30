@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 410" width="800" height="410" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="800" height="410" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">A line typed in the shell</text>
+<path d="M640 170 L640 230" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 130 L310 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M490 130 L550 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M550 270 L490 270" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M310 270 L250 270" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="70" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="131" text-anchor="middle" font-size="16" font-weight="bold">Enter</text>
+<text x="160" y="149" text-anchor="middle" font-size="13">a line</text>
+<rect x="310" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="312" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="400" y="131" text-anchor="middle" font-size="16" font-weight="bold">Split words</text>
+<text x="400" y="149" text-anchor="middle" font-size="13">quotes kept</text>
+<rect x="550" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="552" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="640" y="131" text-anchor="middle" font-size="16" font-weight="bold">Built-in?</text>
+<text x="640" y="149" text-anchor="middle" font-size="13">data, export, import</text>
+<rect x="550" y="230" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="552" y="240" width="176" height="68" rx="0" fill="#fff"/>
+<text x="640" y="271" text-anchor="middle" font-size="16" font-weight="bold">Plugin command</text>
+<text x="640" y="289" text-anchor="middle" font-size="13">&lt;name&gt; &lt;command&gt;</text>
+<rect x="310" y="230" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="312" y="240" width="176" height="68" rx="0" fill="#fff"/>
+<text x="400" y="271" text-anchor="middle" font-size="16" font-weight="bold">Sent as a message</text>
+<text x="400" y="289" text-anchor="middle" font-size="13">never blocks</text>
+<rect x="70" y="230" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="240" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="271" text-anchor="middle" font-size="16" font-weight="bold">Answer arrives</text>
+<text x="160" y="289" text-anchor="middle" font-size="13">as a hub message</text>
+<path d="M40 386h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="391" text-anchor="start" font-size="13">Then</text>
+</svg>

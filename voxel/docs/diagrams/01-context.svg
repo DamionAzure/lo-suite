@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="560" fill="#F7F7F2"/>
+<text x="40" y="46" text-anchor="start" font-size="26" font-weight="bold">Context: who uses voxel-engine</text>
+<path d="M240 145 L350 145" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M550 145 L660 145" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M450 196 L450 330" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M240 375 L350 375" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M550 375 L660 375" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M760 190 L760 330" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="274.5" y="126" width="41" height="16" fill="#F7F7F2"/>
+<text x="295" y="138" text-anchor="middle" font-size="13">plays</text>
+<rect x="561.4" y="126" width="87.2" height="16" fill="#F7F7F2"/>
+<text x="605" y="138" text-anchor="middle" font-size="13">shows frames</text>
+<rect x="393.2" y="254" width="113.6" height="16" fill="#F7F7F2"/>
+<text x="450" y="266" text-anchor="middle" font-size="13">simulates, draws</text>
+<rect x="261.3" y="356" width="67.4" height="16" fill="#F7F7F2"/>
+<text x="295" y="368" text-anchor="middle" font-size="13">builds on</text>
+<rect x="577.9" y="356" width="54.2" height="16" fill="#F7F7F2"/>
+<text x="605" y="368" text-anchor="middle" font-size="13">renders</text>
+<rect x="723" y="254" width="74" height="16" fill="#F7F7F2"/>
+<text x="760" y="266" text-anchor="middle" font-size="13">draws with</text>
+<rect x="40" y="100" width="200" height="90" rx="0" fill="#4896BC"/>
+<rect x="42" y="114" width="196" height="74" rx="0" fill="#fff"/>
+<text x="140" y="149" text-anchor="middle" font-size="18" font-weight="bold">Player</text>
+<text x="140" y="168" text-anchor="middle" font-size="13">Clicks and keys</text>
+<rect x="40" y="330" width="200" height="90" rx="0" fill="#4896BC"/>
+<rect x="42" y="344" width="196" height="74" rx="0" fill="#fff"/>
+<text x="140" y="379" text-anchor="middle" font-size="18" font-weight="bold">Game developer</text>
+<text x="140" y="398" text-anchor="middle" font-size="13">Writes a game</text>
+<rect x="356" y="106" width="200" height="90" rx="0" fill="#76A77B" opacity=".35"/>
+<rect x="350" y="100" width="200" height="90" rx="0" fill="#76A77B"/>
+<rect x="352" y="114" width="196" height="74" rx="0" fill="#fff"/>
+<text x="450" y="149" text-anchor="middle" font-size="18" font-weight="bold">Woodcut</text>
+<text x="450" y="168" text-anchor="middle" font-size="13">The test game</text>
+<rect x="356" y="336" width="200" height="90" rx="0" fill="#F5614F" opacity=".35"/>
+<rect x="350" y="330" width="200" height="90" rx="0" fill="#F5614F"/>
+<rect x="352" y="344" width="196" height="74" rx="0" fill="#fff"/>
+<text x="450" y="379" text-anchor="middle" font-size="18" font-weight="bold">voxel-engine</text>
+<text x="450" y="398" text-anchor="middle" font-size="13">Physics and drawing</text>
+<rect x="660" y="100" width="200" height="90" rx="0" fill="#76A77B"/>
+<rect x="662" y="114" width="196" height="74" rx="0" fill="#fff"/>
+<text x="760" y="149" text-anchor="middle" font-size="18" font-weight="bold">vexlo</text>
+<text x="760" y="168" text-anchor="middle" font-size="13">Window and input</text>
+<rect x="660" y="330" width="200" height="90" rx="0" fill="#CBB92E"/>
+<rect x="662" y="344" width="196" height="74" rx="0" fill="#fff"/>
+<text x="760" y="379" text-anchor="middle" font-size="18" font-weight="bold">GPU driver</text>
+<text x="760" y="398" text-anchor="middle" font-size="13">Optional, via wgpu</text>
+<path d="M40 532h44" stroke="#22303C" stroke-width="2.5"/>
+<text x="92" y="537" text-anchor="start" font-size="13">Call</text>
+<text x="138" y="537" text-anchor="start" font-size="13">Offset box: built unit. Red: the engine.</text>
+</svg>

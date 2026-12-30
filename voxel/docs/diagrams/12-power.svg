@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="560" fill="#F7F7F2"/>
+<text x="40" y="46" text-anchor="start" font-size="26" font-weight="bold">Turning power: wind, water and steam</text>
+<path d="M240 130 L450 130 L450 230" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M240 270 L350 270" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M240 410 L450 410 L450 310" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M550 270 L660 270" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M760 310 L760 370" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="284.9" y="111" width="120.2" height="16" fill="#F7F7F2"/>
+<text x="345" y="123" text-anchor="middle" font-size="13">pushes sail vanes</text>
+<rect x="271.2" y="251" width="47.6" height="16" fill="#F7F7F2"/>
+<text x="295" y="263" text-anchor="middle" font-size="13">pushes</text>
+<rect x="294.8" y="391" width="100.4" height="16" fill="#F7F7F2"/>
+<text x="345" y="403" text-anchor="middle" font-size="13">pushes paddles</text>
+<rect x="568" y="251" width="74" height="16" fill="#F7F7F2"/>
+<text x="605" y="263" text-anchor="middle" font-size="13">gear ratio</text>
+<rect x="739.5" y="321" width="41" height="16" fill="#F7F7F2"/>
+<text x="760" y="333" text-anchor="middle" font-size="13">turns</text>
+<rect x="40" y="90" width="200" height="80" rx="0" fill="#CBB92E"/>
+<rect x="42" y="104" width="196" height="64" rx="0" fill="#fff"/>
+<text x="140" y="134" text-anchor="middle" font-size="18" font-weight="bold">Wind</text>
+<text x="140" y="153" text-anchor="middle" font-size="13">world.wind</text>
+<rect x="40" y="230" width="200" height="80" rx="0" fill="#CBB92E"/>
+<rect x="42" y="244" width="196" height="64" rx="0" fill="#fff"/>
+<text x="140" y="274" text-anchor="middle" font-size="18" font-weight="bold">Falling water</text>
+<text x="140" y="293" text-anchor="middle" font-size="13">Drops hit paddles</text>
+<rect x="40" y="370" width="200" height="80" rx="0" fill="#CBB92E"/>
+<rect x="42" y="384" width="196" height="64" rx="0" fill="#fff"/>
+<text x="140" y="414" text-anchor="middle" font-size="18" font-weight="bold">Steam jet</text>
+<text x="140" y="433" text-anchor="middle" font-size="13">From a boiler</text>
+<rect x="350" y="230" width="200" height="80" rx="0" fill="#F5614F"/>
+<rect x="352" y="244" width="196" height="64" rx="0" fill="#fff"/>
+<text x="450" y="274" text-anchor="middle" font-size="18" font-weight="bold">Shaft</text>
+<text x="450" y="293" text-anchor="middle" font-size="13">mount(body, ...)</text>
+<rect x="660" y="230" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="662" y="244" width="196" height="64" rx="0" fill="#fff"/>
+<text x="760" y="274" text-anchor="middle" font-size="18" font-weight="bold">Driven shaft</text>
+<text x="760" y="293" text-anchor="middle" font-size="13">world.gear(a, b, r)</text>
+<rect x="660" y="370" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="662" y="384" width="196" height="64" rx="0" fill="#fff"/>
+<text x="760" y="414" text-anchor="middle" font-size="18" font-weight="bold">Millstone</text>
+<text x="760" y="433" text-anchor="middle" font-size="13">Drag or brake loads it</text>
+<path d="M40 532h44" stroke="#22303C" stroke-width="2.5"/>
+<text x="92" y="537" text-anchor="start" font-size="13">Drives</text>
+<text x="152" y="537" text-anchor="start" font-size="13">Red: any body mounted on an axle.</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="460" fill="#F7F7F2"/>
+<text x="40" y="46" text-anchor="start" font-size="26" font-weight="bold">One rigid-body substep</text>
+<path d="M270 145 L335 145" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M565 145 L630 145" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M745 190 L745 260" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M630 305 L565 305" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M335 305 L270 305" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="40" y="100" width="230" height="90" rx="0" fill="#76A77B"/>
+<rect x="42" y="114" width="226" height="74" rx="0" fill="#fff"/>
+<text x="155" y="149" text-anchor="middle" font-size="18" font-weight="bold">Gravity</text>
+<text x="155" y="168" text-anchor="middle" font-size="13">Shafts: only if unbalanced</text>
+<rect x="335" y="100" width="230" height="90" rx="0" fill="#76A77B"/>
+<rect x="337" y="114" width="226" height="74" rx="0" fill="#fff"/>
+<text x="450" y="149" text-anchor="middle" font-size="18" font-weight="bold">Outside forces</text>
+<text x="450" y="168" text-anchor="middle" font-size="13">Wind, water, sails, brakes</text>
+<rect x="630" y="100" width="230" height="90" rx="0" fill="#76A77B"/>
+<rect x="632" y="114" width="226" height="74" rx="0" fill="#fff"/>
+<text x="745" y="149" text-anchor="middle" font-size="18" font-weight="bold">Find contacts</text>
+<text x="745" y="168" text-anchor="middle" font-size="13">Sample points in solids</text>
+<rect x="630" y="260" width="230" height="90" rx="0" fill="#F5614F"/>
+<rect x="632" y="274" width="226" height="74" rx="0" fill="#fff"/>
+<text x="745" y="309" text-anchor="middle" font-size="18" font-weight="bold">Solve, 10 passes</text>
+<text x="745" y="328" text-anchor="middle" font-size="13">Contacts, ropes, joints, gears</text>
+<rect x="335" y="260" width="230" height="90" rx="0" fill="#76A77B"/>
+<rect x="337" y="274" width="226" height="74" rx="0" fill="#fff"/>
+<text x="450" y="309" text-anchor="middle" font-size="18" font-weight="bold">Correct overlaps</text>
+<text x="450" y="328" text-anchor="middle" font-size="13">Push out what is left</text>
+<rect x="40" y="260" width="230" height="90" rx="0" fill="#76A77B"/>
+<rect x="42" y="274" width="226" height="74" rx="0" fill="#fff"/>
+<text x="155" y="309" text-anchor="middle" font-size="18" font-weight="bold">Move</text>
+<text x="155" y="328" text-anchor="middle" font-size="13">Position, turn, damp</text>
+<path d="M40 432h44" stroke="#22303C" stroke-width="2.5"/>
+<text x="92" y="437" text-anchor="start" font-size="13">Then</text>
+<text x="138" y="437" text-anchor="start" font-size="13">Red: the solver.</text>
+</svg>

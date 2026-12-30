@@ -1,0 +1,10 @@
+[workspace]
+members = ["engine", "woodcut"]
+resolver = "3"
+
+# ratatui-wgpu is patched to the copy vexlo vendors (it adds the transparency hooks vexlo needs).
+[patch.crates-io]
+ratatui-wgpu = { path = "../vexlo/vendor/ratatui-wgpu" }
+
+[profile.release]
+opt-level = 3

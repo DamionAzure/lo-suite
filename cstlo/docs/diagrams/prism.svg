@@ -36,7 +36,7 @@
 <title>rs</title>
 <polygon fill="white" stroke="#f5614f" stroke-width="3" points="500,-53 346,-53 346,0 500,0 500,-53"/>
 <text text-anchor="start" x="390" y="-34.6" font-family="Arial" font-weight="bold" font-size="13.00" fill="#22303c">Rasterizer</text>
-<text text-anchor="start" x="360" y="-23.2" font-family="Arial" font-size="11.00" fill="#22303c">Bands on all CPU threads</text>
+<text text-anchor="start" x="360" y="-23.2" font-family="Arial" font-size="11.00" fill="#22303c">Bands on up to 8 threads</text>
 <text text-anchor="start" x="376" y="-12.2" font-family="Arial" font-size="11.00" fill="#22303c">Perspective&#45;correct</text>
 </g>
 <!-- cl&#45;&gt;rs -->

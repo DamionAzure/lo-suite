@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 430" width="820" height="430" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="820" height="430" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Where pointer and keys go</text>
+<path d="M500 130 L570 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M500 290 L570 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 210 L410 210 L410 170" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M160 250 L160 290 L320 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="70" y="170" width="180" height="80" rx="0" fill="#CBB92E"/>
+<rect x="72" y="180" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="219" text-anchor="middle" font-size="16" font-weight="bold">winit event</text>
+<rect x="320" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="322" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="410" y="131" text-anchor="middle" font-size="16" font-weight="bold">Input tracker</text>
+<text x="410" y="149" text-anchor="middle" font-size="13">every button, scroll</text>
+<rect x="320" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="322" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="410" y="291" text-anchor="middle" font-size="16" font-weight="bold">Pointer</text>
+<text x="410" y="309" text-anchor="middle" font-size="13">left button, regions</text>
+<rect x="570" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="572" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="660" y="131" text-anchor="middle" font-size="16" font-weight="bold">app.input</text>
+<text x="660" y="149" text-anchor="middle" font-size="13">raw Input</text>
+<rect x="570" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="572" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="660" y="291" text-anchor="middle" font-size="16" font-weight="bold">app.event</text>
+<text x="660" y="309" text-anchor="middle" font-size="13">UiEvent, clicks</text>
+<path d="M40 406h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="411" text-anchor="start" font-size="13">Call</text>
+</svg>

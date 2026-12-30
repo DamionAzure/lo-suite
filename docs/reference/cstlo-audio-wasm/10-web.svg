@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 450" width="730" height="450" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="730" height="450" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Sound in a web page</text>
+<path d="M110.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M280.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M450.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M620.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M110.0 156H280.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M280.0 198H450.0" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<path d="M450.0 240H620.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M620.0 282H450.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M110.0 324H280.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M280.0 366H450.0" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<rect x="176.375" y="136" width="37.25" height="16" fill="#F7F7F2"/>
+<text x="195" y="148" text-anchor="middle" font-size="13">start</text>
+<rect x="313.485" y="178" width="103.03" height="16" fill="#F7F7F2"/>
+<text x="365" y="190" text-anchor="middle" font-size="13">load the module</text>
+<rect x="485.825" y="220" width="98.35" height="16" fill="#F7F7F2"/>
+<text x="535" y="232" text-anchor="middle" font-size="13">render a block</text>
+<rect x="470.68" y="262" width="128.64" height="16" fill="#F7F7F2"/>
+<text x="535" y="274" text-anchor="middle" font-size="13">samples in memory</text>
+<rect x="138.285" y="304" width="113.43" height="16" fill="#F7F7F2"/>
+<text x="195" y="316" text-anchor="middle" font-size="13">change the music</text>
+<rect x="333.96" y="346" width="62.08" height="16" fill="#F7F7F2"/>
+<text x="365" y="358" text-anchor="middle" font-size="13">message</text>
+<rect x="40.0" y="68" width="140" height="50" rx="0" fill="#76A77B"/>
+<rect x="42.0" y="78" width="136" height="38" rx="0" fill="#fff"/>
+<text x="110" y="102" text-anchor="middle" font-size="16" font-weight="bold">Page</text>
+<rect x="210.0" y="68" width="140" height="50" rx="0" fill="#76A77B"/>
+<rect x="212.0" y="78" width="136" height="38" rx="0" fill="#fff"/>
+<text x="280" y="102" text-anchor="middle" font-size="16" font-weight="bold">lo-audio.js</text>
+<rect x="380.0" y="68" width="140" height="50" rx="0" fill="#76A77B"/>
+<rect x="382.0" y="78" width="136" height="38" rx="0" fill="#fff"/>
+<text x="450" y="102" text-anchor="middle" font-size="16" font-weight="bold">worklet.js</text>
+<rect x="550.0" y="68" width="140" height="50" rx="0" fill="#76A77B"/>
+<rect x="552.0" y="78" width="136" height="38" rx="0" fill="#fff"/>
+<text x="620" y="102" text-anchor="middle" font-size="16" font-weight="bold">wasm engine</text>
+<path d="M40 428h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="433" text-anchor="start" font-size="13">Call or return</text>
+<path d="M197.54000000000002 428h40" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="245.54" y="433" text-anchor="start" font-size="13">Message</text>
+<text x="323.62" y="433" text-anchor="start" font-size="13">Time runs downward.</text>
+</svg>

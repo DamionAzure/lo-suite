@@ -20,6 +20,8 @@ pub struct Memory {
     seen: i64,
     /// Most balls caught in one game.
     pub best_catch: u32,
+    /// The 3D model it is wearing instead of its own shape.
+    pub model: Option<std::path::PathBuf>,
     settings: Settings,
     dirty: bool,
 }
@@ -49,7 +51,9 @@ impl Memory {
         let mut care = Care { full: need("full", d.full), energy: need("energy", d.energy), happy: need("happy", d.happy) };
         let seen = settings.get_i64("seen").unwrap_or(now);
         care.away(now.saturating_sub(seen));
+        let model = get("model").filter(|v| !v.is_empty()).map(std::path::PathBuf::from);
         Memory {
+            model,
             care,
             seen: now,
             best_catch: nonneg("best_catch") as u32,
@@ -116,6 +120,13 @@ impl Memory {
         }
     }
 
+    pub fn set_model(&mut self, model: Option<std::path::PathBuf>) {
+        if model != self.model {
+            self.model = model;
+            self.dirty = true;
+        }
+    }
+
     pub fn is_dirty(&self) -> bool {
         self.dirty
     }
@@ -140,6 +151,12 @@ impl Memory {
         s.set("happy", self.care.happy);
         s.set("seen", self.seen);
         s.set("best_catch", self.best_catch);
+        match &self.model {
+            Some(m) => {
+                s.set("model", m.display());
+            }
+            None => s.remove("model"),
+        }
         if s.save().is_ok() {
             self.dirty = false;
         }

@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="640" fill="#F7F7F2"/>
+<text x="40" y="46" text-anchor="start" font-size="26" font-weight="bold">What affects what</text>
+<text x="201" y="116" text-anchor="middle" font-size="15" font-weight="bold">Bodies</text>
+<text x="303" y="116" text-anchor="middle" font-size="15" font-weight="bold">Ropes</text>
+<text x="405" y="116" text-anchor="middle" font-size="15" font-weight="bold">Water</text>
+<text x="507" y="116" text-anchor="middle" font-size="15" font-weight="bold">Fire</text>
+<text x="609" y="116" text-anchor="middle" font-size="15" font-weight="bold">Smoke</text>
+<text x="711" y="116" text-anchor="middle" font-size="15" font-weight="bold">Fog</text>
+<text x="813" y="116" text-anchor="middle" font-size="15" font-weight="bold">Ground</text>
+<text x="507" y="82" text-anchor="middle" font-size="14">acts on</text>
+<text x="40" y="116" text-anchor="start" font-size="15" font-weight="bold">This</text>
+<text x="40" y="166" text-anchor="start" font-size="16" font-weight="bold">Wind</text>
+<rect x="153" y="133" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="153" y="133" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="201" y="166" text-anchor="middle" font-size="13">push</text>
+<rect x="255" y="133" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="255" y="133" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="303" y="166" text-anchor="middle" font-size="13">sway</text>
+<rect x="357" y="133" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="357" y="133" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="405" y="166" text-anchor="middle" font-size="13">waves</text>
+<rect x="459" y="133" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="459" y="133" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="507" y="166" text-anchor="middle" font-size="13">spreads</text>
+<rect x="561" y="133" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="561" y="133" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="609" y="166" text-anchor="middle" font-size="13">carries</text>
+<rect x="663" y="133" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="663" y="133" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="711" y="166" text-anchor="middle" font-size="13">thins</text>
+<rect x="765" y="133" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="765" y="133" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="813" y="166" text-anchor="middle" font-size="13">spreads fire</text>
+<text x="40" y="228" text-anchor="start" font-size="16" font-weight="bold">Water</text>
+<rect x="153" y="195" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="153" y="195" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="201" y="228" text-anchor="middle" font-size="13">floats</text>
+<rect x="255" y="195" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="255" y="195" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="303" y="228" text-anchor="middle" font-size="13">bears up</text>
+<rect x="357" y="195" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="357" y="195" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="459" y="195" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="459" y="195" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="507" y="228" text-anchor="middle" font-size="13">puts out</text>
+<rect x="561" y="195" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="561" y="195" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="663" y="195" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="663" y="195" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="711" y="228" text-anchor="middle" font-size="13">thickens</text>
+<rect x="765" y="195" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="765" y="195" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="813" y="228" text-anchor="middle" font-size="13">wets, melts</text>
+<text x="40" y="290" text-anchor="start" font-size="16" font-weight="bold">Rain</text>
+<rect x="153" y="257" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="153" y="257" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="255" y="257" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="255" y="257" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="357" y="257" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="357" y="257" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="405" y="290" text-anchor="middle" font-size="13">pools</text>
+<rect x="459" y="257" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="459" y="257" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="507" y="290" text-anchor="middle" font-size="13">puts out</text>
+<rect x="561" y="257" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="561" y="257" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="609" y="290" text-anchor="middle" font-size="13">thins</text>
+<rect x="663" y="257" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="663" y="257" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="765" y="257" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="765" y="257" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="813" y="290" text-anchor="middle" font-size="13">soaks</text>
+<text x="40" y="352" text-anchor="start" font-size="16" font-weight="bold">Fire</text>
+<rect x="153" y="319" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="153" y="319" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="201" y="352" text-anchor="middle" font-size="13">consumes</text>
+<rect x="255" y="319" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="255" y="319" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="303" y="352" text-anchor="middle" font-size="13">burns through</text>
+<rect x="357" y="319" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="357" y="319" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="459" y="319" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="459" y="319" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="507" y="352" text-anchor="middle" font-size="13">spreads</text>
+<rect x="561" y="319" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="561" y="319" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="663" y="319" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="663" y="319" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="711" y="352" text-anchor="middle" font-size="13">clears</text>
+<rect x="765" y="319" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="765" y="319" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="813" y="352" text-anchor="middle" font-size="13">lights grass</text>
+<text x="40" y="414" text-anchor="start" font-size="16" font-weight="bold">Steam</text>
+<rect x="153" y="381" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="153" y="381" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="201" y="414" text-anchor="middle" font-size="13">jet pushes</text>
+<rect x="255" y="381" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="255" y="381" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="357" y="381" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="357" y="381" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="459" y="381" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="459" y="381" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="561" y="381" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="561" y="381" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="609" y="414" text-anchor="middle" font-size="13">adds puffs</text>
+<rect x="663" y="381" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="663" y="381" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="765" y="381" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="765" y="381" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="40" y="476" text-anchor="start" font-size="16" font-weight="bold">Bodies</text>
+<rect x="153" y="443" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="153" y="443" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="201" y="476" text-anchor="middle" font-size="13">collide</text>
+<rect x="255" y="443" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="255" y="443" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="303" y="476" text-anchor="middle" font-size="13">hang from</text>
+<rect x="357" y="443" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="357" y="443" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="405" y="476" text-anchor="middle" font-size="13">stir</text>
+<rect x="459" y="443" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="459" y="443" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="507" y="476" text-anchor="middle" font-size="13">fuel</text>
+<rect x="561" y="443" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="561" y="443" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="663" y="443" width="96" height="56" fill="none" opacity=".28"/>
+<rect x="663" y="443" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<rect x="765" y="443" width="96" height="56" fill="#76A77B" opacity=".28"/>
+<rect x="765" y="443" width="96" height="56" fill="none" stroke="#9AA0A6"/>
+<text x="813" y="476" text-anchor="middle" font-size="13">tear, press</text>
+<text x="40" y="617" text-anchor="start" font-size="13">Filled, with a word: the row acts on the column. Empty: no effect.</text>
+</svg>

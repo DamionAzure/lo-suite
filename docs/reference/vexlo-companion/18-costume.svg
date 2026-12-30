@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 590" width="880" height="590" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="880" height="590" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">How a pet is drawn</text>
+<path d="M270 290 L340 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M540 290 L610 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M170 250 L170 130 L340 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M170 330 L170 450 L340 450" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M540 130 L710 130 L710 250" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M540 450 L710 450 L710 330" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="70" y="250" width="200" height="80" rx="0" fill="#F5614F"/>
+<rect x="72" y="260" width="196" height="68" rx="0" fill="#fff"/>
+<text x="170" y="291" text-anchor="middle" font-size="16" font-weight="bold">Pet</text>
+<text x="170" y="309" text-anchor="middle" font-size="13">behaviour only</text>
+<rect x="340" y="90" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="342" y="100" width="196" height="68" rx="0" fill="#fff"/>
+<text x="440" y="131" text-anchor="middle" font-size="16" font-weight="bold">Own shapes</text>
+<text x="440" y="149" text-anchor="middle" font-size="13">pet_look.rs</text>
+<rect x="340" y="250" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="342" y="260" width="196" height="68" rx="0" fill="#fff"/>
+<text x="440" y="291" text-anchor="middle" font-size="16" font-weight="bold">Model pet</text>
+<text x="440" y="309" text-anchor="middle" font-size="13">.glb or .gltf</text>
+<rect x="340" y="410" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="342" y="420" width="196" height="68" rx="0" fill="#fff"/>
+<text x="440" y="451" text-anchor="middle" font-size="16" font-weight="bold">Sprite pet</text>
+<text x="440" y="469" text-anchor="middle" font-size="13">Codex or WindowPet</text>
+<rect x="610" y="250" width="200" height="80" rx="0" fill="#76A77B"/>
+<rect x="612" y="260" width="196" height="68" rx="0" fill="#fff"/>
+<text x="710" y="299" text-anchor="middle" font-size="16" font-weight="bold">See-through window</text>
+<path d="M40 566h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="571" text-anchor="start" font-size="13">Drawn as</text>
+</svg>

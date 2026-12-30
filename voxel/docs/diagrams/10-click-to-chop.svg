@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="600" fill="#F7F7F2"/>
+<text x="40" y="46" text-anchor="start" font-size="26" font-weight="bold">Sequence: a click chops the tree in Woodcut</text>
+<path d="M100 140V540" stroke="#9AA0A6" stroke-width="2" fill="none"/>
+<path d="M275 140V540" stroke="#9AA0A6" stroke-width="2" fill="none"/>
+<path d="M450 140V540" stroke="#9AA0A6" stroke-width="2" fill="none"/>
+<path d="M625 140V540" stroke="#9AA0A6" stroke-width="2" fill="none"/>
+<path d="M800 140V540" stroke="#9AA0A6" stroke-width="2" fill="none"/>
+<path d="M100 185 L275 185" fill="none" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<path d="M275 225 L450 225" fill="none" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<path d="M450 265 L625 265" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M625 305 L450 305" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M450 345 L800 345" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M450 400 L800 400" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M450 445 L625 445" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M450 485 L275 485" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M275 525 L100 525" fill="none" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<rect x="167" y="166" width="41" height="16" fill="#F7F7F2"/>
+<text x="187.5" y="178" text-anchor="middle" font-size="13">click</text>
+<rect x="318.9" y="206" width="87.2" height="16" fill="#F7F7F2"/>
+<text x="362.5" y="218" text-anchor="middle" font-size="13">event(Press)</text>
+<rect x="490.6" y="246" width="93.8" height="16" fill="#F7F7F2"/>
+<text x="537.5" y="258" text-anchor="middle" font-size="13">pick_at(x, y)</text>
+<rect x="487.3" y="286" width="100.4" height="16" fill="#F7F7F2"/>
+<text x="537.5" y="298" text-anchor="middle" font-size="13">body and voxel</text>
+<rect x="651.9" y="326" width="120.2" height="16" fill="#F7F7F2"/>
+<text x="712" y="338" text-anchor="middle" font-size="13">chop(body, voxel)</text>
+<rect x="541.8" y="381" width="166.4" height="16" fill="#F7F7F2"/>
+<text x="625" y="393" text-anchor="middle" font-size="13">tick() 30 times a second</text>
+<rect x="487.3" y="426" width="100.4" height="16" fill="#F7F7F2"/>
+<text x="537.5" y="438" text-anchor="middle" font-size="13">draw the Scene</text>
+<rect x="315.6" y="466" width="93.8" height="16" fill="#F7F7F2"/>
+<text x="362.5" y="478" text-anchor="middle" font-size="13">stream pixels</text>
+<rect x="153.8" y="506" width="67.4" height="16" fill="#F7F7F2"/>
+<text x="187.5" y="518" text-anchor="middle" font-size="13">new frame</text>
+<rect x="30" y="80" width="140" height="60" rx="0" fill="#4896BC"/>
+<rect x="32" y="94" width="136" height="44" rx="0" fill="#fff"/>
+<text x="100" y="122.5" text-anchor="middle" font-size="18" font-weight="bold">Player</text>
+<rect x="205" y="80" width="140" height="60" rx="0" fill="#CBB92E"/>
+<rect x="207" y="94" width="136" height="44" rx="0" fill="#fff"/>
+<text x="275" y="122.5" text-anchor="middle" font-size="18" font-weight="bold">vexlo</text>
+<rect x="380" y="80" width="140" height="60" rx="0" fill="#76A77B"/>
+<rect x="382" y="94" width="136" height="44" rx="0" fill="#fff"/>
+<text x="450" y="122.5" text-anchor="middle" font-size="18" font-weight="bold">App</text>
+<rect x="555" y="80" width="140" height="60" rx="0" fill="#506484"/>
+<rect x="557" y="94" width="136" height="44" rx="0" fill="#fff"/>
+<text x="625" y="122.5" text-anchor="middle" font-size="18" font-weight="bold">Canvas</text>
+<rect x="730" y="80" width="140" height="60" rx="0" fill="#F5614F"/>
+<rect x="732" y="94" width="136" height="44" rx="0" fill="#fff"/>
+<text x="800" y="122.5" text-anchor="middle" font-size="18" font-weight="bold">Yard rules</text>
+<path d="M40 572h44" stroke="#22303C" stroke-width="2.5"/>
+<text x="92" y="577" text-anchor="start" font-size="13">Call or return</text>
+<path d="M208 572h44" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="260" y="577" text-anchor="start" font-size="13">Event or display</text>
+<text x="390" y="577" text-anchor="start" font-size="13">Time runs downward.</text>
+</svg>

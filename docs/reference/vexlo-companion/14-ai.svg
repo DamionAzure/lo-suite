@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 930 580" width="930" height="580" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="930" height="580" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Asking the AI</text>
+<path d="M100.0 118V522" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M290.0 118V522" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M480.0 118V522" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M670.0 118V522" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M100.0 156H290.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M290.0 198H480.0" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<path d="M480.0 240H670.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M670.0 282H480.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M480.0 324H290.0" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<path d="M290.0 366H100.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M290.0 408H100.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M100.0 450H290.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M290.0 480h28v18h-24" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="160.125" y="136" width="69.75" height="16" fill="#F7F7F2"/>
+<text x="195" y="148" text-anchor="middle" font-size="13">a question</text>
+<rect x="317.3" y="178" width="135.4" height="16" fill="#F7F7F2"/>
+<text x="385" y="190" text-anchor="middle" font-size="13">request, key on stdin</text>
+<rect x="548.9" y="220" width="52.2" height="16" fill="#F7F7F2"/>
+<text x="575" y="232" text-anchor="middle" font-size="13">HTTPS</text>
+<rect x="554.75" y="262" width="40.5" height="16" fill="#F7F7F2"/>
+<text x="575" y="274" text-anchor="middle" font-size="13">reply</text>
+<rect x="307.875" y="304" width="154.25" height="16" fill="#F7F7F2"/>
+<text x="385" y="316" text-anchor="middle" font-size="13">picked up by a later tick</text>
+<rect x="170.85" y="346" width="48.3" height="16" fill="#F7F7F2"/>
+<text x="195" y="358" text-anchor="middle" font-size="13">says it</text>
+<rect x="122.49" y="388" width="145.02" height="16" fill="#F7F7F2"/>
+<text x="195" y="400" text-anchor="middle" font-size="13">a RUN: line? asks first</text>
+<rect x="180.275" y="430" width="29.45" height="16" fill="#F7F7F2"/>
+<text x="195" y="442" text-anchor="middle" font-size="13">yes</text>
+<rect x="40.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="42.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="100" y="102" text-anchor="middle" font-size="16" font-weight="bold">You</text>
+<rect x="230.0" y="68" width="120" height="50" rx="0" fill="#F5614F"/>
+<rect x="232.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="290" y="102" text-anchor="middle" font-size="16" font-weight="bold">Pet</text>
+<rect x="420.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="422.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="480" y="102" text-anchor="middle" font-size="16" font-weight="bold">curl</text>
+<rect x="610.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="612.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="670" y="102" text-anchor="middle" font-size="16" font-weight="bold">AI service</text>
+<text x="326" y="492" text-anchor="start" font-size="13">runs it, if the Book allows</text>
+<path d="M40 554h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="559" text-anchor="start" font-size="13">Call or return</text>
+<path d="M197.54000000000002 554h40" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="245.54" y="559" text-anchor="start" font-size="13">Not waited for</text>
+<text x="355.86" y="559" text-anchor="start" font-size="13">Time runs downward.</text>
+</svg>

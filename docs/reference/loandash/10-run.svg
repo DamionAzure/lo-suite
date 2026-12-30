@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 970 450" width="970" height="450" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="970" height="450" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Opening a file</text>
+<path d="M100.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M300.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M500.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M700.0 118V396" stroke="#9AA0A6" stroke-width="2"/>
+<path d="M100.0 156H300.0" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<path d="M300.0 198H500.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M500.0 228h28v18h-24" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M500.0 282H700.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M500.0 324H300.0" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M300.0 366H100.0" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<rect x="162.59" y="136" width="74.82" height="16" fill="#F7F7F2"/>
+<text x="200" y="148" text-anchor="middle" font-size="13">a CSV path</text>
+<rect x="363.5" y="178" width="73" height="16" fill="#F7F7F2"/>
+<text x="400" y="190" text-anchor="middle" font-size="13">run python</text>
+<rect x="552.45" y="262" width="95.1" height="16" fill="#F7F7F2"/>
+<text x="600" y="274" text-anchor="middle" font-size="13">train or score</text>
+<rect x="349.07" y="304" width="101.86" height="16" fill="#F7F7F2"/>
+<text x="400" y="316" text-anchor="middle" font-size="13">JSON on stdout</text>
+<rect x="137.825" y="346" width="124.35" height="16" fill="#F7F7F2"/>
+<text x="200" y="358" text-anchor="middle" font-size="13">result on a channel</text>
+<rect x="40.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="42.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="100" y="102" text-anchor="middle" font-size="16" font-weight="bold">Window</text>
+<rect x="240.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="242.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="300" y="102" text-anchor="middle" font-size="16" font-weight="bold">Thread</text>
+<rect x="440.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="442.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="500" y="102" text-anchor="middle" font-size="16" font-weight="bold">analyze.py</text>
+<rect x="640.0" y="68" width="120" height="50" rx="0" fill="#76A77B"/>
+<rect x="642.0" y="78" width="116" height="38" rx="0" fill="#fff"/>
+<text x="700" y="102" text-anchor="middle" font-size="16" font-weight="bold">model.py</text>
+<text x="536" y="240" text-anchor="start" font-size="13">clean, then SQL in memory</text>
+<path d="M40 428h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="433" text-anchor="start" font-size="13">Call or return</text>
+<path d="M197.54000000000002 428h40" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="245.54" y="433" text-anchor="start" font-size="13">Does not wait</text>
+<text x="351.96" y="433" text-anchor="start" font-size="13">Time runs downward.</text>
+</svg>

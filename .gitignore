@@ -14,3 +14,6 @@ texlo-data/
 *.log
 .DS_Store
 Thumbs.db
+
+# written by Tauri when the sample app is built
+link/tauri-example/src-tauri/gen/

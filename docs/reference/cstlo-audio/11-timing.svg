@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 330" width="450" height="330" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="450" height="330" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">When a change is heard</text>
+<text x="40" y="86" text-anchor="start" font-size="15" font-weight="bold">Request</text>
+<text x="230" y="86" text-anchor="middle" font-size="14" font-weight="bold">Starts on</text>
+<text x="350" y="86" text-anchor="middle" font-size="14" font-weight="bold">How</text>
+<text x="40" y="125" text-anchor="start" font-size="14" font-weight="bold">Another track</text>
+<rect x="172" y="102" width="116" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="172" y="102" width="116" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="230" y="125" text-anchor="middle" font-size="13">next bar or beat</text>
+<rect x="292" y="102" width="116" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="292" y="102" width="116" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="350" y="125" text-anchor="middle" font-size="13">crossfade</text>
+<text x="40" y="165" text-anchor="start" font-size="14" font-weight="bold">Layer change</text>
+<rect x="172" y="142" width="116" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="172" y="142" width="116" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="230" y="165" text-anchor="middle" font-size="13">next beat</text>
+<rect x="292" y="142" width="116" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="292" y="142" width="116" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="350" y="165" text-anchor="middle" font-size="13">fade</text>
+<text x="40" y="205" text-anchor="start" font-size="14" font-weight="bold">Stinger</text>
+<rect x="172" y="182" width="116" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="172" y="182" width="116" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="230" y="205" text-anchor="middle" font-size="13">next beat</text>
+<rect x="292" y="182" width="116" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="292" y="182" width="116" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="350" y="205" text-anchor="middle" font-size="13">plays once</text>
+<text x="40" y="245" text-anchor="start" font-size="14" font-weight="bold">Sound effect</text>
+<rect x="172" y="222" width="116" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="172" y="222" width="116" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="230" y="245" text-anchor="middle" font-size="13">at once</text>
+<rect x="292" y="222" width="116" height="36" fill="#76A77B" opacity=".25"/>
+<rect x="292" y="222" width="116" height="36" fill="none" stroke="#9AA0A6"/>
+<text x="350" y="245" text-anchor="middle" font-size="13">plays once</text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 590" width="1280" height="590" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1280" height="590" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Editor and command line share one command language</text>
+<path d="M250 130 L310 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M730 290 L790 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M970 290 L1030 290" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M490 130 L640 130 L640 250" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M250 450 L640 450 L640 330" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="70" y="90" width="180" height="80" rx="0" fill="#4896BC"/>
+<rect x="72" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="131" text-anchor="middle" font-size="16" font-weight="bold">Editor</text>
+<text x="160" y="149" text-anchor="middle" font-size="13">keys and mouse</text>
+<rect x="70" y="410" width="180" height="80" rx="0" fill="#4896BC"/>
+<rect x="72" y="420" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="451" text-anchor="middle" font-size="16" font-weight="bold">process</text>
+<text x="160" y="469" text-anchor="middle" font-size="13">from a script</text>
+<rect x="310" y="90" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="312" y="100" width="176" height="68" rx="0" fill="#fff"/>
+<text x="400" y="131" text-anchor="middle" font-size="16" font-weight="bold">Editor state</text>
+<text x="400" y="149" text-anchor="middle" font-size="13">undo and redo</text>
+<rect x="550" y="250" width="180" height="80" rx="0" fill="#F5614F"/>
+<rect x="552" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="640" y="291" text-anchor="middle" font-size="16" font-weight="bold">command::apply</text>
+<text x="640" y="309" text-anchor="middle" font-size="13">flip, resize, trim</text>
+<rect x="790" y="250" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="792" y="260" width="176" height="68" rx="0" fill="#fff"/>
+<text x="880" y="291" text-anchor="middle" font-size="16" font-weight="bold">SpriteArt</text>
+<text x="880" y="309" text-anchor="middle" font-size="13">frames, palette</text>
+<path d="M1030 260v60c0 14 180 14 180 0v-60" fill="#fff" stroke="#506484" stroke-width="3"/>
+<ellipse cx="1120.0" cy="260" rx="90.0" ry="10" fill="#506484"/>
+<text x="1120" y="296" text-anchor="middle" font-size="16" font-weight="bold">.cspr file</text>
+<text x="1120" y="314" text-anchor="middle" font-size="13">or PNG sheet</text>
+<path d="M40 566h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="571" text-anchor="start" font-size="13">Call</text>
+</svg>

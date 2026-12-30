@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 530" width="1250" height="530" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1250" height="530" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Who calls whom while playing</text>
+<path d="M250 210 L380 210" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M560 210 L690 210" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M1000 210 L870 210" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M560 390 L780 390 L780 250" fill="none" stroke="#22303C" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<rect x="604.75" y="191" width="40.5" height="16" fill="#F7F7F2"/>
+<text x="625" y="203" text-anchor="middle" font-size="13">locks</text>
+<rect x="887.385" y="191" width="95.23" height="16" fill="#F7F7F2"/>
+<text x="935" y="203" text-anchor="middle" font-size="13">asks for more</text>
+<rect x="631.81" y="371" width="76.38" height="16" fill="#F7F7F2"/>
+<text x="670" y="383" text-anchor="middle" font-size="13">FileSource</text>
+<rect x="70" y="170" width="180" height="80" rx="0" fill="#4896BC"/>
+<rect x="72" y="180" width="176" height="68" rx="0" fill="#fff"/>
+<text x="160" y="211" text-anchor="middle" font-size="16" font-weight="bold">Game thread</text>
+<text x="160" y="229" text-anchor="middle" font-size="13">play, intensity</text>
+<rect x="380" y="170" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="382" y="180" width="176" height="68" rx="0" fill="#fff"/>
+<text x="470" y="211" text-anchor="middle" font-size="16" font-weight="bold">Music</text>
+<text x="470" y="229" text-anchor="middle" font-size="13">cheap to clone</text>
+<rect x="690" y="170" width="180" height="80" rx="0" fill="#F5614F"/>
+<rect x="692" y="180" width="176" height="68" rx="0" fill="#fff"/>
+<text x="780" y="211" text-anchor="middle" font-size="16" font-weight="bold">Engine</text>
+<text x="780" y="229" text-anchor="middle" font-size="13">counts frames</text>
+<rect x="1000" y="170" width="180" height="80" rx="0" fill="#CBB92E"/>
+<rect x="1002" y="180" width="176" height="68" rx="0" fill="#fff"/>
+<text x="1090" y="211" text-anchor="middle" font-size="16" font-weight="bold">Audio backend</text>
+<text x="1090" y="229" text-anchor="middle" font-size="13">its own thread</text>
+<rect x="380" y="350" width="180" height="80" rx="0" fill="#76A77B"/>
+<rect x="382" y="360" width="176" height="68" rx="0" fill="#fff"/>
+<text x="470" y="391" text-anchor="middle" font-size="16" font-weight="bold">Decoder thread</text>
+<text x="470" y="409" text-anchor="middle" font-size="13">a few seconds ahead</text>
+<path d="M40 506h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="511" text-anchor="start" font-size="13">Call</text>
+<path d="M135.79 506h40" stroke="#22303C" stroke-width="2.5" stroke-dasharray="8 6"/>
+<text x="183.79" y="511" text-anchor="start" font-size="13">Fed ahead of time</text>
+</svg>

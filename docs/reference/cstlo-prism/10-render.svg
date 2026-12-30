@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" width="1200" height="410" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1200" height="410" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">One rendered frame</text>
+<path d="M1020 170 L1020 230" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M290 130 L350 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M570 130 L630 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M850 130 L910 130" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M910 270 L850 270" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M630 270 L570 270" fill="none" stroke="#22303C" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="70" y="90" width="220" height="80" rx="0" fill="#76A77B"/>
+<rect x="72" y="100" width="216" height="68" rx="0" fill="#fff"/>
+<text x="180" y="131" text-anchor="middle" font-size="16" font-weight="bold">Build triangles</text>
+<text x="180" y="149" text-anchor="middle" font-size="13">transform, clip</text>
+<rect x="350" y="90" width="220" height="80" rx="0" fill="#76A77B"/>
+<rect x="352" y="100" width="216" height="68" rx="0" fill="#fff"/>
+<text x="460" y="131" text-anchor="middle" font-size="16" font-weight="bold">Order</text>
+<text x="460" y="149" text-anchor="middle" font-size="13">solid, then see-through far first</text>
+<rect x="630" y="90" width="220" height="80" rx="0" fill="#76A77B"/>
+<rect x="632" y="100" width="216" height="68" rx="0" fill="#fff"/>
+<text x="740" y="131" text-anchor="middle" font-size="16" font-weight="bold">Shadow maps</text>
+<text x="740" y="149" text-anchor="middle" font-size="13">per light</text>
+<rect x="910" y="90" width="220" height="80" rx="0" fill="#F5614F"/>
+<rect x="912" y="100" width="216" height="68" rx="0" fill="#fff"/>
+<text x="1020" y="131" text-anchor="middle" font-size="16" font-weight="bold">Fill in bands</text>
+<text x="1020" y="149" text-anchor="middle" font-size="13">one thread each</text>
+<rect x="910" y="230" width="220" height="80" rx="0" fill="#76A77B"/>
+<rect x="912" y="240" width="216" height="68" rx="0" fill="#fff"/>
+<text x="1020" y="271" text-anchor="middle" font-size="16" font-weight="bold">Occlusion, bloom</text>
+<text x="1020" y="289" text-anchor="middle" font-size="13">if switched on</text>
+<rect x="630" y="230" width="220" height="80" rx="0" fill="#76A77B"/>
+<rect x="632" y="240" width="216" height="68" rx="0" fill="#fff"/>
+<text x="740" y="271" text-anchor="middle" font-size="16" font-weight="bold">Gizmos</text>
+<text x="740" y="289" text-anchor="middle" font-size="13">debug lines</text>
+<rect x="350" y="230" width="220" height="80" rx="0" fill="#76A77B"/>
+<rect x="352" y="240" width="216" height="68" rx="0" fill="#fff"/>
+<text x="460" y="271" text-anchor="middle" font-size="16" font-weight="bold">Average down</text>
+<text x="460" y="289" text-anchor="middle" font-size="13">supersampling</text>
+<path d="M40 386h40" stroke="#22303C" stroke-width="2.5"/>
+<text x="88" y="391" text-anchor="start" font-size="13">Then</text>
+</svg>

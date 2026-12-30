@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 530" width="1080" height="530" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1080" height="530" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">Countant: a VarLed viewer: what is in it</text>
+<rect x="30" y="70" width="1020" height="136" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="92" text-anchor="start" font-size="14" font-weight="bold">App</text>
+<rect x="30" y="226" width="1020" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="248" text-anchor="start" font-size="14" font-weight="bold">Examples and tests</text>
+<rect x="50" y="104" width="230" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="114" width="226" height="68" rx="0" fill="#fff"/>
+<text x="165" y="145" text-anchor="middle" font-size="16" font-weight="bold">main.rs</text>
+<text x="165" y="163" text-anchor="middle" font-size="13">Opens a region</text>
+<rect x="300" y="104" width="230" height="80" rx="0" fill="#76A77B"/>
+<rect x="302" y="114" width="226" height="68" rx="0" fill="#fff"/>
+<text x="415" y="145" text-anchor="middle" font-size="16" font-weight="bold">lib.rs</text>
+<text x="415" y="163" text-anchor="middle" font-size="13">The window</text>
+<rect x="550" y="104" width="230" height="80" rx="0" fill="#76A77B"/>
+<rect x="552" y="114" width="226" height="68" rx="0" fill="#fff"/>
+<text x="665" y="145" text-anchor="middle" font-size="16" font-weight="bold">model.rs</text>
+<text x="665" y="163" text-anchor="middle" font-size="13">Region data, no window code</text>
+<rect x="800" y="104" width="230" height="80" rx="0" fill="#76A77B"/>
+<rect x="802" y="114" width="226" height="68" rx="0" fill="#fff"/>
+<text x="915" y="145" text-anchor="middle" font-size="16" font-weight="bold">varled.rs</text>
+<text x="915" y="163" text-anchor="middle" font-size="13">Loads VarLed, read only</text>
+<rect x="50" y="260" width="230" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="270" width="226" height="68" rx="0" fill="#fff"/>
+<text x="165" y="301" text-anchor="middle" font-size="16" font-weight="bold">countant_shot/main.rs</text>
+<text x="165" y="319" text-anchor="middle" font-size="13">A picture, made-up data</text>
+<rect x="300" y="260" width="230" height="80" rx="0" fill="#76A77B"/>
+<rect x="302" y="270" width="226" height="68" rx="0" fill="#fff"/>
+<text x="415" y="301" text-anchor="middle" font-size="16" font-weight="bold">countant_shot/render.rs</text>
+<text x="415" y="319" text-anchor="middle" font-size="13">CPU renderer for it</text>
+<rect x="550" y="260" width="230" height="80" rx="0" fill="#76A77B"/>
+<rect x="552" y="270" width="226" height="68" rx="0" fill="#fff"/>
+<text x="665" y="301" text-anchor="middle" font-size="16" font-weight="bold">ui.rs</text>
+<text x="665" y="319" text-anchor="middle" font-size="13">Window drawn headlessly</text>
+<rect x="800" y="260" width="230" height="80" rx="0" fill="#76A77B"/>
+<rect x="802" y="270" width="226" height="68" rx="0" fill="#fff"/>
+<text x="915" y="301" text-anchor="middle" font-size="16" font-weight="bold">load.rs</text>
+<text x="915" y="319" text-anchor="middle" font-size="13">Loading decisions</text>
+<rect x="50" y="360" width="230" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="370" width="226" height="68" rx="0" fill="#fff"/>
+<text x="165" y="401" text-anchor="middle" font-size="16" font-weight="bold">live.rs</text>
+<text x="165" y="419" text-anchor="middle" font-size="13">Against the real library</text>
+</svg>

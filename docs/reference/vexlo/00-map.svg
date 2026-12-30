@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 880" width="1120" height="880" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="1120" height="880" fill="#F7F7F2"/>
+<text x="40" y="42" text-anchor="start" font-size="24" font-weight="bold">vexlo: the window library: what is in it</text>
+<rect x="30" y="70" width="1060" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="92" text-anchor="start" font-size="14" font-weight="bold">App and input</text>
+<rect x="30" y="326" width="1060" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="348" text-anchor="start" font-size="14" font-weight="bold">Desktop services</text>
+<rect x="30" y="582" width="1060" height="236" fill="none" stroke="#9AA0A6" stroke-width="2"/>
+<text x="42" y="604" text-anchor="start" font-size="14" font-weight="bold">CPU rendering (src/cpu)</text>
+<rect x="50" y="104" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="114" width="236" height="68" rx="0" fill="#fff"/>
+<text x="170" y="145" text-anchor="middle" font-size="16" font-weight="bold">lib.rs</text>
+<text x="170" y="163" text-anchor="middle" font-size="13">What is exported</text>
+<rect x="310" y="104" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="312" y="114" width="236" height="68" rx="0" fill="#fff"/>
+<text x="430" y="145" text-anchor="middle" font-size="16" font-weight="bold">app.rs</text>
+<text x="430" y="163" text-anchor="middle" font-size="13">Contract between app and shell</text>
+<rect x="570" y="104" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="572" y="114" width="236" height="68" rx="0" fill="#fff"/>
+<text x="690" y="145" text-anchor="middle" font-size="16" font-weight="bold">shell.rs</text>
+<text x="690" y="163" text-anchor="middle" font-size="13">Desktop window (winit)</text>
+<rect x="830" y="104" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="832" y="114" width="236" height="68" rx="0" fill="#fff"/>
+<text x="950" y="145" text-anchor="middle" font-size="16" font-weight="bold">input.rs</text>
+<text x="950" y="163" text-anchor="middle" font-size="13">Pointer logic, any platform</text>
+<rect x="50" y="204" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="214" width="236" height="68" rx="0" fill="#fff"/>
+<text x="170" y="245" text-anchor="middle" font-size="16" font-weight="bold">overlay.rs</text>
+<text x="170" y="263" text-anchor="middle" font-size="13">Pixel drawing over the cells</text>
+<rect x="310" y="204" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="312" y="214" width="236" height="68" rx="0" fill="#fff"/>
+<text x="430" y="245" text-anchor="middle" font-size="16" font-weight="bold">scene3d.rs</text>
+<text x="430" y="263" text-anchor="middle" font-size="13">3D scenes on the GPU</text>
+<rect x="570" y="204" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="572" y="214" width="236" height="68" rx="0" fill="#fff"/>
+<text x="690" y="245" text-anchor="middle" font-size="16" font-weight="bold">demo.rs</text>
+<text x="690" y="263" text-anchor="middle" font-size="13">The demo app</text>
+<rect x="830" y="204" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="832" y="214" width="236" height="68" rx="0" fill="#fff"/>
+<text x="950" y="245" text-anchor="middle" font-size="16" font-weight="bold">main.rs</text>
+<text x="950" y="263" text-anchor="middle" font-size="13">Runs the demo</text>
+<rect x="50" y="360" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="370" width="236" height="68" rx="0" fill="#fff"/>
+<text x="170" y="401" text-anchor="middle" font-size="16" font-weight="bold">bus.rs</text>
+<text x="170" y="419" text-anchor="middle" font-size="13">Message board between programs</text>
+<rect x="310" y="360" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="312" y="370" width="236" height="68" rx="0" fill="#fff"/>
+<text x="430" y="401" text-anchor="middle" font-size="16" font-weight="bold">settings.rs</text>
+<text x="430" y="419" text-anchor="middle" font-size="13">key=value config files</text>
+<rect x="570" y="360" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="572" y="370" width="236" height="68" rx="0" fill="#fff"/>
+<text x="690" y="401" text-anchor="middle" font-size="16" font-weight="bold">tray.rs</text>
+<text x="690" y="419" text-anchor="middle" font-size="13">Tray icon and menu</text>
+<rect x="830" y="360" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="832" y="370" width="236" height="68" rx="0" fill="#fff"/>
+<text x="950" y="401" text-anchor="middle" font-size="16" font-weight="bold">autostart.rs</text>
+<text x="950" y="419" text-anchor="middle" font-size="13">Start at login</text>
+<rect x="50" y="460" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="470" width="236" height="68" rx="0" fill="#fff"/>
+<text x="170" y="501" text-anchor="middle" font-size="16" font-weight="bold">desktop.rs</text>
+<text x="170" y="519" text-anchor="middle" font-size="13">Idle time and pointer</text>
+<rect x="50" y="616" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="626" width="236" height="68" rx="0" fill="#fff"/>
+<text x="170" y="657" text-anchor="middle" font-size="16" font-weight="bold">cpu/mod.rs</text>
+<text x="170" y="675" text-anchor="middle" font-size="13">Drawing without a GPU</text>
+<rect x="310" y="616" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="312" y="626" width="236" height="68" rx="0" fill="#fff"/>
+<text x="430" y="657" text-anchor="middle" font-size="16" font-weight="bold">cpu/grid.rs</text>
+<text x="430" y="675" text-anchor="middle" font-size="13">Ratatui cells with a font</text>
+<rect x="570" y="616" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="572" y="626" width="236" height="68" rx="0" fill="#fff"/>
+<text x="690" y="657" text-anchor="middle" font-size="16" font-weight="bold">cpu/canvas.rs</text>
+<text x="690" y="675" text-anchor="middle" font-size="13">Picture in memory</text>
+<rect x="830" y="616" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="832" y="626" width="236" height="68" rx="0" fill="#fff"/>
+<text x="950" y="657" text-anchor="middle" font-size="16" font-weight="bold">cpu/scene.rs</text>
+<text x="950" y="675" text-anchor="middle" font-size="13">3D scene on the CPU</text>
+<rect x="50" y="716" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="52" y="726" width="236" height="68" rx="0" fill="#fff"/>
+<text x="170" y="757" text-anchor="middle" font-size="16" font-weight="bold">cpu/present.rs</text>
+<text x="170" y="775" text-anchor="middle" font-size="13">To a window via softbuffer</text>
+<rect x="310" y="716" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="312" y="726" width="236" height="68" rx="0" fill="#fff"/>
+<text x="430" y="757" text-anchor="middle" font-size="16" font-weight="bold">cpu/layered.rs</text>
+<text x="430" y="775" text-anchor="middle" font-size="13">See-through on Windows</text>
+<rect x="570" y="716" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="572" y="726" width="236" height="68" rx="0" fill="#fff"/>
+<text x="690" y="757" text-anchor="middle" font-size="16" font-weight="bold">cpu/tests.rs</text>
+<text x="690" y="775" text-anchor="middle" font-size="13">Tests</text>
+<rect x="830" y="716" width="240" height="80" rx="0" fill="#76A77B"/>
+<rect x="832" y="726" width="236" height="68" rx="0" fill="#fff"/>
+<text x="950" y="757" text-anchor="middle" font-size="16" font-weight="bold">overlay_test.rs</text>
+<text x="950" y="775" text-anchor="middle" font-size="13">Dumps the overlay pass</text>
+</svg>

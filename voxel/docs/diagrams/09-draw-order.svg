@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 590" width="900" height="590" font-family="Arial, sans-serif" fill="#22303C" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22303C"/></marker></defs>
+<rect width="900" height="590" fill="#F7F7F2"/>
+<text x="40" y="46" text-anchor="start" font-size="26" font-weight="bold">Drawing: what goes over what</text>
+<path d="M260 145 L340 145" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M560 145 L640 145" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M750 190 L750 260" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M640 305 L560 305" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M340 305 L260 305" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M150 350 L150 420" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M260 465 L340 465" fill="none" stroke="#22303C" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="40" y="100" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="42" y="114" width="216" height="74" rx="0" fill="#fff"/>
+<text x="150" y="149" text-anchor="middle" font-size="18" font-weight="bold">Scene</text>
+<text x="150" y="168" text-anchor="middle" font-size="13">draw_statics, ground, bodies</text>
+<rect x="340" y="100" width="220" height="90" rx="0" fill="#F5614F"/>
+<rect x="342" y="114" width="216" height="74" rx="0" fill="#fff"/>
+<text x="450" y="149" text-anchor="middle" font-size="18" font-weight="bold">Render</text>
+<text x="450" y="168" text-anchor="middle" font-size="13">scene.draw or GpuRenderer</text>
+<rect x="640" y="100" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="642" y="114" width="216" height="74" rx="0" fill="#fff"/>
+<text x="750" y="149" text-anchor="middle" font-size="18" font-weight="bold">Ropes</text>
+<text x="750" y="168" text-anchor="middle" font-size="13">draw_ropes</text>
+<rect x="640" y="260" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="642" y="274" width="216" height="74" rx="0" fill="#fff"/>
+<text x="750" y="309" text-anchor="middle" font-size="18" font-weight="bold">Water</text>
+<text x="750" y="328" text-anchor="middle" font-size="13">water.draw</text>
+<rect x="340" y="260" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="342" y="274" width="216" height="74" rx="0" fill="#fff"/>
+<text x="450" y="309" text-anchor="middle" font-size="18" font-weight="bold">Fog</text>
+<text x="450" y="328" text-anchor="middle" font-size="13">draw_fog</text>
+<rect x="40" y="260" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="42" y="274" width="216" height="74" rx="0" fill="#fff"/>
+<text x="150" y="309" text-anchor="middle" font-size="18" font-weight="bold">Effects</text>
+<text x="150" y="328" text-anchor="middle" font-size="13">Shots, flames, smoke, rain</text>
+<rect x="40" y="420" width="220" height="90" rx="0" fill="#76A77B"/>
+<rect x="42" y="434" width="216" height="74" rx="0" fill="#fff"/>
+<text x="150" y="469" text-anchor="middle" font-size="18" font-weight="bold">Flying clumps</text>
+<text x="150" y="488" text-anchor="middle" font-size="13">draw_debris</text>
+<rect x="340" y="420" width="220" height="90" rx="0" fill="#506484"/>
+<rect x="342" y="434" width="216" height="74" rx="0" fill="#fff"/>
+<text x="450" y="469" text-anchor="middle" font-size="18" font-weight="bold">Canvas</text>
+<text x="450" y="488" text-anchor="middle" font-size="13">Pixels, depth, picks</text>
+<path d="M40 562h44" stroke="#22303C" stroke-width="2.5"/>
+<text x="92" y="567" text-anchor="start" font-size="13">Drawn next</text>
+<text x="180" y="567" text-anchor="start" font-size="13">Red: where the picture is made.</text>
+</svg>
